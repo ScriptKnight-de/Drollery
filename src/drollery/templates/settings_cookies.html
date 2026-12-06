@@ -1,26 +1,58 @@
 {% extends "settings_base.html" %}
 {% from "icons.html" import icon %}
+{% from "macros.html" import info %}
 {% block settings %}
 <section class="panel stack">
-  <h2>{{ _("Cookies for downloads") }}</h2>
-  <p class="muted">{{ _("Some sites only hand out a video or picture to someone who is signed in: YouTube asks for your age, a members-only gallery wants its login. Paste the cookies of a browser that is signed in, and Drollery downloads as that browser would. A cookie is only sent to the site it belongs to.") }}</p>
-  <ol class="muted">
-    <li>{{ _("Sign in to the site in your browser. For YouTube use a private window, then close it after the export, because YouTube renews cookies of a normal window.") }}</li>
-    <li>{{ _("Export the cookies of that site as a cookies.txt file with a browser extension (search for “cookies.txt” in your browser's extension store).") }}</li>
-    <li>{{ _("Open the file, copy everything and paste it below.") }}</li>
-  </ol>
+  <h2>{{ _("Cookies for downloads") }}{{ info(_("A cookie is the small note a website gives your browser after you sign in. With it, Drollery can download as if it were your browser.")) }}</h2>
+  <p class="muted">{{ _("Some sites only hand out a video or picture to someone who is signed in: YouTube asks for your age, Instagram and X want a login, a members-only gallery wants its own. Add the cookies of a browser that is signed in, one platform at a time, and Drollery downloads as that browser would. A cookie is only sent to the site it belongs to.") }}</p>
+  <details class="howto">
+    <summary>{{ _("How do I get the cookies?") }}</summary>
+    <ol class="muted">
+      <li>{{ _("Sign in to the site in your browser. For YouTube use a private window and close it after the export, because YouTube renews the cookies of a normal window.") }}</li>
+      <li>{{ _("Install a cookies.txt exporter in your browser (search for “cookies.txt” in the extension store of Firefox or Chrome) and export the cookies of that site. Use the “Netscape” format.") }}</li>
+      <li>{{ _("Open the exported file in a text editor, copy everything and paste it below. Choose the platform first: only its cookies are taken, even from an export of the whole browser.") }}</li>
+      <li>{{ _("Cookies run out. When a download says the site wants you signed in again, export and paste them again.") }}</li>
+    </ol>
+  </details>
   <p class="hint">{{ _("Cookies are like a password: anyone who has them can act as you on that site. They are stored on this server only, are not shown again, and are part of a backup that includes the settings.") }}</p>
 </section>
 
+<section class="panel stack">
+  <h2>{{ _("Platforms") }}</h2>
+  <ul class="platforms">
+    {% for p in platforms %}<li><span class="dot {{ 'done' if p.saved else 'idle' }}"></span>{{ p.name }}{% if p.saved %} <span class="sr-only">{{ _("cookies saved") }}</span>{% endif %}</li>{% endfor %}
+  </ul>
+  {% if has_cookies %}
+  <h3>{{ _("Saved for these sites") }}</h3>
+  <ul class="sitelist">
+    {% for s in sites %}<li>
+      <form method="post" action="/settings/cookies" data-confirm="{{ _('Remove the cookies of {site}?', site=s) }}"><input type="hidden" name="site" value="{{ s }}">
+        <button class="btn small" type="submit" name="remove" value="1" aria-label="{{ _('Remove the cookies of {site}', site=s) }}">{{ icon("trash") }}{{ s }}</button></form>
+    </li>{% endfor %}
+    {% if more %}<li class="muted">{{ _("and {n} more", n=more) }}</li>{% endif %}
+  </ul>
+  {% else %}<p><span class="dot idle"></span>{{ _("No cookies yet") }}</p>{% endif %}
+</section>
+
 <form class="panel form" method="post" action="/settings/cookies" autocomplete="off">
-  <p>{% if has_cookies %}<span class="dot done"></span>{{ _("Cookies are saved for:") }} <b>{{ sites|join(", ") }}</b>{% if more %} {{ _("and {n} more", n=more) }}{% endif %}{% else %}<span class="dot idle"></span>{{ _("No cookies yet") }}{% endif %}</p>
+  <h2>{{ _("Add cookies") }}</h2>
+  <label>{{ _("Platform") }}{{ info(_("Choose the platform to take only its cookies out of the file. Choose “Any other site” to keep every cookie in the file.")) }}
+    <select name="platform">
+      <option value="">{{ _("Any other site (keep everything in the file)") }}</option>
+      {% for p in platforms %}<option value="{{ p.key }}">{{ p.name }}</option>{% endfor %}
+    </select>
+  </label>
   <label>{{ _("cookies.txt") }}
-    <textarea name="text" rows="8" spellcheck="false" autocomplete="off" placeholder="{{ _('Paste the whole file here') if not has_cookies else _('Paste a new file to replace the saved cookies') }}"></textarea>
-    <span class="hint">{{ _("Netscape format, up to {kb} KB. Pasting replaces what was saved before", kb=max_kb) }}</span>
+    <textarea name="text" rows="8" spellcheck="false" autocomplete="off" placeholder="{{ _('Paste the whole file here') }}"></textarea>
+    <span class="hint">{{ _("Netscape format, up to {kb} KB. New cookies replace the saved cookies of the same site and leave all other sites alone", kb=max_kb) }}</span>
   </label>
   <div class="actions">
     <button class="btn primary" type="submit">{{ icon("check") }}{{ _("Save cookies") }}</button>
-    {% if has_cookies %}<button class="btn" type="submit" name="remove" value="1">{{ icon("trash") }}{{ _("Remove cookies") }}</button>{% endif %}
   </div>
 </form>
+{% if has_cookies %}
+<form class="panel" method="post" action="/settings/cookies" data-confirm="{{ _('Remove all saved cookies?') }}">
+  <button class="btn danger" type="submit" name="remove" value="1">{{ icon("trash") }}{{ _("Remove all cookies") }}</button>
+</form>
+{% endif %}
 {% endblock %}

@@ -19,3 +19,8 @@
   <span class="sp-play">{{ icon("play") }}</span><span class="sp-pause">{{ icon("pause") }}</span>
 </button>
 {%- endmacro %}
+
+{# A small question mark that shows a help text while the pointer is on it or while it has the keyboard focus. #}
+{% macro info(text) -%}
+<span class="info" tabindex="0" role="note" aria-label="{{ text }}">{{ icon("help") }}<span class="info-box" aria-hidden="true">{{ text }}</span></span>
+{%- endmacro %}

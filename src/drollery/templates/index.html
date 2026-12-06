@@ -4,7 +4,7 @@
 {% include "uploader.html" %}
 
 <form class="toolbar" method="get" action="/" hx-get="/" hx-target="#grid" hx-swap="innerHTML"
-      hx-trigger="input changed delay:250ms from:#q, change from:.seg, change from:#sort" hx-push-url="false">
+      hx-trigger="input changed delay:250ms from:#q, change from:.seg, change from:#sort, drollery:refresh from:body" hx-push-url="false">
   <div class="field grow">
     {{ icon("search") }}
     <input id="q" type="search" name="q" value="{{ q }}" placeholder="{{ _('Search') }}" aria-label="{{ _('Search') }}" autocomplete="off"
@@ -43,7 +43,7 @@
 </p>
 {% endif %}
 
-<section id="grid" class="grid">{% include "grid.html" %}</section>
+<section id="grid" class="grid" data-sig="{{ sig }}" data-pulse="/library/pulse">{% include "grid.html" %}</section>
 
 <div id="bulkbar" class="bulkbar" role="region" aria-label="{{ _('Selection') }}" hidden
      data-count="{{ _('{n} selected', n='{n}') }}" data-shown="{{ _('{n} selected, {m} shown', n='{n}', m='{m}') }}">
@@ -87,6 +87,7 @@
 <script src="/static/searchstate.js?v={{ asset_v }}" defer></script>
 <script src="/static/tagfield.js?v={{ asset_v }}" defer></script>
 <script src="/static/bulk.js?v={{ asset_v }}" defer></script>
+<script src="/static/autorefresh.js?v={{ asset_v }}" defer></script>
 <script src="/static/gifhover.js?v={{ asset_v }}" defer></script>
 <script nonce="{{ request.state.nonce }}">
   var drop = document.querySelector(".drop");

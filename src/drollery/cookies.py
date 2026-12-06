@@ -58,19 +58,66 @@ def stored() -> str:
     return accounts.get_setting(SETTING) or ""
 
 
-def save(text: str) -> int:
-    """Store pasted cookies. Returns how many were valid; 0 means nothing was stored."""
+# The usual platforms: key, name and the domains their cookies belong to. Any other site works too: choose "Any other site"
+# on the Cookies page and paste its cookies.txt.
+PLATFORMS: list[tuple[str, str, tuple[str, ...]]] = [
+    ("youtube", "YouTube", ("youtube.com", "google.com", "googlevideo.com", "youtu.be")),
+    ("instagram", "Instagram", ("instagram.com",)),
+    ("tiktok", "TikTok", ("tiktok.com",)),
+    ("x", "X (Twitter)", ("x.com", "twitter.com")),
+    ("facebook", "Facebook", ("facebook.com", "fb.com")),
+    ("reddit", "Reddit", ("reddit.com", "redd.it")),
+    ("vimeo", "Vimeo", ("vimeo.com",)),
+    ("twitch", "Twitch", ("twitch.tv",)),
+    ("pinterest", "Pinterest", ("pinterest.com", "pinterest.de")),
+    ("tumblr", "Tumblr", ("tumblr.com",)),
+    ("soundcloud", "SoundCloud", ("soundcloud.com",)),
+    ("bilibili", "Bilibili", ("bilibili.com",)),
+    ("dailymotion", "Dailymotion", ("dailymotion.com",)),
+    ("patreon", "Patreon", ("patreon.com",)),
+]
+PLATFORM_KEYS = {k: (name, doms) for k, name, doms in PLATFORMS}
+
+
+def _matches(domain: str, domains: tuple[str, ...]) -> bool:
+    d = domain.lstrip(".").lower()
+    return any(d == x or d.endswith("." + x) for x in domains)
+
+
+def _store(items: list[Cookie]) -> None:
+    accounts.set_setting(SETTING, HEADER + "\n" + "\n".join("\t".join(c) for c in items) + "\n" if items else None)
+
+
+def save(text: str, platform: str = "") -> int:
+    """Store pasted cookies. Returns how many were stored; 0 means nothing was stored.
+
+    The new cookies replace the saved cookies of the same domains and leave every other site alone. With a platform chosen,
+    only the cookies of that platform are taken from the text, so a whole-browser export is fine."""
     if len(text.encode("utf-8", "replace")) > MAX_BYTES:
         return 0
-    cookies = parse(text)
-    if not cookies:
+    new = parse(text)
+    if platform in PLATFORM_KEYS:
+        new = [c for c in new if _matches(c.domain, PLATFORM_KEYS[platform][1])]
+    if not new:
         return 0
-    accounts.set_setting(SETTING, normalize(text))
-    return len(cookies)
+    replaced = {c.domain.lstrip(".").lower() for c in new}
+    kept = [c for c in parse(stored()) if c.domain.lstrip(".").lower() not in replaced]
+    _store(kept + new)
+    return len(new)
 
 
-def remove() -> None:
-    accounts.set_setting(SETTING, None)
+def remove(site: str = "") -> None:
+    """Forget every cookie (no site given) or only the cookies of one site as listed by sites()."""
+    if not site:
+        accounts.set_setting(SETTING, None)
+        return
+    _store([c for c in parse(stored()) if c.domain.lstrip(".").removeprefix("www.").lower() != site.lower()])
+
+
+def platform_status() -> list[dict]:
+    """For each known platform: is a cookie saved for it."""
+    have = [c.domain for c in parse(stored())]
+    return [{"key": k, "name": name, "saved": any(_matches(d, doms) for d in have)} for k, name, doms in PLATFORMS]
 
 
 def sites() -> list[str]:

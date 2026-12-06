@@ -27,6 +27,7 @@ COMPAT = {"transcribe": ("openai", "command"), "describe": ("openai",)}
 
 PRESETS = [
     {"label": N_("Ollama (local vision)"), "type": "openai", "base_url": "http://host.docker.internal:11434/v1", "model": "moondream", "name": "Ollama vision"},
+    {"label": N_("Ollama (small, text only)"), "type": "openai", "base_url": "http://host.docker.internal:11434/v1", "model": "qwen2.5:1.5b", "name": "Ollama small"},
     {"label": N_("Custom provider"), "type": "openai", "base_url": "", "model": "", "name": ""},
     {"label": "OpenAI", "type": "openai", "base_url": "https://api.openai.com/v1", "model": "gpt-4o-mini", "name": "OpenAI"},
     {"label": "Whisper server", "type": "openai", "base_url": "http://whisper:8000/v1", "model": "Systran/faster-whisper-small", "name": "Whisper small"},

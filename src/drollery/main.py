@@ -430,6 +430,21 @@ def api_jobs(limit: int = 50):
 
 # --------------------------------------------------------------------- web
 
+def _library_sig(c) -> str:
+    """A short fingerprint of the library: it changes when an item is added, removed or changed, or a job starts or ends."""
+    n, newest = c.execute("SELECT COUNT(*), COALESCE(MAX(updated_at), 0) FROM items").fetchone()
+    pending = c.execute("SELECT COUNT(*) FROM jobs WHERE status IN ('queued','running')").fetchone()[0]
+    return f"{n}:{int(newest * 1000)}:{pending}"
+
+
+@app.get("/library/pulse", dependencies=[Depends(web_auth)])
+def library_pulse():
+    """What the library page asks every few seconds, to show new cards when a background download has finished."""
+    with db.tx() as c:
+        sig = _library_sig(c)
+    return JSONResponse({"sig": sig, "busy": not sig.endswith(":0")}, headers={"Cache-Control": "no-store"})
+
+
 @app.get("/", dependencies=[Depends(web_auth)])
 def home(request: Request, q: str = "", kind: str = "", tag: str = "", src: str = "", page: int = 0, person: str = "", sort: str = ""):
     page = max(page, 0)
@@ -446,8 +461,9 @@ def home(request: Request, q: str = "", kind: str = "", tag: str = "", src: str 
         album_info = albums.summaries(c, album_ids)
         movie_info = movies.summaries(c, [i["id"] for i in items if i["kind"] == "movie"])
         track_hits = albums.track_hits(c, q, album_ids) if q.strip() else {}
+        sig = _library_sig(c)
     tpl = "grid.html" if request.headers.get("hx-request") and not request.headers.get("hx-boosted") else "index.html"
-    return render(request, tpl, items=items, q=q, kind=kind, tag=tag, src=src, sort=sort, person_id=person, person_row=person_row, page=page, more=len(items) == PAGE, counts=counts, pending=pending, album_info=album_info, movie_info=movie_info, track_hits=track_hits)
+    return render(request, tpl, items=items, q=q, kind=kind, tag=tag, src=src, sort=sort, person_id=person, person_row=person_row, page=page, more=len(items) == PAGE, counts=counts, pending=pending, album_info=album_info, movie_info=movie_info, track_hits=track_hits, sig=sig)
 
 
 @app.post("/add", dependencies=[Depends(web_auth)])

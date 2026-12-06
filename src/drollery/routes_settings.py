@@ -212,17 +212,24 @@ def lookup_save(omdb_key: str = Form(""), remove: str = Form("")):
 @router.get("/cookies")
 def cookies_page(request: Request):
     sites = cookies.sites()
-    return render(request, "settings_cookies.html", tab="cookies", sites=sites[:40], more=max(0, len(sites) - 40), has_cookies=bool(sites), max_kb=cookies.MAX_BYTES // 1024)
+    return render(request, "settings_cookies.html", tab="cookies", sites=sites[:60], more=max(0, len(sites) - 60), has_cookies=bool(sites),
+                  max_kb=cookies.MAX_BYTES // 1024, platforms=cookies.platform_status())
 
 
 @router.post("/cookies")
-def cookies_save(text: str = Form(""), remove: str = Form("")):
+def cookies_save(text: str = Form(""), remove: str = Form(""), site: str = Form(""), platform: str = Form("")):
     """The cookies are write-only, like the keys: stored, never shown again, never put into a page, a log or an error."""
     if remove:
+        if site:
+            cookies.remove(site)
+            return flash_redirect("/settings/cookies", t("Cookies of {site} removed", site=site))
         cookies.remove()
         return flash_redirect("/settings/cookies", t("Cookies removed"))
-    n = cookies.save(text)
+    n = cookies.save(text, platform)
     if not n:
+        name = cookies.PLATFORM_KEYS.get(platform, ("",))[0]
+        if name:
+            return flash_redirect("/settings/cookies", t("No {platform} cookies found in that text. Sign in to {platform}, then export the cookies.txt again", platform=name), "error")
         return flash_redirect("/settings/cookies", t("No cookies found in that text. Paste the whole cookies.txt file"), "error")
     return flash_redirect("/settings/cookies", tn("{n} cookie saved", "{n} cookies saved", n))
 

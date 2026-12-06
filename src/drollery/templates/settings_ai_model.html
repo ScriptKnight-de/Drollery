@@ -1,5 +1,6 @@
 {% extends "settings_base.html" %}
 {% from "icons.html" import icon %}
+{% from "macros.html" import info %}
 {% block title %}{{ _("Edit model") if model.id else _("Add model") }} · Drollery{% endblock %}
 {% block settings %}
 <a class="back" href="/settings/ai">{{ icon("arrow-left") }}{{ _("AI models") }}</a>
@@ -22,9 +23,19 @@
   <div class="form grp" data-types="openai">
     <label>Base URL <input name="base_url" value="{{ model.base_url }}" placeholder="http://host.docker.internal:11434/v1"><span class="hint">{{ _("Any OpenAI-compatible server: Ollama, llama.cpp, LocalAI, a Whisper server, OpenAI…") }}</span></label>
     <label>Model {% with value=model.model, ids=[] %}{% include "model_field.html" %}{% endwith %}<span class="hint">{{ _("Models the server offers. Choose “Other…” to type a name") }}</span></label>
-    <label>{{ _("API key") }} <input type="password" name="api_key" value="" autocomplete="off" placeholder="{{ _('Stored. Leave empty to keep it') if model.has_key else _('Only if the server needs one') }}">
+    <label>{{ _("API key") }}{{ info(_("Only online services need a key. It is the password of your account there. A server on your own network usually needs none.")) }} <input type="password" name="api_key" value="" autocomplete="off" placeholder="{{ _('Stored. Leave empty to keep it') if model.has_key else _('Only if the server needs one') }}">
       {% if model.has_key %}<span class="check"><input type="checkbox" name="clear_key" value="1"> {{ _("Remove the stored key") }}</span>{% endif %}
       <span class="hint">{{ _("Kept in this server's database and never shown again") }}</span></label>
+    <details class="howto">
+      <summary>{{ _("Where do I get an API key?") }}</summary>
+      <ul class="muted">
+        <li>{{ _("OpenAI: platform.openai.com, then API keys, then “Create new secret key”. It needs a payment method and is shown only once.") }}</li>
+        <li>{{ _("OpenRouter: openrouter.ai, then Keys. One key reaches many models; some are free.") }}</li>
+        <li>{{ _("Groq: console.groq.com, then API Keys. A free tier exists and it offers fast Whisper transcription.") }}</li>
+        <li>{{ _("Ollama, llama.cpp, LocalAI and a Whisper server on your own network need no key. Leave the field empty.") }}</li>
+      </ul>
+      <p class="hint">{{ _("Copy the key straight into the field. Drollery keeps it on this server and never shows it again.") }}</p>
+    </details>
     <label>{{ _("Language") }} <input name="language" value="{{ model.language }}" maxlength="8" placeholder="{{ _('auto-detect') }}"><span class="hint">{{ _("For transcription, an ISO code such as en or de. Empty detects it") }}</span></label>
     <label class="check"><input type="checkbox" name="send_image" value="1" {{ "checked" if model.send_image }}> {{ _("Send the preview image") }} <span class="hint">{{ _("Turn off for text-only models; naming then uses the transcript only") }}</span></label>
     <label>{{ _("Instructions") }} <textarea name="prompt" rows="4" placeholder="{{ _('Leave empty to use the built-in prompt. {tags} is replaced by your existing tags') }}">{{ model.prompt }}</textarea></label>
@@ -34,7 +45,7 @@
     <label>{{ _("Command") }} <input name="command" value="{{ model.command }}" placeholder="whisper-cli -m /models/ggml-tiny.bin -f {input} -nt"><span class="hint">{{ _("{input} becomes the file path. The program must print the result", input="<code>{input}</code>")|safe }}</span></label>
   </div>
 
-  <label>{{ _("Timeout in seconds") }} <input type="number" name="timeout" value="{{ model.timeout }}" min="5" max="3600"></label>
+  <label>{{ _("Timeout in seconds") }}{{ info(_("How long Drollery waits for an answer. A small model on a slow machine can need a minute or more, so raise it if jobs fail with a timeout.")) }} <input type="number" name="timeout" value="{{ model.timeout }}" min="5" max="3600"></label>
 
   <div class="actions">
     <button class="btn primary" type="submit">{{ _("Save model") }}</button>

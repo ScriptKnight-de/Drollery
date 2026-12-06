@@ -31,6 +31,25 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"   # reach an Ollama/whisper server running on the Docker host
 
+  # ---- Optional local AI for naming and tagging: Ollama, kept small (4 CPU cores, 4 GB RAM) ---------------------
+  # Off by default. Turn it on by putting COMPOSE_PROFILES=ollama in .env (or COMPOSE_PROFILES=whisper,ollama for both),
+  # then `docker compose up -d`. It is not published to the host: Drollery reaches it inside the stack at http://ollama:11434/v1
+  # The model is loaded only while a request is running (OLLAMA_KEEP_ALIVE=0) and one request at a time, so it takes no RAM
+  # while nothing is being tagged. Download a small picture model once:  docker compose exec ollama ollama pull moondream
+  # Then add a model in Settings > AI models (preset "Ollama (local vision)", with the address changed to http://ollama:11434/v1).
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    restart: unless-stopped
+    environment:
+      OLLAMA_KEEP_ALIVE: "0"                              # unload the model right after each request
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+    volumes:
+      - ollama-models:/root/.ollama                       # downloaded models survive rebuilds
+    cpus: "${OLLAMA_CPUS:-4}"                             # cap, so tagging never starves the rest of the machine
+    mem_limit: "${OLLAMA_MEM_LIMIT:-4g}"
+
   # ---- Optional local speech-to-text: Whisper "small", int8 on CPU (Speaches / faster-whisper) --------------
   # Off by default. Turn it on by putting COMPOSE_PROFILES=whisper in .env, then `docker compose up -d`.
   # It is not published to the host: Drollery reaches it inside the stack at http://whisper:8000/v1
@@ -127,3 +146,4 @@ services:
 volumes:
   drollery-data:
   whisper-models:
+  ollama-models:

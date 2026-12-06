@@ -1,8 +1,9 @@
 {% extends "settings_base.html" %}
 {% from "icons.html" import icon %}
+{% from "macros.html" import info %}
 {% block settings %}
 <section class="panel stack">
-  <h2>{{ _("What each model does") }}</h2>
+  <h2>{{ _("What each model does") }}{{ info(_("A model is a program that looks at a picture or listens to a sound and writes down what it finds. Naming and tagging needs one that can see pictures.")) }}</h2>
   <p class="muted">{{ _("Pick a model for each job. Anything left on “Off” is simply skipped, so Drollery still works as a fast searchable library without AI. Changes apply to new items right away") }}</p>
   <form class="form" method="post" action="/settings/ai/assign">
     {% for r in rows %}
@@ -26,7 +27,7 @@
 </section>
 
 <div class="page-head sub">
-  <h2>{{ _("Models") }}</h2>
+  <h2>{{ _("Models") }}{{ info(_("Each model is one place Drollery can ask: a program on this machine or a service on the internet. Add as many as you like and give each job its own.")) }}</h2>
   <a class="btn primary" href="/settings/ai/models/new">{{ icon("plus") }}{{ _("Add model") }}</a>
 </div>
 <div class="panel flush">
@@ -60,6 +61,36 @@
     <button class="btn" type="submit" name="step" value="transcribe">{{ icon("retry") }}{{ _("Only transcribe") }}</button>
     <button class="btn" type="submit" name="step" value="describe">{{ icon("retry") }}{{ _("Only describe") }}</button>
   </form>
+</section>
+
+<section class="panel stack">
+  <h2>{{ _("A small model for tagging") }}{{ info(_("Meant for a server with about 4 CPU cores and 4 GB of memory. Ollama only loads a model when a request arrives, so it takes no memory while nothing is being tagged.")) }}</h2>
+  <p class="muted">{{ _("Tagging does not need a big model. These run on a small machine without a graphics card. They are slow (often 10 to 40 seconds per picture on 4 cores), which is fine because tagging runs in the background.") }}</p>
+  <ul class="muted">
+    <li><b>moondream</b> · {{ _("about 1.7 GB. The safe choice for 4 GB: fast, short descriptions, simple tags.") }}</li>
+    <li><b>llava-phi3</b> · {{ _("about 2.9 GB. More detail and better tags, but it only just fits into 4 GB. Leave the rest of the machine idle while it works.") }}</li>
+    <li><b>qwen2.5:1.5b</b> · {{ _("about 1 GB. Text only: it cannot see pictures and works from the transcript and the title. Untick “Send the preview image” for it.") }}</li>
+  </ul>
+  <details class="howto">
+    <summary>{{ _("How do I set it up so the model only loads on demand?") }}</summary>
+    <ol class="muted">
+      <li>{{ _("Install Ollama on the machine (or run its Docker image) and pull the model, for example: ollama pull moondream") }}</li>
+      <li>{{ _("Set OLLAMA_KEEP_ALIVE=0 for Ollama. The model is then loaded when a request comes in and removed from memory right after it. The default is five minutes. Also set OLLAMA_MAX_LOADED_MODELS=1 and OLLAMA_NUM_PARALLEL=1 so two requests never load two copies.") }}</li>
+      <li>{{ _("In Docker, cap the container at 4 cores and 4 GB with the lines below.") }}</li>
+      <li>{{ _("Add a model with the preset “Ollama (local vision)”, assign it to “Naming and tagging” above, and keep “Jobs at the same time” at 1.") }}</li>
+    </ol>
+    <pre class="small">ollama:
+  image: ollama/ollama
+  restart: unless-stopped
+  cpus: "4"
+  mem_limit: 4g
+  environment:
+    OLLAMA_KEEP_ALIVE: "0"
+    OLLAMA_MAX_LOADED_MODELS: "1"
+    OLLAMA_NUM_PARALLEL: "1"
+  volumes:
+    - ollama:/root/.ollama</pre>
+  </details>
 </section>
 
 <section class="panel stack">

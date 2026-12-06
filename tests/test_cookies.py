@@ -98,3 +98,46 @@ def test_a_direct_download_sends_cookies_only_to_their_site(client, monkeypatch,
     pipeline._direct_download("https://cdn.example.com/a.png", tmp_path)
     pipeline._direct_download("https://elsewhere.example/b.png", tmp_path)
     assert "session=abc123" in sent["cdn.example.com"] and sent["elsewhere.example"] == ""
+
+
+MULTI = "\n".join([
+    ".youtube.com\tTRUE\t/\tTRUE\t2000000000\tSID\tyt-secret",
+    ".instagram.com\tTRUE\t/\tTRUE\t2000000000\tsessionid\tig-secret",
+    ".unrelated.example\tTRUE\t/\tTRUE\t2000000000\tx\ty",
+])
+
+
+def test_a_platform_takes_only_its_own_cookies_and_keeps_the_other_sites(client):
+    assert cookies.save(MULTI, "instagram") == 1
+    assert cookies.sites() == ["instagram.com"]
+    assert cookies.save(MULTI, "youtube") == 1
+    assert cookies.sites() == ["instagram.com", "youtube.com"]                                   # the second save did not replace the first
+    assert cookies.save(MULTI, "tiktok") == 0 and cookies.sites() == ["instagram.com", "youtube.com"]
+    status = {p["key"]: p["saved"] for p in cookies.platform_status()}
+    assert status["youtube"] and status["instagram"] and not status["tiktok"]
+
+
+def test_new_cookies_replace_the_same_site_and_one_site_can_be_removed(client):
+    cookies.save(MULTI)
+    cookies.save(".youtube.com\tTRUE\t/\tTRUE\t2000000000\tSID\tnew-value")
+    assert cookies.stored().count("SID") == 1 and "new-value" in cookies.stored() and "yt-secret" not in cookies.stored()
+    cookies.remove("instagram.com")
+    assert cookies.sites() == ["unrelated.example", "youtube.com"]
+
+
+def test_the_page_lists_platforms_and_removes_a_single_site(client):
+    client.post("/settings/cookies", data={"text": MULTI, "platform": "youtube"})
+    page = client.get("/settings/cookies").text
+    assert "Instagram" in page and "youtube.com" in page and "yt-secret" not in page
+    r = client.post("/settings/cookies", data={"remove": "1", "site": "youtube.com"})
+    assert "Cookies of youtube.com removed" in r.text
+    r = client.post("/settings/cookies", data={"text": MULTI, "platform": "tiktok"})
+    assert "No TikTok cookies found" in r.text
+
+
+def test_the_library_pulse_changes_when_the_library_does(client):
+    first = client.get("/library/pulse").json()
+    client.post("/add", files={"files": ("a.png", png(5), "image/png")})
+    second = client.get("/library/pulse").json()
+    assert first["sig"] != second["sig"] and "busy" in second
+    assert 'data-pulse="/library/pulse"' in client.get("/").text
