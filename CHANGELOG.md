@@ -5,6 +5,12 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+### Added
+- Send a share link straight to a messenger: next to each active link on an item's page are buttons for WhatsApp, Telegram, Threema, Facebook, X, SMS and email, which open the app with the title and link already in the message, and a "Share…" button on phones and other browsers that have a share sheet (it reaches Signal, iMessage and the rest). The picture and title appear in the chat by themselves, from the share page's Open Graph tags (now with the page address and image type, and the picture itself for images without a thumbnail). The panel warns when the public address is not an https address the internet can reach, because the chat then shows a bare link.
+
+### Changed
+- Preview fetches by chat apps and link scanners (WhatsApp, Telegram, Facebook, Slack, Discord and others) no longer count as views of a share link.
+
 ## [0.20.0] - 2026-12-06
 
 ### Added

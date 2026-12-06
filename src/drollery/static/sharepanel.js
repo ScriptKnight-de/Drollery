@@ -13,6 +13,17 @@
     if (what) what.value = b.dataset.shareTrack;
     if (panel) { panel.scrollIntoView({ behavior: "smooth", block: "start" }); if (what) what.focus({ preventScroll: true }); }
   });
-  window.initSharePanel = sync;
-  sync();
+  // The phone's own share sheet lists every messenger that is installed (Signal, iMessage, Matrix ...). It needs https, so
+  // the button stays hidden where the browser has no navigator.share.
+  function showNative() {
+    if (!navigator.share) return;
+    document.querySelectorAll("[data-native-share]").forEach(function (b) { b.hidden = false; });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-native-share]");
+    if (!b || !navigator.share) return;
+    navigator.share({ title: b.dataset.title, text: b.dataset.title, url: b.dataset.url }).catch(function () {});     // closing the sheet is not an error
+  });
+  window.initSharePanel = function () { sync(); showNative(); };
+  sync(); showNative();
 })();

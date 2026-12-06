@@ -6,8 +6,10 @@
   <meta name="robots" content="noindex, nofollow">
   <meta property="og:site_name" content="Drollery">
   <meta property="og:title" content="{{ track.title if track else item.title }}">
+  <meta property="og:url" content="{{ urls.page }}">
+  <meta name="twitter:title" content="{{ track.title if track else item.title }}">
   <meta property="og:description" content="{{ ((album.artist ~ ' · ' if album.artist else '') ~ (item.title if track else (item.description[:160] if item.description else ''))) }}">
-  {% if item.has_thumb %}<meta property="og:image" content="{{ urls.thumb }}"><meta name="twitter:card" content="summary_large_image">{% endif %}
+  {% if item.has_thumb %}<meta property="og:image" content="{{ urls.thumb }}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="{{ item.title }}"><meta name="twitter:card" content="summary_large_image">{% endif %}
   {% if track %}<meta property="og:type" content="music.song"><meta property="og:audio" content="{{ urls.raw }}"><meta property="og:audio:type" content="{{ track.mime }}">
   {% else %}<meta property="og:type" content="music.album">{% endif %}
 {% endblock %}

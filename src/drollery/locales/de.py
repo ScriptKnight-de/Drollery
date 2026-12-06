@@ -1066,4 +1066,11 @@ MESSAGES = {
     "Open omdbapi.com/apikey.aspx, choose the free account (1,000 requests per day) and enter your email address.": "Öffne omdbapi.com/apikey.aspx, wähle das kostenlose Konto (1.000 Abfragen pro Tag) und gib deine E-Mail-Adresse ein.",
     "OMDb emails you a key and a link. Click the link to activate the key, otherwise it is refused.": "OMDb schickt dir einen Schlüssel und einen Link per E-Mail. Klicke den Link an, um den Schlüssel zu aktivieren, sonst wird er abgelehnt.",
     "Paste the key (a few letters and digits) below.": "Füge den Schlüssel (einige Buchstaben und Ziffern) unten ein.",
+    # ---- send a share link to a messenger
+    "SMS": "SMS",
+    "Send this link": "Diesen Link senden",
+    "Send to": "Senden an",
+    "Opens the app with this item's title and link already in the message. You choose who gets it. The picture and title show up in the chat by themselves when the link can be reached from the internet.": "Öffnet die App mit Titel und Link des Eintrags schon in der Nachricht. Du wählst, wer sie bekommt. Bild und Titel erscheinen im Chat von selbst, wenn der Link aus dem Internet erreichbar ist.",
+    "Share…": "Teilen …",
+    "Messengers can only show the picture and title in the chat when they can open the link themselves. This address cannot be reached from the internet over https, so the chat shows a bare link. Set a public https address under {link}.": "Messenger zeigen Bild und Titel im Chat nur, wenn sie den Link selbst öffnen können. Diese Adresse ist aus dem Internet nicht per https erreichbar, deshalb zeigt der Chat nur einen nackten Link. Lege unter {link} eine öffentliche https-Adresse fest.",
 }

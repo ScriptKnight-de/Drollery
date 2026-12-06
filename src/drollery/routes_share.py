@@ -44,7 +44,7 @@ def share_page(request: Request, token: str):
     share, item = _resolve(request, token)
     if not shares.is_open(share):
         return _gone(request, share)
-    if request.method == "GET":
+    if request.method == "GET" and not shares.is_preview_bot(request.headers.get("user-agent", "")):
         shares.count_view(share["id"])
     if item["kind"] == "album":
         with db.tx() as c:
@@ -69,7 +69,7 @@ def share_page(request: Request, token: str):
 def _counts_as_view(request: Request, token: str) -> bool:
     rng = request.headers.get("range", "")
     from_our_page = f"/s/{token}" in request.headers.get("referer", "")
-    return request.method == "GET" and (not rng or rng.startswith("bytes=0-")) and not from_our_page
+    return request.method == "GET" and (not rng or rng.startswith("bytes=0-")) and not from_our_page and not shares.is_preview_bot(request.headers.get("user-agent", ""))
 
 
 @public.api_route("/s/{token}/track/{track_id}", methods=["GET", "HEAD"])
@@ -149,7 +149,9 @@ def share_context(request: Request, item: dict) -> dict:
     items_shares = shares.for_item(item["id"])
     for sh in items_shares:
         sh["urls"] = shares.urls(request, sh, item)
-    return {"shares": items_shares, "share_presets": shares.PRESET_LABELS, "public_base": shares.public_base(request)}
+        sh["send"] = shares.send_links(sh["urls"]["page"], sh.get("track_title") or item["title"])
+    base = shares.public_base(request)
+    return {"shares": items_shares, "share_presets": shares.PRESET_LABELS, "public_base": base, "preview_reachable": base.startswith("https://") and not shares.is_local_address(base)}
 
 
 def _track_in_album(item_id: int, raw) -> int | None:

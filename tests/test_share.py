@@ -223,3 +223,40 @@ def test_svg_uploads_are_refused(client):
     svg = b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'
     r = client.post("/api/v1/items", files={"file": ("evil.svg", svg, "image/svg+xml")})
     assert r.status_code == 415
+
+
+def test_send_links_fill_in_the_app_with_title_and_link():
+    from drollery import shares
+    links = {l["key"]: l["href"] for l in shares.send_links("https://d.example/s/abc", "Cat & dog")}
+    assert links["whatsapp"] == "https://wa.me/?text=Cat%20%26%20dog%0Ahttps%3A%2F%2Fd.example%2Fs%2Fabc"
+    assert links["telegram"].startswith("https://t.me/share/url?url=https%3A%2F%2Fd.example%2Fs%2Fabc&text=Cat%20%26%20dog")
+    assert links["email"].startswith("mailto:?subject=Cat%20%26%20dog&body=") and links["sms"].startswith("sms:?&body=")
+    assert {"threema", "facebook", "x"} <= set(links)
+
+
+def test_only_addresses_a_messenger_can_reach_count_as_public():
+    from drollery import shares
+    for local in ("http://localhost:8080", "http://192.168.1.5:8080", "http://10.0.0.2", "http://172.20.1.1", "http://nas", "http://box.local"):
+        assert shares.is_local_address(local), local
+    for public in ("https://drollery.example.com", "https://8.8.8.8", "http://172.32.0.1"):
+        assert not shares.is_local_address(public), public
+
+
+def test_preview_bots_are_not_counted_as_views():
+    from drollery import shares
+    assert shares.is_preview_bot("WhatsApp/2.23.20 A") and shares.is_preview_bot("TelegramBot (like TwitterBot)")
+    assert shares.is_preview_bot("facebookexternalhit/1.1") and not shares.is_preview_bot("Mozilla/5.0 (X11; Linux) Firefox/130.0")
+
+
+def test_the_panel_offers_messengers_and_a_chat_preview_does_not_count_as_a_view(client):
+    i = make_item(client)
+    tok = link_token(client, i, label="For Alex")
+    panel = client.get(f"/items/{i}").text
+    assert "https://wa.me/?text=" in panel and "https://t.me/share/url?" in panel and "mailto:?subject=" in panel and "data-native-share" in panel
+    assert "cannot be reached from the internet" in panel                                  # the test server is http://testserver
+    v = anon_client()
+    page = v.get(f"/s/{tok}", headers={"user-agent": "WhatsApp/2.23.20"})
+    assert shares.for_item(i)[0]["views"] == 0                                             # the preview card fetch is not a person
+    assert 'property="og:title"' in page.text and 'property="og:url"' in page.text and 'property="og:image"' in page.text
+    v.get(f"/s/{tok}", headers={"user-agent": "Mozilla/5.0 Firefox/130.0"})
+    assert shares.for_item(i)[0]["views"] == 1

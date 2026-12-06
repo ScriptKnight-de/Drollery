@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import re
 import time
+from urllib.parse import quote
 
 from fastapi import Request
 
@@ -149,6 +150,51 @@ def urls(request: Request, share: dict, item: dict) -> dict:
     else:
         raw = f"{base}/s/{tok}/raw/{file_slug(item)}"
     return {"page": f"{base}/s/{tok}", "raw": raw, "thumb": f"{base}/s/{tok}/thumb"}
+
+
+# Messengers and sites with a "share this link" address. Nothing is sent from this server: the button only opens the app or
+# site with the text and the link filled in, and the person chooses who gets it. The preview (picture, title) is shown by the
+# messenger itself, from the Open Graph tags of the share page. Signal has no such address: the "Share..." button of a phone
+# (see sharepanel.js) reaches it, and so does a copied link.
+SEND_TO = [
+    ("whatsapp", "WhatsApp", "https://wa.me/?text={text}"),
+    ("telegram", "Telegram", "https://t.me/share/url?url={url}&text={title}"),
+    ("threema", "Threema", "https://threema.id/compose?text={text}"),
+    ("facebook", "Facebook", "https://www.facebook.com/sharer/sharer.php?u={url}"),
+    ("x", "X", "https://twitter.com/intent/tweet?url={url}&text={title}"),
+    ("sms", N_("SMS"), "sms:?&body={text}"),
+    ("email", N_("Email"), "mailto:?subject={title}&body={text}"),
+]
+
+
+def send_links(url: str, title: str) -> list[dict]:
+    """The "send to" buttons of one share link: key, label and the address that opens that app with the link filled in."""
+    q = {"url": quote(url, safe=""), "title": quote(title, safe=""), "text": quote(f"{title}\n{url}" if title else url, safe="")}
+    return [{"key": k, "label": label, "href": tpl.format(**q)} for k, label, tpl in SEND_TO]
+
+
+# Programs that fetch a link to draw its preview card. They are not people looking at the item, so they are not counted as views.
+PREVIEW_BOTS = ("whatsapp", "telegrambot", "facebookexternalhit", "facebot", "twitterbot", "slackbot", "discordbot", "skypeuripreview",
+                "linkedinbot", "threema", "signal", "mastodon", "synapse", "matrix", "bingpreview", "googlebot", "applebot", "embedly",
+                "pinterest", "redditbot", "vkshare", "iframely")
+
+
+def is_preview_bot(user_agent: str) -> bool:
+    ua = (user_agent or "").lower()
+    return any(b in ua for b in PREVIEW_BOTS)
+
+
+def is_local_address(base: str) -> bool:
+    """Is this a link only the home network can open (localhost, a private address, a name without a dot)? Then a messenger's
+    servers cannot fetch the preview either."""
+    host = re.sub(r"^https?://", "", base).split("/")[0].rsplit(":", 1)[0].lower()
+    if host in ("localhost", "") or "." not in host or host.endswith((".local", ".lan", ".home", ".internal")):
+        return True
+    m = re.fullmatch(r"(\d+)\.(\d+)\.\d+\.\d+", host)
+    if m:
+        a, b = int(m.group(1)), int(m.group(2))
+        return a in (10, 127) or (a == 192 and b == 168) or (a == 172 and 16 <= b <= 31) or (a == 169 and b == 254)
+    return False
 
 
 def valid_public_url(value: str) -> bool:

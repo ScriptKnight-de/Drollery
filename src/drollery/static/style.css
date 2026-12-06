@@ -795,3 +795,5 @@ p, li, .muted { text-wrap: pretty; }
 .sitelist { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
 .sitelist li { display: inline-flex; align-items: center; gap: 4px; }
 .howto pre { margin: 8px 0 2px; padding: 10px 12px; overflow: auto; background: var(--bg); border: 2px solid var(--ln); border-radius: 12px; font-size: 12.5px; line-height: 17px; }
+.sendto { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.sendto > .muted { margin-right: 4px; }

@@ -1,4 +1,5 @@
 {% from "icons.html" import icon %}
+{% from "macros.html" import info %}
 <section class="panel stack" id="share">
   <h2 class="with-icon">{{ icon("share") }}{{ _("Share") }}</h2>
   <p class="muted">{{ _("Anyone with a link can see this item, no account needed. Make it temporary, or permanent until you revoke it") }}</p>
@@ -36,6 +37,11 @@
       </div>
       {% if sh.state.kind in ("permanent", "active") %}
       <p class="keyline small">{{ sh.urls.page }}</p>
+      <div class="sendto" role="group" aria-label="{{ _('Send this link') }}">
+        <span class="muted small">{{ _("Send to") }}{{ info(_("Opens the app with this item's title and link already in the message. You choose who gets it. The picture and title show up in the chat by themselves when the link can be reached from the internet.")) }}</span>
+        <button class="btn small primary" type="button" data-native-share data-url="{{ sh.urls.page }}" data-title="{{ sh.track_title or item.title }}" hidden>{{ icon("share") }}{{ _("Share…") }}</button>
+        {% for l in sh.send %}<a class="btn small" href="{{ l.href }}" {% if l.href.startswith("http") %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ _(l.label) }}</a>{% endfor %}
+      </div>
       <div class="actions">
         <button class="btn small" type="button" data-copy="{{ sh.urls.page }}">{{ icon("copy") }}{{ _("Copy link") }}</button>
         <button class="btn small" type="button" data-copy="{{ sh.urls.raw }}">{{ icon("copy") }}{{ _("Copy ZIP link") if item.kind == "album" and not sh.track_id else _("Copy file link") }}</button>
@@ -49,5 +55,6 @@
     {% endfor %}
   </ul>
   {% endif %}
+  {% if shares and not preview_reachable %}<p class="note error">{{ _("Messengers can only show the picture and title in the chat when they can open the link themselves. This address cannot be reached from the internet over https, so the chat shows a bare link. Set a public https address under {link}.", link='<a href="/settings/shares">' ~ _("Settings › Shares") ~ '</a>')|safe }}</p>{% endif %}
   <p class="hint">{{ _("Links use {base}.", base="<code>%s</code>"|format(public_base|e))|safe }} {% if "localhost" in public_base or "192.168." in public_base or "10." in public_base[:12] %}{{ _("That address only works on your network. To share beyond it, set a public address under {link}.", link='<a href="/settings/shares">' ~ _("Settings › Shares") ~ '</a>')|safe }}{% endif %}</p>
 </section>
