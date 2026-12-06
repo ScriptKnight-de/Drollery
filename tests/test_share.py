@@ -260,3 +260,26 @@ def test_the_panel_offers_messengers_and_a_chat_preview_does_not_count_as_a_view
     assert 'property="og:title"' in page.text and 'property="og:url"' in page.text and 'property="og:image"' in page.text
     v.get(f"/s/{tok}", headers={"user-agent": "Mozilla/5.0 Firefox/130.0"})
     assert shares.for_item(i)[0]["views"] == 1
+
+
+def test_a_gif_plays_in_the_preview_of_chat_apps_that_can_and_gets_the_still_elsewhere(client):
+    import subprocess, tempfile, pathlib
+    out = pathlib.Path(tempfile.mkdtemp()) / "loop.gif"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "testsrc=duration=1:size=64x48:rate=5", str(out)], check=True)
+    i = client.post("/api/v1/items", files={"file": ("funny.gif", out.read_bytes(), "image/gif")}).json()["id"]
+    tok = link_token(client, i)
+    v = anon_client()
+    discord = v.get(f"/s/{tok}", headers={"user-agent": "Mozilla/5.0 (compatible; Discordbot/2.0)"}).text
+    whatsapp = v.get(f"/s/{tok}", headers={"user-agent": "WhatsApp/2.23.20"}).text
+    assert re.search(r'og:image" content="[^"]*/raw/[^"]*\.gif"', discord) and 'content="image/gif"' in discord
+    assert f"/s/{tok}/thumb" in whatsapp and "/raw/" not in re.search(r'og:image" content="([^"]*)"', whatsapp).group(1)
+
+
+def test_the_file_button_is_offered_for_small_pictures_and_clips_only(client):
+    i = make_item(client)
+    panel = client.get(f"/items/{i}").text
+    assert "data-share-file" in panel and f'data-src="/media/{i}"' in panel
+    from drollery import db
+    with db.tx() as c:
+        c.execute("UPDATE items SET size=? WHERE id=?", (17 * 1024 * 1024, i))
+    assert "data-share-file" not in client.get(f"/items/{i}").text

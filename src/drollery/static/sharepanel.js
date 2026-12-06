@@ -24,6 +24,50 @@
     if (!b || !navigator.share) return;
     navigator.share({ title: b.dataset.title, text: b.dataset.title, url: b.dataset.url }).catch(function () {});     // closing the sheet is not an error
   });
-  window.initSharePanel = function () { sync(); showNative(); };
-  sync(); showNative();
+  // "Send the file itself": the picture or clip goes to the chat as a file, so a messenger plays a GIF right there. The file is
+  // fetched ahead (a share sheet must open within a moment of the tap, or the browser refuses it), and the button only appears
+  // where the browser can share files at all (phones over https).
+  var EXT = { "image/gif": ".gif", "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "video/mp4": ".mp4", "video/webm": ".webm" };
+  var fileCache = {};
+  function fileFor(b) {
+    var src = b.dataset.src;
+    if (!fileCache[src]) {
+      fileCache[src] = fetch(src, { credentials: "same-origin" }).then(function (r) {
+        if (!r.ok) throw new Error("fetch");
+        return r.blob();
+      }).then(function (blob) {
+        if (blob.size > Number(b.dataset.max)) throw new Error("big");
+        var type = blob.type || "application/octet-stream", name = b.dataset.name.replace(/\.[A-Za-z0-9]+$/, "") + (EXT[type] || "");
+        return new File([blob], name, { type: type });
+      });
+      fileCache[src].catch(function () { delete fileCache[src]; });
+    }
+    return fileCache[src];
+  }
+  function showFile() {
+    if (!navigator.share || !navigator.canShare || !window.File) return;
+    document.querySelectorAll("[data-share-file]").forEach(function (b) {
+      if (!b.hidden) return;
+      var probe;
+      try { probe = navigator.canShare({ files: [new File([""], "x.gif", { type: "image/gif" })] }); } catch (e) { probe = false; }
+      if (!probe) return;
+      b.hidden = false;
+      var note = b.parentNode.querySelector("[data-share-file-note]");
+      if (note) note.hidden = false;
+      fileFor(b).catch(function () {});
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-share-file]");
+    if (!b) return;
+    fileFor(b).then(function (file) {
+      if (!navigator.canShare({ files: [file] })) throw new Error("type");
+      return navigator.share({ files: [file], title: b.dataset.title });
+    }).catch(function (err) {
+      if (err && err.name === "AbortError") return;                                  // closing the sheet is not an error
+      alert(b.dataset.failed);
+    });
+  });
+  window.initSharePanel = function () { sync(); showNative(); showFile(); };
+  sync(); showNative(); showFile();
 })();

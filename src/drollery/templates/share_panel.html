@@ -3,6 +3,13 @@
 <section class="panel stack" id="share">
   <h2 class="with-icon">{{ icon("share") }}{{ _("Share") }}</h2>
   <p class="muted">{{ _("Anyone with a link can see this item, no account needed. Make it temporary, or permanent until you revoke it") }}</p>
+  {% if file_share %}
+  <div class="sendto filesend">
+    <button class="btn" type="button" data-share-file data-src="/media/{{ item.id }}" data-name="{{ file_name }}" data-title="{{ item.title }}" data-max="{{ file_share_max }}"
+            data-failed="{{ _('The file could not be sent. Tap the button again') }}" hidden>{{ icon("share") }}{{ _("Send the file itself") }}</button>
+    <span class="muted small" data-share-file-note hidden>{{ _("The chat gets the picture or clip itself, and a GIF plays right there. It is a copy: expiry and revoking a link do not reach it.") }}</span>
+  </div>
+  {% endif %}
   <form class="form" method="post" action="/items/{{ item.id }}/shares#share" id="share-form">
     <input type="hidden" name="next" value="/items/{{ item.id }}">
     {% if item.kind == "album" %}{% set isbook = album and album.subtype == "audiobook" %}

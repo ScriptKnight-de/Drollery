@@ -1073,4 +1073,7 @@ MESSAGES = {
     "Opens the app with this item's title and link already in the message. You choose who gets it. The picture and title show up in the chat by themselves when the link can be reached from the internet.": "Öffnet die App mit Titel und Link des Eintrags schon in der Nachricht. Du wählst, wer sie bekommt. Bild und Titel erscheinen im Chat von selbst, wenn der Link aus dem Internet erreichbar ist.",
     "Share…": "Teilen …",
     "Messengers can only show the picture and title in the chat when they can open the link themselves. This address cannot be reached from the internet over https, so the chat shows a bare link. Set a public https address under {link}.": "Messenger zeigen Bild und Titel im Chat nur, wenn sie den Link selbst öffnen können. Diese Adresse ist aus dem Internet nicht per https erreichbar, deshalb zeigt der Chat nur einen nackten Link. Lege unter {link} eine öffentliche https-Adresse fest.",
+    "The file could not be sent. Tap the button again": "Die Datei konnte nicht gesendet werden. Tippe die Schaltfläche noch einmal an",
+    "Send the file itself": "Die Datei selbst senden",
+    "The chat gets the picture or clip itself, and a GIF plays right there. It is a copy: expiry and revoking a link do not reach it.": "Der Chat bekommt das Bild oder den Clip selbst, und ein GIF spielt dort direkt ab. Es ist eine Kopie: Ablauf und Widerruf eines Links erreichen sie nicht.",
 }

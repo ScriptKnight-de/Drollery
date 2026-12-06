@@ -61,6 +61,7 @@ def share_page(request: Request, token: str):
                 movie = movies.get(c, item["id"])
         resp = render(request, "share.html", share=share, item=item, movie=movie, subtypes=movies.SUBTYPES,
                       preview=bool(item["has_thumb"] or (item["kind"] in ("video", "movie") and item["has_card"])), urls=shares.urls(request, share, item),
+                      animated=animated_preview(request, item),
                       slug=shares.file_slug(item))
     resp.headers.update(PAGE_HEADERS)
     return resp
@@ -145,13 +146,26 @@ def share_thumb(request: Request, token: str):
 
 # --------------------------------------------------------- owner (web UI)
 
+FILE_SHARE_MAX = 16 * 1024 * 1024        # WhatsApp and most messengers refuse or squeeze bigger files; the button is not offered above this
+# Chat apps that play an animated picture straight from a link preview. WhatsApp, Signal and Facebook only draw a still from a
+# link, and WhatsApp drops a preview picture over about 300 KB, so they keep getting the small JPEG.
+ANIMATED_PREVIEW_BOTS = ("discordbot", "telegrambot", "twitterbot", "slackbot", "mastodon")
+ANIMATED_PREVIEW_MAX = 8 * 1024 * 1024
+
+
+def animated_preview(request: Request, item: dict) -> bool:
+    ua = request.headers.get("user-agent", "").lower()
+    return item["kind"] == "gif" and 0 < item["size"] <= ANIMATED_PREVIEW_MAX and any(b in ua for b in ANIMATED_PREVIEW_BOTS)
+
+
 def share_context(request: Request, item: dict) -> dict:
     items_shares = shares.for_item(item["id"])
     for sh in items_shares:
         sh["urls"] = shares.urls(request, sh, item)
         sh["send"] = shares.send_links(sh["urls"]["page"], sh.get("track_title") or item["title"])
     base = shares.public_base(request)
-    return {"shares": items_shares, "share_presets": shares.PRESET_LABELS, "public_base": base, "preview_reachable": base.startswith("https://") and not shares.is_local_address(base)}
+    return {"file_share": item["kind"] in ("gif", "image", "video") and 0 < item["size"] <= FILE_SHARE_MAX, "file_share_max": FILE_SHARE_MAX, "file_name": shares.file_slug(item),
+            "shares": items_shares, "share_presets": shares.PRESET_LABELS, "public_base": base, "preview_reachable": base.startswith("https://") and not shares.is_local_address(base)}
 
 
 def _track_in_album(item_id: int, raw) -> int | None:

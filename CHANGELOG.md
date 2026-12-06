@@ -5,6 +5,10 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+### Added
+- "Send the file itself" on the share panel of a picture, GIF or clip up to 16 MB: it hands the file to the phone's share sheet, so a messenger gets the real file and plays a GIF right in the chat, instead of a link with a still picture. It appears only in browsers that can share files (phones over https). The file is a copy, so a link's expiry and revoking do not reach it.
+- The share page of a GIF (up to 8 MB) offers the animated GIF as its preview picture to chat apps that play it (Discord, Telegram, X, Slack, Mastodon). WhatsApp, Signal and Facebook still get the small still picture, which they need for a preview.
+
 ## [0.21.0] - 2026-12-06
 
 ### Added
