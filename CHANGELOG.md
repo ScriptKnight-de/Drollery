@@ -5,6 +5,8 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-06
+
 ### Added
 - The library page shows new cards by itself when a background download (or anything else that changes the library) finishes. It asks a small endpoint, `/library/pulse`, every 3 seconds while jobs run and every 15 seconds otherwise, and only refreshes while you are not selecting, typing in the toolbar or scrolled down.
 - Cookies per platform: Settings > Cookies lists YouTube, Instagram, TikTok, X, Facebook, Reddit, Vimeo, Twitch, Pinterest, Tumblr, SoundCloud, Bilibili, Dailymotion and Patreon, and any other site. Adding cookies for one platform takes only its cookies out of the pasted file and leaves the other sites alone; a site can be removed on its own.
