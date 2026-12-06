@@ -281,5 +281,12 @@ def test_the_file_button_is_offered_for_small_pictures_and_clips_only(client):
     assert "data-share-file" in panel and f'data-src="/media/{i}"' in panel
     from drollery import db
     with db.tx() as c:
-        c.execute("UPDATE items SET size=? WHERE id=?", (17 * 1024 * 1024, i))
-    assert "data-share-file" not in client.get(f"/items/{i}").text
+        c.execute("UPDATE items SET size=? WHERE id=?", (65 * 1024 * 1024, i))
+    assert "data-share-file" not in client.get(f"/items/{i}").text                      # the default limit is 64 MB
+    assert "Size limits saved" in client.post("/settings/shares/limits", data={"file_mb": "100", "preview_mb": ""}).text
+    assert shares.file_limit_mb() == 100 and shares.preview_limit_mb() == 8
+    assert "data-share-file" in client.get(f"/items/{i}").text
+    assert "whole number" in client.post("/settings/shares/limits", data={"file_mb": "0", "preview_mb": ""}).text
+    assert "whole number" in client.post("/settings/shares/limits", data={"file_mb": "", "preview_mb": "99"}).text
+    client.post("/settings/shares/limits", data={"file_mb": "", "preview_mb": ""})
+    assert shares.file_limit_mb() == 64

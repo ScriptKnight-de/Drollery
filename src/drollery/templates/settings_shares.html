@@ -1,5 +1,6 @@
 {% extends "settings_base.html" %}
 {% from "icons.html" import icon %}
+{% from "macros.html" import info %}
 {% block settings %}
 <section class="panel stack">
   <h2>{{ _("Public address") }}</h2>
@@ -12,6 +13,19 @@
   </form>
   <p class="hint">{{ _("A link only works where this server can be reached. On a home network that means your own devices, until you expose the server (reverse proxy, port forward or VPN) and enter the address you chose here") }}</p>
 </section>
+
+<form class="panel form" method="post" action="/settings/shares/limits">
+  <h2>{{ _("Size limits for messengers") }}{{ info(_("Messengers refuse or squeeze files that are too big, and each one has its own limit. Set these to what your recipients' apps accept. Leave a field empty for the default.")) }}</h2>
+  <div class="duo">
+    <label>{{ _("“Send the file itself” up to (MB)") }}
+      <input type="number" name="file_mb" value="{{ file_mb }}" min="{{ file_range[0] }}" max="{{ file_range[1] }}" placeholder="{{ file_default }}" inputmode="numeric">
+      <span class="hint">{{ _("Bigger pictures and clips do not get the button. WhatsApp takes about 16 MB as media; Telegram and Signal take far more") }}</span></label>
+    <label>{{ _("Animated GIF in the link preview up to (MB)") }}
+      <input type="number" name="preview_mb" value="{{ preview_mb }}" min="{{ preview_range[0] }}" max="{{ preview_range[1] }}" placeholder="{{ preview_default }}" inputmode="numeric">
+      <span class="hint">{{ _("Bigger GIFs show their still picture in the chat instead") }}</span></label>
+  </div>
+  <div class="actions"><button class="btn primary" type="submit">{{ icon("check") }}{{ _("Save limits") }}</button></div>
+</form>
 
 <div class="page-head sub">
   <h2>{{ _("All share links") }}</h2>

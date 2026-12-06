@@ -1076,4 +1076,13 @@ MESSAGES = {
     "The file could not be sent. Tap the button again": "Die Datei konnte nicht gesendet werden. Tippe die Schaltfläche noch einmal an",
     "Send the file itself": "Die Datei selbst senden",
     "The chat gets the picture or clip itself, and a GIF plays right there. It is a copy: expiry and revoking a link do not reach it.": "Der Chat bekommt das Bild oder den Clip selbst, und ein GIF spielt dort direkt ab. Es ist eine Kopie: Ablauf und Widerruf eines Links erreichen sie nicht.",
+    "Enter a whole number of megabytes between {low} and {high}": "Gib eine ganze Zahl in Megabyte zwischen {low} und {high} ein",
+    "Size limits saved": "Größenlimits gespeichert",
+    "Size limits for messengers": "Größenlimits für Messenger",
+    "Messengers refuse or squeeze files that are too big, and each one has its own limit. Set these to what your recipients' apps accept. Leave a field empty for the default.": "Messenger lehnen zu große Dateien ab oder verkleinern sie, und jeder hat sein eigenes Limit. Stelle hier ein, was die Apps deiner Empfänger annehmen. Ein leeres Feld nimmt den Standard.",
+    "“Send the file itself” up to (MB)": "„Die Datei selbst senden“ bis (MB)",
+    "Bigger pictures and clips do not get the button. WhatsApp takes about 16 MB as media; Telegram and Signal take far more": "Größere Bilder und Clips bekommen die Schaltfläche nicht. WhatsApp nimmt als Medium etwa 16 MB, Telegram und Signal deutlich mehr",
+    "Animated GIF in the link preview up to (MB)": "Animiertes GIF in der Link-Vorschau bis (MB)",
+    "Bigger GIFs show their still picture in the chat instead": "Größere GIFs zeigen im Chat stattdessen ihr Standbild",
+    "Save limits": "Limits speichern",
 }

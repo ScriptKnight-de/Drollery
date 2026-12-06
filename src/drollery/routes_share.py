@@ -146,16 +146,16 @@ def share_thumb(request: Request, token: str):
 
 # --------------------------------------------------------- owner (web UI)
 
-FILE_SHARE_MAX = 16 * 1024 * 1024        # WhatsApp and most messengers refuse or squeeze bigger files; the button is not offered above this
+# Size limits (Settings > Shares): a messenger may refuse or squeeze a bigger file, so the button is not offered above the first,
+# and a GIF above the second is not offered as an animated preview.
 # Chat apps that play an animated picture straight from a link preview. WhatsApp, Signal and Facebook only draw a still from a
 # link, and WhatsApp drops a preview picture over about 300 KB, so they keep getting the small JPEG.
 ANIMATED_PREVIEW_BOTS = ("discordbot", "telegrambot", "twitterbot", "slackbot", "mastodon")
-ANIMATED_PREVIEW_MAX = 8 * 1024 * 1024
 
 
 def animated_preview(request: Request, item: dict) -> bool:
     ua = request.headers.get("user-agent", "").lower()
-    return item["kind"] == "gif" and 0 < item["size"] <= ANIMATED_PREVIEW_MAX and any(b in ua for b in ANIMATED_PREVIEW_BOTS)
+    return item["kind"] == "gif" and 0 < item["size"] <= shares.preview_limit_mb() * shares.MB and any(b in ua for b in ANIMATED_PREVIEW_BOTS)
 
 
 def share_context(request: Request, item: dict) -> dict:
@@ -164,7 +164,7 @@ def share_context(request: Request, item: dict) -> dict:
         sh["urls"] = shares.urls(request, sh, item)
         sh["send"] = shares.send_links(sh["urls"]["page"], sh.get("track_title") or item["title"])
     base = shares.public_base(request)
-    return {"file_share": item["kind"] in ("gif", "image", "video") and 0 < item["size"] <= FILE_SHARE_MAX, "file_share_max": FILE_SHARE_MAX, "file_name": shares.file_slug(item),
+    return {"file_share": item["kind"] in ("gif", "image", "video") and 0 < item["size"] <= shares.file_limit_mb() * shares.MB, "file_share_max": shares.file_limit_mb() * shares.MB, "file_name": shares.file_slug(item),
             "shares": items_shares, "share_presets": shares.PRESET_LABELS, "public_base": base, "preview_reachable": base.startswith("https://") and not shares.is_local_address(base)}
 
 
@@ -220,7 +220,9 @@ def shares_page(request: Request):
     for sh in rows:
         sh["urls"] = shares.urls(request, sh, items[sh["item_id"]])
     return render(request, "settings_shares.html", tab="shares", rows=rows, public_url=accounts.get_setting("public_url") or "",
-                  env_public=bool(__import__("os").environ.get("DROLLERY_PUBLIC_URL")), public_base=shares.public_base(request))
+                  env_public=bool(__import__("os").environ.get("DROLLERY_PUBLIC_URL")), public_base=shares.public_base(request),
+                  file_mb=accounts.get_setting(shares.FILE_LIMIT_SETTING) or "", preview_mb=accounts.get_setting(shares.PREVIEW_LIMIT_SETTING) or "",
+                  file_default=shares.FILE_LIMIT_DEFAULT, preview_default=shares.PREVIEW_LIMIT_DEFAULT, file_range=shares.FILE_LIMIT_RANGE, preview_range=shares.PREVIEW_LIMIT_RANGE)
 
 
 @manage.post("/settings/shares/public-url")
@@ -230,6 +232,18 @@ def set_public_url(request: Request, public_url: str = Form("")):
         return flash_redirect("/settings/shares", t("Enter an address like https://memes.example.org (no spaces)"), "error")
     accounts.set_setting("public_url", value or None)
     return flash_redirect("/settings/shares", t("Public address saved") if value else t("Public address cleared; links use the address you browse with"))
+
+
+@manage.post("/settings/shares/limits")
+def set_limits(file_mb: str = Form(""), preview_mb: str = Form("")):
+    """How big a file may be for the "Send the file itself" button and for an animated GIF preview. Empty = the default."""
+    for setting, raw, bounds in ((shares.FILE_LIMIT_SETTING, file_mb, shares.FILE_LIMIT_RANGE), (shares.PREVIEW_LIMIT_SETTING, preview_mb, shares.PREVIEW_LIMIT_RANGE)):
+        raw = raw.strip()
+        if raw and not (raw.isdigit() and bounds[0] <= int(raw) <= bounds[1]):
+            return flash_redirect("/settings/shares", t("Enter a whole number of megabytes between {low} and {high}", low=bounds[0], high=bounds[1]), "error")
+    for setting, raw in ((shares.FILE_LIMIT_SETTING, file_mb), (shares.PREVIEW_LIMIT_SETTING, preview_mb)):
+        accounts.set_setting(setting, raw.strip() or None)
+    return flash_redirect("/settings/shares", t("Size limits saved"))
 
 
 @manage.post("/settings/shares/purge")

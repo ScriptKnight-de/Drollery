@@ -5,6 +5,9 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+### Changed
+- The size limits for "Send the file itself" and for an animated GIF in a link preview are settings now (Settings > Shares, "Size limits for messengers"). The defaults are 64 MB for the file button (was 16 MB) and 8 MB for the GIF preview.
+
 ## [0.22.0] - 2026-12-06
 
 ### Added

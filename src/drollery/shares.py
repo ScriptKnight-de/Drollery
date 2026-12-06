@@ -184,6 +184,25 @@ def is_preview_bot(user_agent: str) -> bool:
     return any(b in ua for b in PREVIEW_BOTS)
 
 
+MB = 1024 * 1024
+FILE_LIMIT_SETTING, PREVIEW_LIMIT_SETTING = "share_file_max_mb", "share_preview_max_mb"
+FILE_LIMIT_DEFAULT, FILE_LIMIT_RANGE = 64, (1, 2048)          # the "Send the file itself" button
+PREVIEW_LIMIT_DEFAULT, PREVIEW_LIMIT_RANGE = 8, (1, 50)       # an animated GIF as the preview picture of its share page
+
+
+def limit_mb(setting: str, default: int, bounds: tuple[int, int]) -> int:
+    raw = accounts.get_setting(setting) or ""
+    return min(max(int(raw), bounds[0]), bounds[1]) if raw.isdigit() else default
+
+
+def file_limit_mb() -> int:
+    return limit_mb(FILE_LIMIT_SETTING, FILE_LIMIT_DEFAULT, FILE_LIMIT_RANGE)
+
+
+def preview_limit_mb() -> int:
+    return limit_mb(PREVIEW_LIMIT_SETTING, PREVIEW_LIMIT_DEFAULT, PREVIEW_LIMIT_RANGE)
+
+
 def is_local_address(base: str) -> bool:
     """Is this a link only the home network can open (localhost, a private address, a name without a dot)? Then a messenger's
     servers cannot fetch the preview either."""
