@@ -121,6 +121,13 @@ twice.
 > server can reach, links to `localhost`, `192.168.x.x` and similar addresses are blocked. You can allow chosen hosts, see
 > [Fetching links](docs/configuration.md#fetching-links).
 
+### Save from your browser
+
+[**Drollery Clipper**](https://github.com/ScriptKnight-de/drollery-clipper) is a browser extension for Chrome (and other
+Chromium browsers) and Firefox. It saves pictures, GIFs, videos and sounds from any web page, a link, a screenshot or
+selected text straight into your library, with title, tags and people. Make a key for it under **Settings › API keys**;
+downloads are on its [releases page](https://github.com/ScriptKnight-de/drollery-clipper/releases).
+
 ### Find things
 
 Type in the search box and the grid narrows as you type. While you type, suggestions of matching **tags** and
@@ -424,8 +431,7 @@ Found a problem? Please report it privately, see [SECURITY.md](SECURITY.md).
 - [Development](docs/development.md): run it from source, how it is built, tests and translating.
 - [Contributing](CONTRIBUTING.md), [Changelog](CHANGELOG.md) and the [third-party notices](THIRD_PARTY_NOTICES.md).
 
-**Roadmap:** a browser extension (save a picture, video or page into the library), an Android app (a share-sheet target
-that posts to the API), collections, importing an existing folder and semantic (embedding) search.
+**Roadmap:** an Android app (a share-sheet target that posts to the API), collections, importing an existing folder and semantic (embedding) search.
 
 ## License
 
