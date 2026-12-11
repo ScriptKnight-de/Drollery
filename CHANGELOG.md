@@ -5,6 +5,11 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+## [0.25.2] - 2026-12-11
+
+### Changed
+- Documentation: screenshots of a demo library, a README that covers several users and links Drollery Clipper, and plain punctuation so that Forgejo no longer warns about ambiguous characters. The program itself is unchanged.
+
 ## [0.25.1] - 2026-12-11
 
 ### Fixed
