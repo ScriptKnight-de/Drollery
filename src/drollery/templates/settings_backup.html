@@ -82,6 +82,6 @@
 <pre class="restore-code">docker compose run --rm -v "$PWD":/backup drollery \
   python -m drollery restore /backup/drollery-backup-….tgz
 docker compose up -d</pre>
-  <p class="hint">{{ _("A restore never overwrites a library that has an account. A metadata-only backup brings back the entries; the files come from your own copy of the media folder.") }}</p>
+  <p class="hint">{{ _("A restore never overwrites a library that has an account. A metadata-only backup brings back the entries; the files come from your own copy of the library folder.") }}</p>
 </section>
 {% endblock %}
