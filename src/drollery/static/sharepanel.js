@@ -24,10 +24,11 @@
     if (!b || !navigator.share) return;
     navigator.share({ title: b.dataset.title, text: b.dataset.title, url: b.dataset.url }).catch(function () {});     // closing the sheet is not an error
   });
-  // "Send the file itself": the picture or clip goes to the chat as a file, so a messenger plays a GIF right there. The file is
+  // "Send the file itself": the picture, clip, sound or track goes to the chat as a file, so a messenger plays a GIF right there. The file is
   // fetched ahead (a share sheet must open within a moment of the tap, or the browser refuses it), and the button only appears
   // where the browser can share files at all (phones over https).
-  var EXT = { "image/gif": ".gif", "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "video/mp4": ".mp4", "video/webm": ".webm" };
+  var EXT = { "image/gif": ".gif", "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "video/mp4": ".mp4", "video/webm": ".webm",
+              "audio/mpeg": ".mp3", "audio/mp4": ".m4a", "audio/ogg": ".ogg", "audio/wav": ".wav", "audio/x-wav": ".wav", "audio/flac": ".flac", "audio/aac": ".aac" };
   var fileCache = {};
   function fileFor(b) {
     var src = b.dataset.src;
@@ -37,7 +38,8 @@
         return r.blob();
       }).then(function (blob) {
         if (blob.size > Number(b.dataset.max)) throw new Error("big");
-        var type = blob.type || "application/octet-stream", name = b.dataset.name.replace(/\.[A-Za-z0-9]+$/, "") + (EXT[type] || "");
+        var type = blob.type || "application/octet-stream", name = b.dataset.name;
+        if (EXT[type]) name = name.replace(/\.[A-Za-z0-9]+$/, "") + EXT[type];       // a browser-friendly copy is an MP4 whatever the original was
         return new File([blob], name, { type: type });
       });
       fileCache[src].catch(function () { delete fileCache[src]; });
@@ -52,11 +54,18 @@
       try { probe = navigator.canShare({ files: [new File([""], "x.gif", { type: "image/gif" })] }); } catch (e) { probe = false; }
       if (!probe) return;
       b.hidden = false;
-      var note = b.parentNode.querySelector("[data-share-file-note]");
-      if (note) note.hidden = false;
+      b.parentNode.querySelectorAll("[data-share-file-note]").forEach(function (n) { n.hidden = false; });
       fileFor(b).catch(function () {});
     });
   }
+  // an album: the list says which track the button sends; it is fetched ahead like a single file
+  document.addEventListener("change", function (e) {
+    var pick = e.target;
+    if (!pick || !pick.matches || !pick.matches("[data-share-pick]")) return;
+    var b = pick.parentNode.querySelector("[data-share-file]"), o = pick.options[pick.selectedIndex];
+    b.dataset.src = pick.value; b.dataset.name = o.dataset.name; b.dataset.title = o.dataset.title;
+    fileFor(b).catch(function () {});
+  });
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-share-file]");
     if (!b) return;

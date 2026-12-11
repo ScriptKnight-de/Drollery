@@ -3,14 +3,14 @@
 {% from "macros.html" import avatar %}
 {% block settings %}
 <p class="muted lead">{{ _("Creators and everyone involved. Each person is stored once and can be added to any item.") }}</p>
-<p class="add-more" style="text-align:left"><a class="btn small" href="/people/new">{{ icon("plus") }}{{ _("New person") }}</a></p>
+{% if can_edit %}<p class="add-more" style="text-align:left"><a class="btn small" href="/people/new">{{ icon("plus") }}{{ _("New person") }}</a></p>{% endif %}
 {% if dups %}
 <section class="panel stack dups">
   <h2>{{ _("Possible duplicates") }}</h2>
   <p class="muted">{{ _("These look like the same person. Check, then merge them.") }}</p>
   <ul class="plainlist">
     {% for g in dups %}<li>{% for p in g %}<a href="/people/{{ p.id }}">{{ p.name }}</a>{% if p.first_name or p.surname %} <span class="muted small">({{ (p.first_name ~ " " ~ p.surname)|trim }})</span>{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}
-      {% if g|length == 2 %}<a class="btn small" href="/people/{{ g[0].id }}/merge?into={{ g[1].id }}">{{ icon("users") }}{{ _("Review the merge") }}</a>{% endif %}</li>{% endfor %}
+      {% if g|length == 2 and can_edit %}<a class="btn small" href="/people/{{ g[0].id }}/merge?into={{ g[1].id }}">{{ icon("users") }}{{ _("Review the merge") }}</a>{% endif %}</li>{% endfor %}
   </ul>
 </section>
 {% endif %}
@@ -26,7 +26,7 @@
   <button class="btn" type="submit">{{ icon("search") }}{{ _("Find") }}</button>
 </form>
 <div class="listnote">{{ _n("{n} person", "{n} people", rows|length) }}{% if rows|length != total %} {{ _("of {total}", total=total) }}{% endif %}
-  {% if unused_total %} · <form method="post" action="/people/delete-unused" class="inline" data-confirm="{{ _n('Delete the {n} person who is on no item? Their details are lost.', 'Delete the {n} people who are on no item? Their details are lost.', unused_total) }}"><button class="link" type="submit">{{ _n("Delete the {n} person on no item", "Delete the {n} people on no item", unused_total) }}</button></form>{% endif %}</div>
+  {% if unused_total and can_edit %} · <form method="post" action="/people/delete-unused" class="inline" data-confirm="{{ _n('Delete the {n} person who is on no item? Their details are lost.', 'Delete the {n} people who are on no item? Their details are lost.', unused_total) }}"><button class="link" type="submit">{{ _n("Delete the {n} person on no item", "Delete the {n} people on no item", unused_total) }}</button></form>{% endif %}</div>
 {% endif %}
 {% if rows %}
 <ul class="people-grid">

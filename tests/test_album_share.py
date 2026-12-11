@@ -178,3 +178,11 @@ def test_deleting_the_album_removes_its_shares(client, album):
     with db.tx() as c:
         assert c.execute("SELECT COUNT(*) FROM shares").fetchone()[0] == 0
     assert anon_client().get(f"/s/{sh['token']}").status_code == 404
+
+
+def test_each_track_can_be_sent_as_a_file(client, album):
+    aid, tracks = album
+    html = client.get(f"/items/{aid}").text
+    assert "data-share-file" in html and "data-share-pick" in html
+    assert all(f'value="/albums/{aid}/track/{t["id"]}"' in html for t in tracks)
+    assert "resume.js" in html                                                          # a reload keeps the place

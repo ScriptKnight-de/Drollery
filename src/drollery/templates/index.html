@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "icons.html" import icon %}
 {% block content %}
-{% include "uploader.html" %}
+{% if can_edit %}{% include "uploader.html" %}{% endif %}
 
 <form class="toolbar" method="get" action="/" hx-get="/" hx-target="#grid" hx-swap="innerHTML"
       hx-trigger="input changed delay:250ms from:#q, change from:.seg, change from:#sort, drollery:refresh from:body" hx-push-url="false">
@@ -29,7 +29,7 @@
       <option value="best" {{ "selected" if sort == "best" }}>{{ _("Best match") }}</option>
     </select>
   </label>
-  <button class="btn" type="button" id="select-toggle" aria-pressed="false">{{ icon("check") }}{{ _("Select") }}</button>
+  {% if can_edit %}<button class="btn" type="button" id="select-toggle" aria-pressed="false">{{ icon("check") }}{{ _("Select") }}</button>{% endif %}
   <input type="hidden" name="tag" value="{{ tag }}">
   <input type="hidden" name="src" value="{{ src }}">
   <input type="hidden" name="person" value="{{ person_id or '' }}">
@@ -45,6 +45,7 @@
 
 <section id="grid" class="grid" data-sig="{{ sig }}" data-pulse="/library/pulse">{% include "grid.html" %}</section>
 
+{% if can_edit %}
 <div id="bulkbar" class="bulkbar" role="region" aria-label="{{ _('Selection') }}" hidden
      data-count="{{ _('{n} selected', n='{n}') }}" data-shown="{{ _('{n} selected, {m} shown', n='{n}', m='{m}') }}">
   <form id="bulk-form" method="post" action="/items/bulk">
@@ -83,6 +84,7 @@
     </div>
   </form>
 </div>
+{% endif %}
 <script src="/static/searchsuggest.js?v={{ asset_v }}" defer></script>
 <script src="/static/searchstate.js?v={{ asset_v }}" defer></script>
 <script src="/static/tagfield.js?v={{ asset_v }}" defer></script>

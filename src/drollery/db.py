@@ -188,6 +188,15 @@ CREATE TABLE IF NOT EXISTS ai_models (
   updated_at REAL NOT NULL
 );
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS fingerprints (             -- for the duplicate finder; '' = nothing to compare
+  item_id INTEGER PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE,
+  hash TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS duplicate_ignored (        -- pairs the person said are not copies of each other (a < b)
+  a INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+  b INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+  PRIMARY KEY (a, b)
+);
 CREATE VIRTUAL TABLE IF NOT EXISTS items_fts USING fts5(
   title, description, tags, ai_tags, transcript, source,
   tokenize = 'unicode61 remove_diacritics 2', prefix = '2 3'
@@ -195,8 +204,14 @@ CREATE VIRTUAL TABLE IF NOT EXISTS items_fts USING fts5(
 """
 
 
+class Connection(sqlite3.Connection):
+    """Remembers which items a transaction changed, so their folders can follow once it is saved."""
+
+    touched: set | None = None
+
+
 def connect() -> sqlite3.Connection:
-    conn = sqlite3.connect(get_settings().db_path, timeout=30)
+    conn = sqlite3.connect(get_settings().db_path, timeout=30, factory=Connection)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA synchronous=NORMAL")
@@ -221,6 +236,10 @@ def tx():
         raise
     finally:
         conn.close()
+    if conn.touched:                      # only reached when the transaction was saved
+        from . import library
+        for item_id in sorted(conn.touched):
+            library.sync(item_id)
 
 
 JOB_KEEP_DAYS = 30
@@ -241,6 +260,8 @@ REQUIRED_COLUMNS = {
 ADDED_COLUMNS = {
     "people": (("first_name", "TEXT NOT NULL DEFAULT ''"), ("surname", "TEXT NOT NULL DEFAULT ''")),
     "jobs": (("progress", "REAL"),),                      # 0-100 for a download that reports it, else NULL
+    # where the files are, relative to the data folder (see library.py); empty = still stored by hash under media/
+    "items": (("folder", "TEXT NOT NULL DEFAULT ''"), ("filename", "TEXT NOT NULL DEFAULT ''")),
 }
 
 
@@ -280,6 +301,10 @@ def init() -> None:
 # ---------------------------------------------------------------- items
 
 def reindex(c: sqlite3.Connection, item_id: int) -> None:
+    """Refresh the search index of an item. Everything that changes an item ends here, which is also what makes its folder
+    and metadata file follow (see tx)."""
+    if isinstance(c, Connection):
+        c.touched = (c.touched or set()) | {item_id}
     c.execute("DELETE FROM items_fts WHERE rowid=?", (item_id,))
     row = c.execute("SELECT * FROM items WHERE id=?", (item_id,)).fetchone()
     if row is None:

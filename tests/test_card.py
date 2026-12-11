@@ -75,11 +75,11 @@ def test_library_uses_the_custom_card_and_the_original_is_untouched(client, imag
     before = client.get("/").text
     assert f"/thumb/{image_id}" in before and f"/card/{image_id}" not in before
     sha = db.get_item(db.connect(), image_id)["sha256"]
-    original = pipeline.media_path({"sha256": sha, "ext": ".png"}).read_bytes()
+    original = pipeline.media_path(db.get_item(db.connect(), image_id)).read_bytes()
     client.post(f"/items/{image_id}/card", data={"x": "0.8", "y": "0", "s": "0.6"})
     after = client.get("/").text
     assert re.search(rf'/card/{image_id}\?v=\d+', after) and f"/thumb/{image_id}" not in after
-    assert pipeline.media_path({"sha256": sha, "ext": ".png"}).read_bytes() == original          # the file itself never changes
+    assert pipeline.media_path(db.get_item(db.connect(), image_id)).read_bytes() == original          # the file itself never changes
     item = client.get(f"/api/v1/items/{image_id}").json()
     assert item["card_url"] == f"/card/{image_id}" and "card_x" not in item and "has_card" not in item
     assert client.get(f"/thumb/{image_id}").status_code == 200                                     # AI/preview thumbnail is separate

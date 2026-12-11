@@ -40,6 +40,8 @@ class Upload:
 # ---------------------------------------------------------------- paths
 
 def album_dir(item: dict) -> Path:
+    if item.get("folder"):
+        return get_settings().data_dir / item["folder"]
     return get_settings().media_dir / "albums" / item["sha256"]
 
 

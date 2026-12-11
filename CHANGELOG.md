@@ -5,7 +5,19 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+**Back up your data volume before this update: it moves your files.**
+
+### Added
+- Several users. Under Settings > Users an admin adds accounts with a role: Admin (everything), Editor (add, edit, delete and share items) or Viewer (look, play and download). Everyone sees the same library. API keys have the rights of their owner.
+- A duplicate finder (Settings > Duplicates) for pictures, clips, sounds and albums that look or sound alike. Nothing is deleted by itself.
+- "Send the file itself" now also works for sounds, movies and the single tracks of an album.
+- A reload of a video, movie or album page continues where you were.
+
+### Fixed
+- Reloading a page could leave the sound of the old page playing while the new one loaded.
+
 ### Changed
+- Files are stored in folders you can read, for example `library/Videos/2026/Funny cat (12)/Funny cat.mp4`, each item with a `metadata.json` beside it. Folders and file names follow the title. Existing files are moved at the first start; an older version of Drollery cannot find them afterwards.
 - Password managers such as Bitwarden can recognise the two-factor code field and fill it in.
 
 ## [0.23.0] - 2026-12-06

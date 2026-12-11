@@ -1,0 +1,47 @@
+{% extends "settings_base.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import info %}
+{% block settings %}
+<form class="panel form" method="post" action="/settings/users">
+  <h2>{{ _("Add a user") }}</h2>
+  <p class="muted">{{ _("Everyone sees the same library. The role says what they may change.") }}</p>
+  <ul class="plainlist small">
+    <li><b>{{ _("Admin") }}</b>: {{ _("everything, including users and server settings") }}</li>
+    <li><b>{{ _("Editor") }}</b>: {{ _("add, edit, delete and share items") }}</li>
+    <li><b>{{ _("Viewer") }}</b>: {{ _("look, play and download") }}</li>
+  </ul>
+  <div class="duo">
+    <label>{{ _("Username") }} <input name="username" value="{{ form.username or '' }}" autocomplete="off" required></label>
+    <label>{{ _("Role") }} <select name="role">{% for r in roles %}<option value="{{ r }}" {{ "selected" if r == (form.role or "editor") }}>{{ _(role_labels[r]) }}</option>{% endfor %}</select></label>
+  </div>
+  <label>{{ _("Password") }} <input type="password" name="password" autocomplete="new-password" required><span class="hint">{{ _("Give it to the person; they can change it under Settings > Security") }}</span></label>
+  <div class="actions"><button class="btn primary" type="submit">{{ icon("plus") }}{{ _("Add user") }}</button></div>
+</form>
+
+{% for u in users %}
+<section class="panel stack">
+  <h3>{{ u.username }} <span class="muted small">· {{ _(role_labels.get(u.role, u.role)) }}{% if u.totp_enabled %} · {{ _("two-factor on") }}{% endif %}</span></h3>
+  {% if u.id == user.id %}
+  <p class="muted small">{{ _("This is you. Change your password under Settings > Security. Another admin can change your role.") }}</p>
+  {% else %}
+  <form class="form row" method="post" action="/settings/users/{{ u.id }}/role">
+    <label>{{ _("Role") }} <select name="role">{% for r in roles %}<option value="{{ r }}" {{ "selected" if r == u.role }}>{{ _(role_labels[r]) }}</option>{% endfor %}</select></label>
+    <span></span>
+    <button class="btn" type="submit">{{ _("Save") }}</button>
+  </form>
+  <details>
+    <summary>{{ _("Set a new password") }}</summary>
+    <form class="form row" method="post" action="/settings/users/{{ u.id }}/password">
+      <label>{{ _("New password") }} <input type="password" name="password" autocomplete="new-password" required></label>
+      <span></span>
+      <button class="btn" type="submit">{{ _("Set password") }}</button>
+    </form>
+  </details>
+  <div class="actions">
+    {% if u.totp_enabled %}<form method="post" action="/settings/users/{{ u.id }}/2fa-off" data-confirm="{{ _('Turn off two-factor sign-in for {name}? Use this when they lost their phone.', name=u.username) }}"><button class="btn small" type="submit">{{ _("Turn off two-factor") }}</button></form>{% endif %}
+    <form method="post" action="/settings/users/{{ u.id }}/delete" data-confirm="{{ _('Delete the user {name}? Their API keys stop working. The library stays as it is.', name=u.username) }}"><button class="btn small danger" type="submit">{{ icon("trash") }}{{ _("Delete user") }}</button></form>
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

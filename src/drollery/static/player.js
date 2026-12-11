@@ -11,7 +11,7 @@
     now.textContent = "";
     if (cur >= 0) { var b = document.createElement("b"); b.textContent = rows[cur].dataset.title; now.append(label + ": ", b); }
   }
-  function start(i) { if (i < 0 || i >= rows.length) return; cur = i; audio.src = rows[i].dataset.src; audio.play(); mark(); }
+  function start(i) { if (i < 0 || i >= rows.length) return; cur = i; audio.src = rows[i].dataset.src; audio.play().catch(function () {}); mark(); }     // a browser may refuse to start sound by itself
   rows.forEach(function (r, i) {
     r.querySelector(".play").addEventListener("click", function () {
       if (i !== cur) start(i); else if (audio.paused) audio.play(); else audio.pause();

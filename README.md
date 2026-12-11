@@ -18,6 +18,8 @@ without any account at a big company.
 - **Fill in the details for you:** look an album up on MusicBrainz or a movie on IMDb and take over the title, cast,
   genres, poster and more, in German or English.
 - **Share with a link:** one item, a whole album or a single track, for an hour or forever, and take it back any time.
+- **Let others in:** add accounts for family or friends, as editors or as viewers who can only look and play.
+- **Tidy up:** a duplicate finder spots the same picture or clip saved twice.
 - **Stay in control:** no tracking, no ads, no cloud. AI help (naming, tagging, transcription) is optional and runs only
   where you point it.
 
@@ -217,8 +219,30 @@ Movies are never transcribed or named automatically, because they run for hours.
 
 ## Looking after your library
 
+**Users.** Under **Settings › Users** an admin adds accounts. Everyone sees the same library; the role says what they may
+change: **Admin** (everything, including users and server settings), **Editor** (add, edit, delete and share items) or
+**Viewer** (look, play and download). An API key has the rights of the person it belongs to.
+
+**Duplicates.** **Settings › Duplicates** looks for items that look or sound alike (exactly identical files are refused
+when you add them). You decide what to delete.
+
+**Your files on disk** are in folders you can read, inside the data volume:
+
+```text
+library/Videos/2026/Funny cat (12)/Funny cat.mp4
+                                   metadata.json
+library/Albums/The Jesters - Satire Hits (40)/01 Opening Fanfare.mp3
+                                              cover.jpg
+                                              metadata.json
+```
+
+The number in brackets is the item's number, and the names follow the title. `metadata.json` holds the title,
+description, tags, people, transcript and more, for you and for other programs. Drollery only writes it and never reads
+it back, so change things in the web interface, and do not rename or move files in there yourself. Thumbnails and other
+files that can be made again are kept in separate folders.
+
 **Where is everything?** In the Docker volume `drollery-data`, or `drollery_drollery-data` if you built it yourself (check
-the exact name with `docker volume ls`): the database, your media, thumbnails, card pictures and `config.toml`. The volume keeps your data
+the exact name with `docker volume ls`): the database, your files (`library/`), thumbnails, card pictures and `config.toml`. The volume keeps your data
 when you update or rebuild the container. In the commands below, use your volume's name if it differs.
 
 **Back it up** (do this before big changes, and now and then):

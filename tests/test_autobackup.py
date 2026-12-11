@@ -113,7 +113,7 @@ def test_a_full_backup_holds_the_files_but_not_the_other_backups(client):
     second = autobackup.run("full")
     with tarfile.open(autobackup.folder() / second) as t:
         names = t.getnames()
-    assert any(n.startswith("media/") and n.endswith(".png") for n in names) and not any("backups" in n or "drollery-auto" in n for n in names)
+    assert any(n.startswith("library/") and n.endswith(".png") for n in names) and not any("backups" in n or "drollery-auto" in n for n in names)
 
 
 def test_only_the_newest_are_kept_and_only_our_own_files_are_touched(client):

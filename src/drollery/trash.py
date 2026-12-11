@@ -16,7 +16,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import albums, db, pipeline
+from . import albums, db, library, pipeline
 from .config import get_settings
 
 UNDO_SECONDS = 60                    # how long a deleted item can still be brought back
@@ -31,9 +31,13 @@ def _root() -> Path:
 
 
 def _files(item: dict) -> list[Path]:
-    paths = [pipeline.media_path(item), pipeline.web_path(item), pipeline.thumb_path(item), pipeline.card_path(item), pipeline.card_source_path(item)]
-    if item["kind"] == "album":
+    paths = [pipeline.web_path(item), pipeline.thumb_path(item), pipeline.card_path(item), pipeline.card_source_path(item)]
+    if item.get("folder"):
+        paths.append(get_settings().data_dir / item["folder"])             # the file(s) and the metadata file together
+    elif item["kind"] == "album":
         paths.append(albums.album_dir(item))
+    else:
+        paths.append(pipeline.media_path(item))
     return paths
 
 
@@ -91,6 +95,7 @@ def delete(items: list[dict]) -> str:
                 c.execute("DELETE FROM items_fts WHERE rowid=?", (item["id"],))
                 c.execute("DELETE FROM tracks_fts WHERE rowid IN (SELECT id FROM tracks WHERE item_id=?)", (item["id"],))
                 c.execute("DELETE FROM items WHERE id=?", (item["id"],))
+            item = dict(row)                                       # where the files are now, not where they were when the page loaded
             for path in _files(item):
                 if not path.exists():
                     continue
@@ -102,6 +107,8 @@ def delete(items: list[dict]) -> str:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.move(str(path), str(target))
                 entry["files"].append(str(rel))
+            if item.get("folder"):
+                library.prune((data_dir / item["folder"]).parent)
             snapshot.append(entry)
         (folder / "snapshot.json").write_text(json.dumps(snapshot))
     _purge_later(token)
@@ -141,6 +148,7 @@ def restore(token: str) -> int:
                 if source.exists() and not target.exists():
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.move(str(source), str(target))
+            library.sync(item["id"])
             back += 1
         shutil.rmtree(folder, ignore_errors=True)
     return back

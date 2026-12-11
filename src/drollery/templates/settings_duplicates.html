@@ -1,0 +1,38 @@
+{% extends "settings_base.html" %}
+{% from "icons.html" import icon %}
+{% block settings %}
+<section class="panel stack">
+  <h2>{{ _("Duplicate finder") }}</h2>
+  <p class="muted">{{ _("Looks for pictures, clips, sounds and albums that look or sound alike, for example the same clip downloaded twice in different quality. Exactly identical files are never added twice in the first place. Nothing is deleted unless you press Delete.") }}</p>
+  <form method="post" action="/settings/duplicates/scan" data-busy="{{ _('Comparing your files…') }}">
+    <button class="btn primary" type="submit">{{ icon("search") }}{{ _("Search for duplicates") }}</button>
+  </form>
+  {% if unchecked %}<p class="hint">{{ _n("{n} item has not been checked yet", "{n} items have not been checked yet", unchecked) }}</p>{% endif %}
+</section>
+{% for group in groups %}
+<section class="panel stack dupgroup">
+  <h3>{{ _("These look alike") }}</h3>
+  <ul class="dups">
+    {% for it in group %}
+    <li>
+      <a href="/items/{{ it.id }}">
+        {% if it.has_thumb %}<img loading="lazy" src="/thumb/{{ it.id }}?v={{ (it.updated_at * 1000)|int }}" alt="">{% else %}<span class="ph">{{ icon("lute" if it.kind == "audio" else "disc") }}</span>{% endif %}
+        <b>{{ it.title }}</b>
+      </a>
+      <span class="muted small">{{ kind_label(it.kind) }} · {{ "%.1f"|format(it.size / 1048576) }} MB{% if it.width %} · {{ it.width }}×{{ it.height }}{% endif %}{% if it.duration and it.kind != "image" %} · {{ it.duration|clock }}{% endif %}</span>
+      <form method="post" action="/items/{{ it.id }}/delete">
+        <input type="hidden" name="next" value="/settings/duplicates">
+        <button class="btn small danger" type="submit">{{ icon("trash") }}{{ _("Delete") }}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  <form method="post" action="/settings/duplicates/ignore">
+    <input type="hidden" name="ids" value="{{ group|map(attribute='id')|join(',') }}">
+    <button class="btn small" type="submit">{{ _("These are not duplicates") }}</button>
+  </form>
+</section>
+{% else %}
+  {% if not unchecked %}<p class="note ok dupnone" role="status">{{ _("No duplicates found") }}</p>{% endif %}
+{% endfor %}
+{% endblock %}

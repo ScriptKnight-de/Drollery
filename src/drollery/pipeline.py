@@ -33,7 +33,10 @@ def _sha256(path: Path) -> str:
 
 
 def media_path(item: dict) -> Path:
+    """The item's own file: in its folder of the library, or still where an older version put it (by hash)."""
     s = get_settings()
+    if item.get("folder") and item.get("filename"):
+        return s.data_dir / item["folder"] / item["filename"]
     return s.media_dir / item["sha256"][:2] / f"{item['sha256']}{item['ext']}"
 
 

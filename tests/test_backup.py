@@ -43,10 +43,10 @@ def test_a_full_backup_holds_the_database_and_the_files_laid_out_like_the_data_f
     item = upload(client)
     r, tar = download(client, "full")
     names = tar.getnames()
-    assert "drollery.db" in names and any(n.startswith("media/") and n.endswith(".png") for n in names)
+    assert "drollery.db" in names and any(n.startswith("library/") and n.endswith(".png") for n in names)
     assert r.headers["content-type"] == "application/gzip" and r.headers["cache-control"] == "no-store"
     assert r.headers["content-disposition"].startswith('attachment; filename="drollery-backup-') and r.headers["content-disposition"].endswith('.tgz"')
-    stored = next(n for n in names if n.startswith("media/") and n.endswith(".png"))
+    stored = next(n for n in names if n.startswith("library/") and n.endswith(".png"))
     assert tar.extractfile(stored).read() == (get_settings().data_dir / stored).read_bytes()          # byte for byte
     assert not [n for n in names if n.startswith(("tmp", "setup-code")) or n.endswith(("-wal", "-shm"))]
     assert item

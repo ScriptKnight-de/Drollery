@@ -1,7 +1,7 @@
 """Restoring a backup (Settings > Backup) into a fresh Drollery, from the first-run page.
 
 The archive is read once. Every entry is checked on the way in and written into a staging folder inside the data folder:
-only the parts a backup has (drollery.db, config.toml, media/, thumbs/, cards/), only plain files and folders, nothing that
+only the parts a backup has (drollery.db, config.toml, library/, media/, thumbs/, cards/), only plain files and folders, nothing that
 leaves the staging folder, and never more than the free disk space. Then the database is checked (intact, a Drollery
 database, at least one account, not older than 0.1.0). Only after all of that is anything put in place: the database first,
 through SQLite's own backup into the live file (so no file is swapped under a running server), then the content folders.
@@ -21,12 +21,12 @@ import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import accounts, db, pipeline
+from . import accounts, db, library, pipeline
 from .config import get_settings
 from .i18n import N_
 
 FILES = ("drollery.db", "config.toml")
-CONTENT_DIRS = ("media", "thumbs", "cards")
+CONTENT_DIRS = ("library", "media", "thumbs", "cards")
 MARGIN = 256 * 1024 * 1024          # free space that must remain after the unpacked backup
 CHUNK = 1024 * 1024
 _lock = threading.Lock()
@@ -123,18 +123,23 @@ def _check_database(path: Path) -> None:
         con.close()
 
 
-def _summary(con: sqlite3.Connection, media_root: Path) -> Summary:
-    """What a library holds, and how many of its items have no file below `media_root` (what a metadata-only backup leaves
-    to your own copy). The file layout is the one of pipeline.media_path and albums.track_path."""
+def _summary(con: sqlite3.Connection, root: Path) -> Summary:
+    """What a library holds, and how many of its items have no file below `root` (what a metadata-only backup leaves to
+    your own copy). The places are those of pipeline.media_path and albums.track_path, in the new layout or the old one."""
     summary = Summary(items=con.execute("SELECT COUNT(*) FROM items").fetchone()[0],
                       people=con.execute("SELECT COUNT(*) FROM people").fetchone()[0],
                       users=con.execute("SELECT COUNT(*) FROM users").fetchone()[0])
-    for item in con.execute("SELECT id, kind, sha256, ext FROM items").fetchall():
+    for row in con.execute("SELECT * FROM items").fetchall():
+        item = dict(row)                                    # a backup of an older version has no folder and filename
+        folder = item.get("folder") or ""
         if item["kind"] == "album":
+            base = root / folder if folder else root / "media" / "albums" / item["sha256"]
             names = [r["filename"] for r in con.execute("SELECT filename FROM tracks WHERE item_id=?", (item["id"],))]
-            summary.no_file += any(not (media_root / "albums" / item["sha256"] / name).exists() for name in names)
+            summary.no_file += any(not (base / name).exists() for name in names)
+        elif folder:
+            summary.no_file += not (root / folder / item["filename"]).exists()
         else:
-            summary.no_file += not (media_root / item["sha256"][:2] / f"{item['sha256']}{item['ext']}").exists()
+            summary.no_file += not (root / "media" / item["sha256"][:2] / f"{item['sha256']}{item['ext']}").exists()
     return summary
 
 
@@ -159,7 +164,7 @@ def restore(fileobj, apply: bool = True) -> Summary:
                 con = sqlite3.connect(f"file:{staging / 'drollery.db'}?mode=ro", uri=True)
                 con.row_factory = sqlite3.Row
                 try:
-                    return _summary(con, staging / "media")
+                    return _summary(con, staging)
                 finally:
                     con.close()
             # --- from here on things are put in place: the database first (one SQLite operation), then the folders
@@ -193,5 +198,6 @@ def restore(fileobj, apply: bool = True) -> Summary:
         c.execute("DELETE FROM sessions")                              # nobody stays signed in from before
         pipeline.plan_upkeep(c)
     accounts.clear_setup_code()
+    library.sync_all()                                                  # a backup of an older version: into the readable folders
     with db.tx() as c:
-        return _summary(c, s.media_dir)
+        return _summary(c, s.data_dir)

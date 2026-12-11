@@ -681,6 +681,14 @@ form.uploading { opacity: .55; pointer-events: none; }
 .uz-panel.uploading { opacity: 1; pointer-events: auto; }
 .btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; }
 
+/* the duplicate finder */
+.dupgroup, .dupnone { margin-top: 16px; }
+.dups { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.dups li { display: grid; gap: 6px; align-content: start; justify-items: start; min-width: 0; }
+.dups a { display: grid; gap: 6px; width: 100%; overflow-wrap: anywhere; }
+.dups img, .dups .ph { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 12px; background: var(--s2); }
+.dups .ph { display: grid; place-items: center; }
+
 /* selecting tiles (bulk.js) */
 .tile .pick { display: none; position: absolute; top: 10px; right: 10px; z-index: 2; width: 28px; height: 28px; place-items: center; border-radius: 50%;
   background: var(--s1); border: 2px solid var(--ln2); color: transparent; box-shadow: 0 2px 0 rgba(0,0,0,.2); }

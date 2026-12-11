@@ -6,6 +6,7 @@
 <div class="toolbar" role="group" aria-label="{{ _('Actions') }}">
   {% if album %}<a class="btn small" href="/albums/{{ item.id }}/download">{{ icon("download") }}{{ _("Download all") }}</a>
   {% else %}<a class="btn small" href="/media/{{ item.id }}?original=1" download="{{ item.original_name }}">{{ icon("download") }}{{ _("Download") }}</a>{% endif %}
+  {% if can_edit %}
   {% if item.kind in ("video", "movie") %}
   {% set converting = jobs|selectattr("type", "equalto", "convert")|selectattr("status", "in", ["queued", "running"])|list %}
   {% if web_copy %}<form method="post" action="/items/{{ item.id }}/convert/delete" data-confirm="{{ _('Remove the browser-friendly copy? The original stays, and you can make the copy again.') }}"><button class="btn small" type="submit" title="{{ _('This film plays from a copy every browser can play') }}">{{ icon("film") }}{{ _("Remove browser-friendly copy") }}</button></form>
@@ -16,18 +17,19 @@
   {% if item.kind == "movie" and metadata_lookup %}<a class="btn small" href="/movies/{{ item.id }}/lookup?run=1" data-popup="{{ _('Look up on IMDb') }}" data-busy="{{ _('Searching for the movie…') }}">{{ icon("search") }}{{ _("Look up on IMDb") }}</a>{% endif %}
   {% if item.kind != "audio" %}<a class="btn small" href="/items/{{ item.id }}/card" data-popup="{{ _('Card image') }}">{{ icon("crop") }}{{ _("Card image") }}</a>{% endif %}
   <a class="btn small" href="#share">{{ icon("share") }}{{ _("Share") }}</a>
+  {% endif %}
   <button class="btn small" type="button" data-toggle="jobs-panel" aria-controls="jobs-panel" aria-expanded="{{ 'true' if active else 'false' }}" title="{{ _('Background jobs') }}: {{ _(state) if states else _('None yet') }}"><span class="dot {{ state }}" aria-hidden="true"></span>{{ _("Background jobs") }}</button>
-  <form method="post" action="/items/{{ item.id }}/delete" data-reload>
+  {% if can_edit %}<form method="post" action="/items/{{ item.id }}/delete" data-reload>
     <button class="btn small danger" type="submit">{{ icon("trash") }}{{ _("Delete") }}</button>
-  </form>
+  </form>{% endif %}
 </div>
 <section class="panel stack jobs" id="jobs-panel" {% if not active %}hidden{% endif %}>
   <h2>{{ _("Background jobs") }}</h2>
   <div class="joblist">
-  {% for j in jobs %}<div class="job"><span class="dot {{ j.status }}"></span>{{ job_type(j.type) }} · {{ _(j.status) }}{{ errbox(j.error) }}{% if j.status == "failed" %}<form method="post" action="/jobs/{{ j.id }}/retry" class="inline"><input type="hidden" name="next" value="/items/{{ item.id }}"><button class="link" type="submit">{{ _("Retry") }}</button></form>{% endif %}</div>
+  {% for j in jobs %}<div class="job"><span class="dot {{ j.status }}"></span>{{ job_type(j.type) }} · {{ _(j.status) }}{{ errbox(j.error) }}{% if j.status == "failed" and can_edit %}<form method="post" action="/jobs/{{ j.id }}/retry" class="inline"><input type="hidden" name="next" value="/items/{{ item.id }}"><button class="link" type="submit">{{ _("Retry") }}</button></form>{% endif %}</div>
   {% else %}<p class="hint">{{ _("None yet") }}</p>{% endfor %}
   </div>
-  {% if not album %}
+  {% if not album and can_edit %}
   {% if providers.transcribe or providers.describe %}
   <form method="post" action="/items/{{ item.id }}/reprocess" class="btnrow">
     <button class="btn small" type="submit">{{ icon("retry") }}{{ _("Run again") }}</button>

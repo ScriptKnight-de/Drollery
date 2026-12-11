@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from fastapi import HTTPException, Request
 
-from . import accounts, db
+from . import access, accounts, db
+from .i18n import t
 
 SESSION_COOKIE = "drollery_session"
 PENDING_COOKIE = "drollery_pending"
@@ -26,6 +27,11 @@ class SetupRequired(Exception):
     pass
 
 
+def _check_role(request: Request, user: dict) -> None:
+    if not access.allowed(user["role"], request.method, request.scope["path"]):
+        raise HTTPException(403, t("Your account is not allowed to do this"))
+
+
 def client_ip(request: Request) -> str:
     return request.client.host if request.client else ""
 
@@ -46,6 +52,7 @@ def api_auth(request: Request) -> None:
     if user is None:
         raise HTTPException(401, "Missing or invalid API key", headers={"WWW-Authenticate": "Bearer"})
     request.state.user = user
+    _check_role(request, user)
 
 
 def web_auth(request: Request) -> None:
@@ -56,3 +63,4 @@ def web_auth(request: Request) -> None:
     if user is None:
         raise LoginRequired
     request.state.user = user
+    _check_role(request, user)

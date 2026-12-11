@@ -27,7 +27,7 @@
       </div>
       <div class="tagset ai">
         <h3>{{ icon("cpu") }}{{ _("AI tags") }}
-          {% if item.ai_tags %}<span class="tag-actions">
+          {% if item.ai_tags and can_edit %}<span class="tag-actions">
             <form method="post" action="/items/{{ item.id }}/ai-tags/keep"><button type="submit" class="link">{{ _("Keep all") }}</button></form>
             <form method="post" action="/items/{{ item.id }}/ai-tags/remove"><button type="submit" class="link">{{ _("Remove all") }}</button></form>
           </span>{% endif %}</h3>
@@ -35,8 +35,8 @@
         <ul class="chips ai">
           {% for t in item.ai_tags %}
           <li><a href="/?tag={{ t|urlencode }}&src=ai">#{{ t }}</a>
-            <form method="post" action="/items/{{ item.id }}/ai-tags/keep"><input type="hidden" name="tag" value="{{ t }}"><button type="submit" title="{{ _('Keep as one of my tags') }}" aria-label="{{ _('Keep {tag} as my tag', tag=t) }}">{{ icon("check") }}</button></form>
-            <form method="post" action="/items/{{ item.id }}/ai-tags/remove"><input type="hidden" name="tag" value="{{ t }}"><button type="submit" title="{{ _('Remove; the AI won\'t suggest it again') }}" aria-label="{{ _('Remove {tag}', tag=t) }}">{{ icon("x") }}</button></form>
+            {% if can_edit %}<form method="post" action="/items/{{ item.id }}/ai-tags/keep"><input type="hidden" name="tag" value="{{ t }}"><button type="submit" title="{{ _('Keep as one of my tags') }}" aria-label="{{ _('Keep {tag} as my tag', tag=t) }}">{{ icon("check") }}</button></form>
+            <form method="post" action="/items/{{ item.id }}/ai-tags/remove"><input type="hidden" name="tag" value="{{ t }}"><button type="submit" title="{{ _('Remove; the AI won\'t suggest it again') }}" aria-label="{{ _('Remove {tag}', tag=t) }}">{{ icon("x") }}</button></form>{% endif %}
           </li>
           {% endfor %}
         </ul>
@@ -70,6 +70,7 @@
       {% if item.transcript %}<details open><summary>{{ _("Transcript") }}</summary><p class="pre">{{ item.transcript }}</p></details>{% endif %}
     </section>
 
+    {% if can_edit %}
     <div class="panel form" id="edit-tile">
       <form id="edit-form" method="post" action="/items/{{ item.id }}/edit"></form>
       <label>{{ _("Title") }} <input form="edit-form" name="title" value="{{ item.title }}" maxlength="120"></label>
@@ -90,6 +91,7 @@
     </div>
 
     {% include "share_panel.html" %}
+    {% endif %}
 
 
   </div>
@@ -103,4 +105,5 @@
 <script src="/static/tagfield.js?v={{ asset_v }}" defer></script>
 <script src="/static/sharepanel.js?v={{ asset_v }}" defer></script>
 <script src="/static/keepplaying.js?v={{ asset_v }}" defer></script>
+{% if item.kind in ("video", "movie") %}<script src="/static/resume.js?v={{ asset_v }}" defer></script>{% endif %}
 {% endblock %}

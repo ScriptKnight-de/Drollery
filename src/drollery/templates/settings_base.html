@@ -7,16 +7,18 @@
 <nav class="tabs" aria-label="{{ _('Settings sections') }}">
   <a href="/settings/profile" class="{{ 'on' if tab == 'profile' }}">{{ icon("user") }}{{ _("Profile") }}</a>
   <a href="/settings/security" class="{{ 'on' if tab == 'security' }}">{{ icon("shield") }}{{ _("Security") }}</a>
+  {% if is_admin %}<a href="/settings/users" class="{{ 'on' if tab == 'users' }}">{{ icon("users") }}{{ _("Users") }}</a>{% endif %}
   <a href="/settings/keys" class="{{ 'on' if tab == 'keys' }}">{{ icon("key") }}{{ _("API keys") }}</a>
-  <a href="/settings/ai" class="{{ 'on' if tab == 'ai' }}">{{ icon("cpu") }}{{ _("AI models") }}</a>
-  <a href="/settings/cookies" class="{{ 'on' if tab == 'cookies' }}">{{ icon("key") }}{{ _("Cookies") }}</a>
-  <a href="/settings/backup" class="{{ 'on' if tab == 'backup' }}">{{ icon("download") }}{{ _("Backup") }}</a>
+  {% if is_admin %}<a href="/settings/ai" class="{{ 'on' if tab == 'ai' }}">{{ icon("cpu") }}{{ _("AI models") }}</a>{% endif %}
+  {% if is_admin %}<a href="/settings/cookies" class="{{ 'on' if tab == 'cookies' }}">{{ icon("key") }}{{ _("Cookies") }}</a>{% endif %}
+  {% if is_admin %}<a href="/settings/backup" class="{{ 'on' if tab == 'backup' }}">{{ icon("download") }}{{ _("Backup") }}</a>{% endif %}
   <a href="/people" class="{{ 'on' if tab == 'people' }}">{{ icon("users") }}{{ _("People") }}</a>
-  <a href="/settings/tags" class="{{ 'on' if tab == 'tags' }}">{{ icon("tag") }}{{ _("Tags") }}</a>
-  <a href="/settings/shares" class="{{ 'on' if tab == 'shares' }}">{{ icon("share") }}{{ _("Shares") }}</a>
-  <a href="/settings/lookup" class="{{ 'on' if tab == 'lookup' }}">{{ icon("search") }}{{ _("Online lookup") }}</a>
-  <a href="/settings/impressum" class="{{ 'on' if tab == 'impressum' }}">{{ icon("list") }}Impressum</a>
-  <a href="/settings/privacy" class="{{ 'on' if tab == 'privacy' }}">{{ icon("list") }}{{ _("Privacy notice") }}</a>
+  {% if can_edit %}<a href="/settings/tags" class="{{ 'on' if tab == 'tags' }}">{{ icon("tag") }}{{ _("Tags") }}</a>{% endif %}
+  {% if can_edit %}<a href="/settings/duplicates" class="{{ 'on' if tab == 'duplicates' }}">{{ icon("copy") }}{{ _("Duplicates") }}</a>{% endif %}
+  {% if can_edit %}<a href="/settings/shares" class="{{ 'on' if tab == 'shares' }}">{{ icon("share") }}{{ _("Shares") }}</a>{% endif %}
+  {% if is_admin %}<a href="/settings/lookup" class="{{ 'on' if tab == 'lookup' }}">{{ icon("search") }}{{ _("Online lookup") }}</a>{% endif %}
+  {% if is_admin %}<a href="/settings/impressum" class="{{ 'on' if tab == 'impressum' }}">{{ icon("list") }}Impressum</a>{% endif %}
+  {% if is_admin %}<a href="/settings/privacy" class="{{ 'on' if tab == 'privacy' }}">{{ icon("list") }}{{ _("Privacy notice") }}</a>{% endif %}
   <a href="/settings/about" class="{{ 'on' if tab == 'about' }}">{{ icon("heart") }}{{ _("About") }}</a>
 </nav>
 {% if ok %}<p class="note ok" role="status">{{ ok }}</p>{% endif %}

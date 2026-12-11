@@ -44,6 +44,32 @@ def create_first_user(username: str, password: str) -> int | None:
         return cur.lastrowid if cur.rowcount else None
 
 
+def list_users() -> list[dict]:
+    with db.tx() as c:
+        return [dict(r) for r in c.execute("SELECT id,username,role,totp_enabled,created_at FROM users ORDER BY username COLLATE NOCASE")]
+
+
+def create_user(username: str, password: str, role: str) -> int | None:
+    """A further account; None when the name is taken (names are compared without regard to case)."""
+    now = time.time()
+    password_hash = security.hash_password(password)
+    with db.tx() as c:
+        cur = c.execute("INSERT OR IGNORE INTO users(username,password_hash,role,created_at,updated_at) VALUES (?,?,?,?,?)",
+                        (username.strip(), password_hash, role, now, now))
+        return cur.lastrowid if cur.rowcount else None
+
+
+def set_role(user_id: int, role: str) -> None:
+    with db.tx() as c:
+        c.execute("UPDATE users SET role=?, updated_at=? WHERE id=?", (role, time.time(), user_id))
+
+
+def delete_user(user_id: int) -> None:
+    """The account with its sessions and API keys. The library belongs to everyone and is not touched."""
+    with db.tx() as c:
+        c.execute("DELETE FROM users WHERE id=?", (user_id,))
+
+
 def update_profile(user_id: int, email: str) -> None:
     with db.tx() as c:
         c.execute("UPDATE users SET email=?, updated_at=? WHERE id=?",

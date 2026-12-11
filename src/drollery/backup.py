@@ -4,7 +4,7 @@ The archive is a .tgz laid out exactly like the data folder, so the restore step
 data volume) work for it as they do for a hand-made backup:
 
   metadata  drollery.db (titles, tags, transcripts, people, accounts, settings, AI keys) and config.toml
-  full      the same plus media/ (your files), thumbs/ and cards/
+  full      the same plus library/ (your files), media/, thumbs/ and cards/
 
 The database is copied with SQLite's online backup, so the snapshot is consistent while Drollery keeps running. It is
 streamed: nothing is written to disk except that snapshot, so a big library needs no extra space and starts downloading at
@@ -25,7 +25,7 @@ from typing import Iterator
 from .config import get_settings
 
 KINDS = ("metadata", "full")
-CONTENT_DIRS = ("media", "thumbs", "cards")
+CONTENT_DIRS = ("library", "media", "thumbs", "cards")
 _DONE = object()
 STALL_SECONDS = 30        # nobody reading for this long means the download was abandoned (the server does not always tell us)
 

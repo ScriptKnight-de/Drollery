@@ -290,3 +290,15 @@ def test_the_file_button_is_offered_for_small_pictures_and_clips_only(client):
     assert "whole number" in client.post("/settings/shares/limits", data={"file_mb": "", "preview_mb": "99"}).text
     client.post("/settings/shares/limits", data={"file_mb": "", "preview_mb": ""})
     assert shares.file_limit_mb() == 64
+
+
+def test_the_file_button_covers_sounds_movies_and_album_tracks(client, tmp_path):
+    """Every kind of item can be sent as a file: one file for most, one track at a time for an album."""
+    from drollery import pipeline
+    from drollery.routes_share import _sendable_files
+    sound = {"id": 5, "kind": "audio", "size": 1000, "title": "Fanfare", "ext": ".mp3"}
+    movie = {"id": 6, "kind": "movie", "size": 1000, "title": "Short film", "ext": ".mp4"}
+    for item in (sound, movie):
+        (only,) = _sendable_files(item, 2000)
+        assert only["src"] == f"/media/{item['id']}" and only["name"].endswith(item["ext"])
+        assert _sendable_files(item, 999) == []

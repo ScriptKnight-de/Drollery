@@ -18,6 +18,7 @@
   </div>
 </div>
 
+{% if can_edit %}
 <details class="panel stack person-edit">
   <summary>{{ icon("edit") }}{{ _("Edit details") }}</summary>
   <form class="form" method="post" action="/people/{{ person.id }}" enctype="multipart/form-data">
@@ -43,6 +44,8 @@
 </details>
 {% endif %}
 
+
+{% endif %}
 
 <h2 class="with-icon">{{ _("Appears on") }}{% if total_items %} <span class="muted small">· {{ _n("{n} item", "{n} items", total_items) }}</span>{% endif %}</h2>
 {% if items %}<div class="grid">{% include "grid.html" %}</div>

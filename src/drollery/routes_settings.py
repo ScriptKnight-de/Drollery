@@ -10,10 +10,11 @@ import segno
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 
-from . import autobackup, __version__, accounts, aisettings, backup, cookies, db, i18n, imdb, pipeline, restore, security
+from . import access, autobackup, __version__, accounts, aisettings, backup, cookies, db, duplicates, i18n, imdb, pipeline, restore, security
 from .config import get_settings
 from .deps import web_auth
 from .i18n import t, tn
+from .routes_auth import USERNAME_RE
 from .web import flash_redirect, render
 
 router = APIRouter(prefix="/settings", dependencies=[Depends(web_auth)])
@@ -52,6 +53,98 @@ def profile_save(request: Request, email: str = Form(""), language: str = Form("
     resp = flash_redirect("/settings/profile", "Profile saved")
     resp.set_cookie(i18n.COOKIE, language, max_age=365 * 86400, samesite="lax") if language else resp.delete_cookie(i18n.COOKIE)
     return resp
+
+
+# ------------------------------------------------------------------ users
+
+def _users_page(request: Request, status: int = 200, **ctx):
+    ctx.setdefault("form", {})
+    return render(request, "settings_users.html", status_code=status, tab="users", users=accounts.list_users(), roles=access.ROLES,
+                  role_labels=access.ROLE_LABELS, **ctx)
+
+
+def _other_user(request: Request, user_id: int) -> dict:
+    """Somebody else's account. Nobody changes or deletes their own here, so there is always an admin left."""
+    other = accounts.get_user(user_id)
+    if other is None:
+        raise HTTPException(404, "user not found")
+    if other["id"] == _user(request)["id"]:
+        raise HTTPException(409, t("You cannot do this to your own account"))
+    return other
+
+
+@router.get("/users")
+def users_page(request: Request):
+    return _users_page(request)
+
+
+@router.post("/users")
+def user_add(request: Request, username: str = Form(""), password: str = Form(""), role: str = Form("editor")):
+    form = {"username": username, "role": role}
+    if not USERNAME_RE.match(username.strip()):
+        return _users_page(request, 422, form=form, error=t("Username: 3 to 32 letters, digits, dots, dashes or underscores"))
+    if role not in access.ROLES:
+        return _users_page(request, 422, form=form, error=t("Choose a role"))
+    problem = security.password_problem(password, username)
+    if problem:
+        return _users_page(request, 422, form=form, error=problem)
+    if accounts.create_user(username, password, role) is None:
+        return _users_page(request, 422, form=form, error=t("That username is taken"))
+    return flash_redirect("/settings/users", t("User {name} added", name=username.strip()))
+
+
+@router.post("/users/{user_id}/role")
+def user_role(request: Request, user_id: int, role: str = Form("")):
+    other = _other_user(request, user_id)
+    if role not in access.ROLES:
+        return _users_page(request, 422, error=t("Choose a role"))
+    accounts.set_role(other["id"], role)
+    return flash_redirect("/settings/users", t("Role saved"))
+
+
+@router.post("/users/{user_id}/password")
+def user_password(request: Request, user_id: int, password: str = Form("")):
+    other = _other_user(request, user_id)
+    problem = security.password_problem(password, other["username"])
+    if problem:
+        return _users_page(request, 422, error=problem)
+    accounts.set_password(other["id"], password)
+    accounts.delete_user_sessions(other["id"])
+    return flash_redirect("/settings/users", t("New password set. {name} was signed out everywhere", name=other["username"]))
+
+
+@router.post("/users/{user_id}/2fa-off")
+def user_2fa_off(request: Request, user_id: int):
+    accounts.disable_2fa(_other_user(request, user_id)["id"])
+    return flash_redirect("/settings/users", t("Two-factor sign-in turned off"))
+
+
+@router.post("/users/{user_id}/delete")
+def user_delete(request: Request, user_id: int):
+    other = _other_user(request, user_id)
+    accounts.delete_user(other["id"])
+    return flash_redirect("/settings/users", t("User {name} deleted", name=other["username"]))
+
+
+# ------------------------------------------------------------- duplicates
+
+@router.get("/duplicates")
+def duplicates_page(request: Request):
+    return render(request, "settings_duplicates.html", tab="duplicates", groups=duplicates.groups(), unchecked=duplicates.unchecked())
+
+
+@router.post("/duplicates/scan")
+def duplicates_scan():
+    left = duplicates.scan()
+    if left:
+        return flash_redirect("/settings/duplicates", tn("Not finished: {n} item left. Press the button again", "Not finished: {n} items left. Press the button again", left))
+    return flash_redirect("/settings/duplicates", t("All items have been checked"))
+
+
+@router.post("/duplicates/ignore")
+def duplicates_ignore(ids: str = Form("")):
+    duplicates.ignore([int(x) for x in ids.split(",") if x.isdigit()][:200])
+    return RedirectResponse("/settings/duplicates", status_code=303)
 
 
 # ------------------------------------------------------------------ about

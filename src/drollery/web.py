@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from starlette.background import BackgroundTask
 
-from . import __version__, accounts, aisettings, i18n
+from . import __version__, access, accounts, aisettings, i18n
 from .config import get_settings
 
 BASE = Path(__file__).parent
@@ -148,7 +148,8 @@ def render(request: Request, name: str, status_code: int = 200, **ctx):
         kind, _, text = unquote(raw).partition("|")
         flash = {"kind": kind if kind in ("ok", "error") else "ok", "text": text}
     undo = request.cookies.get(UNDO, "") if raw else ""
-    base = {"embed": embed, "undo_token": undo if re.fullmatch(r"[A-Za-z0-9_-]{16}", undo) else "", "user": getattr(request.state, "user", None), "flash": flash, "impressum_live": accounts.impressum()[1], "privacy_live": accounts.privacy()[1], "metadata_lookup": get_settings().metadata_lookup, "max_upload_mb": get_settings().max_upload_mb, "max_movie_mb": get_settings().max_movie_mb,
+    role = (getattr(request.state, "user", None) or {}).get("role", "")
+    base = {"can_edit": access.can_edit(role), "is_admin": role == "admin", "embed": embed, "undo_token": undo if re.fullmatch(r"[A-Za-z0-9_-]{16}", undo) else "", "user": getattr(request.state, "user", None), "flash": flash, "impressum_live": accounts.impressum()[1], "privacy_live": accounts.privacy()[1], "metadata_lookup": get_settings().metadata_lookup, "max_upload_mb": get_settings().max_upload_mb, "max_movie_mb": get_settings().max_movie_mb,
             "providers": {cap: aisettings.enabled(cap) for cap in aisettings.CAPS}}
     resp = templates.TemplateResponse(request, name, {**base, **ctx}, status_code=status_code)
     if raw:

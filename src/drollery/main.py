@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import __version__, accounts, albums, autobackup, db, i18n, media, movies, netguard, people, pipeline, shares, trash
+from . import __version__, accounts, albums, autobackup, db, i18n, library, media, movies, netguard, people, pipeline, shares, trash
 from .config import get_settings
 from .deps import LoginRequired, SetupRequired, api_auth, item_or_404, web_auth
 from .upload_redirect import UploadRedirects
@@ -100,6 +100,7 @@ async def lifespan(app: FastAPI):
         shutil.rmtree(old, ignore_errors=True) if old.is_dir() else old.unlink(missing_ok=True)
     if accounts.user_count() == 0:
         _announce_setup()
+    library.sync_all()                                     # files of an older version move into the readable folders
     with db.tx() as c:
         pipeline.plan_upkeep(c)
     stop = asyncio.Event()
@@ -262,10 +263,15 @@ def _delete_item(item: dict) -> None:
         c.execute("DELETE FROM items_fts WHERE rowid=?", (item["id"],))
         c.execute("DELETE FROM tracks_fts WHERE rowid IN (SELECT id FROM tracks WHERE item_id=?)", (item["id"],))
         c.execute("DELETE FROM items WHERE id=?", (item["id"],))
-    pipeline.media_path(item).unlink(missing_ok=True)
-    pipeline.web_path(item).unlink(missing_ok=True)
     if item["kind"] == "album":
         albums.remove_files(item)
+    else:
+        pipeline.media_path(item).unlink(missing_ok=True)
+    if item.get("folder"):
+        folder = get_settings().data_dir / item["folder"]
+        (folder / library.METADATA).unlink(missing_ok=True)
+        library.prune(folder)
+    pipeline.web_path(item).unlink(missing_ok=True)
     pipeline.thumb_path(item).unlink(missing_ok=True)
     pipeline.card_path(item).unlink(missing_ok=True)
     pipeline.card_source_path(item).unlink(missing_ok=True)
@@ -632,9 +638,9 @@ def item_reprocess(item_id: int, step: str = Form("")):
 
 
 @app.post("/items/{item_id}/delete", dependencies=[Depends(web_auth)])
-def item_delete(item_id: int):
+def item_delete(item_id: int, next: str = Form("/")):
     token = trash.delete([item_or_404(item_id)])             # kept for a minute: the message after it has an Undo button
-    return flash_redirect("/", t("Item deleted"), undo=token)
+    return flash_redirect(shares.safe_next(next, "/"), t("Item deleted"), undo=token)
 
 
 @app.post("/items/{item_id}/convert", dependencies=[Depends(web_auth)])

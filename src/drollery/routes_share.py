@@ -1,6 +1,8 @@
 """Sharing: public pages and files behind unguessable links, plus the owner's tools to create, list and revoke them."""
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 
@@ -158,13 +160,28 @@ def animated_preview(request: Request, item: dict) -> bool:
     return item["kind"] == "gif" and 0 < item["size"] <= shares.preview_limit_mb() * shares.MB and any(b in ua for b in ANIMATED_PREVIEW_BOTS)
 
 
+def _sendable_files(item: dict, limit: int) -> list[dict]:
+    """What "Send the file itself" can hand to a messenger: the item's own file, or for an album each track on its own.
+    Files over the limit are left out (those are what a link is for)."""
+    if item["kind"] != "album":
+        if not 0 < item["size"] <= limit:
+            return []
+        return [{"src": f"/media/{item['id']}", "name": shares.file_slug(item), "title": item["title"], "label": item["title"]}]
+    with db.tx() as c:
+        tracks = albums.tracks_of(c, item["id"])
+    return [{"src": f"/albums/{item['id']}/track/{tr['id']}", "name": shares.file_slug({"title": tr["title"], "ext": Path(tr["filename"]).suffix}),
+             "title": tr["title"], "label": f"{tr['position']}. {tr['title']}"} for tr in tracks if 0 < tr["size"] <= limit]
+
+
 def share_context(request: Request, item: dict) -> dict:
     items_shares = shares.for_item(item["id"])
     for sh in items_shares:
         sh["urls"] = shares.urls(request, sh, item)
         sh["send"] = shares.send_links(sh["urls"]["page"], sh.get("track_title") or item["title"])
     base = shares.public_base(request)
-    return {"file_share": item["kind"] in ("gif", "image", "video") and 0 < item["size"] <= shares.file_limit_mb() * shares.MB, "file_share_max": shares.file_limit_mb() * shares.MB, "file_name": shares.file_slug(item),
+    limit = shares.file_limit_mb() * shares.MB
+    files = _sendable_files(item, limit)
+    return {"file_share": bool(files), "send_files": files, "file_share_max": limit,
             "shares": items_shares, "share_presets": shares.PRESET_LABELS, "public_base": base, "preview_reachable": base.startswith("https://") and not shares.is_local_address(base)}
 
 

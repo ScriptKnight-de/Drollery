@@ -2,6 +2,7 @@
 {% from "icons.html" import icon %}
 {% from "macros.html" import info %}
 {% block settings %}
+{% if is_admin %}
 <section class="panel stack">
   <h2>{{ _("Public address") }}</h2>
   <p class="muted">{{ _("Share links are built from this address. Leave it empty to use the address you are browsing with now ({base})", base="<code>%s</code>"|format(public_base|e))|safe }}</p>
@@ -26,6 +27,7 @@
   </div>
   <div class="actions"><button class="btn primary" type="submit">{{ icon("check") }}{{ _("Save limits") }}</button></div>
 </form>
+{% endif %}
 
 <div class="page-head sub">
   <h2>{{ _("All share links") }}</h2>
