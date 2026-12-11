@@ -5,6 +5,8 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+## [0.25.1] - 2026-12-11
+
 ### Fixed
 - The Backup page named the old media folder as the place of your files; since 0.24.0 it is the library folder.
 
