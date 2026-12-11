@@ -169,6 +169,7 @@
     progress.textContent = "";
     window.drolleryUpload.send({
       url: target, data: fd, label: label, total: sizeOf(files), host: progress,
+      queued: function () { if (chosen === "link") reset(); },        // a link is a background job: the form is done with it
       lock: function () { form.classList.add("uploading"); },
       unlock: function () { form.classList.remove("uploading"); },
     });

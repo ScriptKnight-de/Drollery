@@ -5,6 +5,9 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+### Fixed
+- Adding a link: the window of the link stayed open for good, with the progress inside it, and the progress still said "Downloading" when the download was done. The window now closes as soon as the link is on its way; the progress is a small box in the corner that says "Added to the library" and goes away by itself.
+
 ## [0.28.0] - 2026-12-11
 
 ### Added

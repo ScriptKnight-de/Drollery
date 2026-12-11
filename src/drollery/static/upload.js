@@ -55,10 +55,21 @@
 
   // A link is downloaded by a background job. The bar follows that job (percent when the site tells it, else a moving stripe)
   // and opens the new item when it is done; leaving the page does not stop the download.
+  // The running downloads, in a corner of their own. They must not stay inside the form that started them: that form is free
+  // again as soon as the link is on its way (several links can be added one after the other).
+  function corner() {
+    var c = document.getElementById("downloads");
+    if (!c) { c = el("div", ""); c.id = "downloads"; c.className = "downloads"; document.body.appendChild(c); }
+    return c;
+  }
+
   function follow(ui, jobId, o) {
     var poll, gone = false;
     busy = false;
     if (o.unlock) o.unlock();
+    ui.root.classList.remove("inline");
+    corner().appendChild(ui.root);
+    if (o.queued) o.queued();                                          // the form that sent the link closes
     ui.root.classList.remove("processing");
     ui.root.classList.add("working", "waiting");
     ui.title.textContent = (text.downloading || "Downloading") + (o.label ? ": " + o.label : "");
@@ -78,13 +89,14 @@
       var grid = document.getElementById("grid");
       if (!grid || !window.htmx || !window.htmx.ajax) { location.href = itemId ? "/items/" + itemId : "/"; return; }
       end(text.added || "Added to the library", false);
+      ui.title.textContent = (text.added || "Added to the library") + (o.label ? ": " + o.label : "");
       ui.root.classList.add("done");
       if (itemId) {
         var open = el("a", "btn small", text.open || "Open");
         open.href = "/items/" + itemId;
         ui.foot.insertBefore(open, ui.cancel);
       }
-      setTimeout(function () { if (ui.root.isConnected && !ui.root.classList.contains("error")) ui.root.remove(); }, 12000);
+      setTimeout(function () { if (ui.root.isConnected && !ui.root.classList.contains("error")) ui.root.remove(); }, 6000);
       var params = new URLSearchParams(location.search);
       params.delete("page");                                         // the first page is where a new item shows up
       document.body.addEventListener("htmx:afterSettle", function mark(e) {

@@ -674,6 +674,8 @@ form.uploading { opacity: .55; pointer-events: none; }
 .uz-note { color: var(--bad); margin: 0; }
 .uz-panel.uploading > :not(#uz-progress):not(.uz-sum) { display: none; }                  /* while it uploads: just the summary and the bar */
 .uz-panel.uploading #uz-change { display: none; }
+.downloads { position: fixed; z-index: 60; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(560px, 92vw); display: grid; gap: 10px; pointer-events: none; }
+.downloads .upload-panel { position: static; transform: none; width: auto; pointer-events: auto; }
 .upload-panel.inline { position: static; transform: none; width: auto; box-shadow: none; margin-top: 4px; }
 #uz-progress:empty { display: none; }
 .uploader .uz { height: auto; }

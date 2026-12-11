@@ -123,3 +123,15 @@ def test_the_cancel_button_inside_the_panel_stays_clickable_while_uploading():
     css = open("src/drollery/static/style.css").read()
     assert "form.uploading { opacity: .55; pointer-events: none; }" in css                 # the generic form lock ...
     assert css.rindex(".uz-panel.uploading { opacity: 1; pointer-events: auto; }") > css.index("form.uploading { opacity: .55")    # ... is undone for this panel
+
+
+def test_a_link_download_leaves_the_form_and_ends_with_a_note_that_goes_away(client):
+    """The form that sent a link closes when the download is queued; its progress lives in a corner box that says "Added"
+    when it is done and removes itself (this is wiring only: the behaviour is tried in a browser, see the changelog)."""
+    from pathlib import Path
+    static = Path(__file__).parent.parent / "src" / "drollery" / "static"
+    engine, zone = (static / "upload.js").read_text(), (static / "uploader.js").read_text()
+    assert 'className = "downloads"' in engine and "corner().appendChild(ui.root)" in engine and "o.queued()" in engine
+    assert "ui.title.textContent = (text.added" in engine and "}, 6000);" in engine
+    assert 'queued: function () { if (chosen === "link") reset(); }' in zone
+    assert ".downloads .upload-panel" in (static / "style.css").read_text()
