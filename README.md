@@ -69,7 +69,7 @@ docker compose logs drollery       # shows your one-time setup code
 Either way, then:
 
 1. Open <http://localhost:8080> (or `http://<the-server's-address>:8080` from another device).
-2. Enter the **setup code** from the log and choose a user name and a password. You are the owner of this library.
+2. Enter the **setup code** from the log and choose a user name and a password. This first account is the admin; you can add more people later.
 3. Drop a few files on the page. That is all.
 
 > The setup code keeps strangers from claiming your library if they find the address first. It disappears once you have
@@ -95,8 +95,9 @@ the background), **Settings**, the **palette** button (light, dark or automatic,
 **Details** (type, size, length, and for albums and movies everything the lookup found) and one box where you edit the
 title, description, **people** and tags.
 
-**Settings** has tabs for your *Profile*, *Security*, *API keys*, *AI models*, *People*, *Shares*, *Cookies* (for downloads that need a sign-in), *Online lookup*, the
-*Impressum* and *About*.
+**Settings** has tabs for your *Profile*, *Security*, *Users*, *API keys*, *AI models*, *Cookies* (for downloads that
+need a sign-in), *Backup*, *People*, *Tags*, *Duplicates*, *Shares*, *Online lookup*, the *Impressum*, the *Privacy notice*
+and *About*. Which of them you see depends on your role.
 
 ## How do I…?
 
@@ -348,8 +349,9 @@ model volume (`Permission denied` in the server log; update to the current compo
 
 **The lookup says the service is busy.** MusicBrainz asks everyone to go slowly; wait a few seconds and try again.
 
-**Can several people use it?** There is one owner account for now; several users are on the roadmap. You can share
-single items with anyone by link.
+**Can several people use it?** Yes. An admin adds accounts under **Settings › Users**, as admin, editor or viewer; all
+of them see the same library (see [Looking after your library](#looking-after-your-library)). To give someone just one
+item without an account, share it by link.
 
 **Which files work?** Common picture, video and audio formats. SVG pictures are refused on purpose, because they can
 carry scripts.
@@ -423,8 +425,7 @@ Found a problem? Please report it privately, see [SECURITY.md](SECURITY.md).
 - [Contributing](CONTRIBUTING.md), [Changelog](CHANGELOG.md) and the [third-party notices](THIRD_PARTY_NOTICES.md).
 
 **Roadmap:** a browser extension (save a picture, video or page into the library), an Android app (a share-sheet target
-that posts to the API), collections, bulk edit, importing an existing folder, semantic (embedding) search and several
-users.
+that posts to the API), collections, importing an existing folder and semantic (embedding) search.
 
 ## License
 
