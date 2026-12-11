@@ -5,6 +5,8 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-11
+
 ### Added
 - Background jobs show when they were added, started and finished, and how long they took.
 
