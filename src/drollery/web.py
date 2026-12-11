@@ -158,6 +158,15 @@ def render(request: Request, name: str, status_code: int = 200, **ctx):
     return resp
 
 
+def public_item(item: dict) -> dict:
+    """An item as the API gives it: without the internals, with the addresses of its pictures and file."""
+    out = {k: v for k, v in item.items() if k not in ("sha256", "title_locked", "has_thumb", "has_card", "card_t", "card_x", "card_y", "card_s", "folder", "filename")}
+    out["url"] = f"/media/{item['id']}" if item["kind"] != "album" else None          # an album has tracks, not one file
+    out["thumb_url"] = f"/thumb/{item['id']}" if item["has_thumb"] else None
+    out["card_url"] = f"/card/{item['id']}" if item["has_card"] else out["thumb_url"]
+    return out
+
+
 def jpeg_response(path: Path) -> FileResponse:
     """A stored picture (thumbnail, cover, card, portrait): kept by the browser for a day, never sniffed as another type."""
     return FileResponse(path, media_type="image/jpeg", headers=IMAGE_HEADERS)

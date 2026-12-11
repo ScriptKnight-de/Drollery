@@ -22,7 +22,7 @@ from .config import get_settings
 from .deps import LoginRequired, SetupRequired, api_auth, item_or_404, web_auth
 from .upload_redirect import UploadRedirects
 from .routes_auth import router as auth_router
-from .routes_boards import router as boards_router
+from .routes_boards import api as boards_api_router, router as boards_router
 from .routes_movie import router as movie_router
 from .routes_people import files as people_files_router
 from .routes_people import router as people_router
@@ -32,7 +32,7 @@ from .routes_share import api as share_api_router, manage as share_manage_router
 from .routes_settings import router as settings_router
 from .routes_tags import router as tags_router
 from .i18n import t, tn
-from .web import BASE, PAGE, flash_redirect, jpeg_response, render, security_headers
+from .web import BASE, PAGE, flash_redirect, jpeg_response, public_item as _public, render, security_headers
 
 log = logging.getLogger("drollery")
 
@@ -134,6 +134,7 @@ app.include_router(auth_router)
 app.include_router(settings_router)
 app.include_router(tags_router)
 app.include_router(boards_router)
+app.include_router(boards_api_router)
 app.include_router(card_router)
 app.include_router(card_files_router)
 app.include_router(movie_router)
@@ -246,14 +247,6 @@ async def _save_upload(up: UploadFile, as_movie: bool = False) -> tuple[int, boo
         return await asyncio.to_thread(pipeline.import_file, Path(tmp.name), name, as_movie=as_movie)
     finally:
         Path(tmp.name).unlink(missing_ok=True)
-
-
-def _public(item: dict) -> dict:
-    out = {k: v for k, v in item.items() if k not in ("sha256", "title_locked", "has_thumb", "has_card", "card_t", "card_x", "card_y", "card_s")}
-    out["url"] = f"/media/{item['id']}" if item["kind"] != "album" else None          # an album has tracks, not one file
-    out["thumb_url"] = f"/thumb/{item['id']}" if item["has_thumb"] else None
-    out["card_url"] = f"/card/{item['id']}" if item["has_card"] else out["thumb_url"]
-    return out
 
 
 def _parse_tags(raw: str) -> list[str]:

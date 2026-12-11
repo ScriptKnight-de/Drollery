@@ -88,6 +88,17 @@ def move(c, board_id: int, item_id: int, step: int) -> None:
     reorder(c, board_id, have)
 
 
+def set_sounds(c, board_id: int, wanted: list[int]) -> None:
+    """Make the board hold exactly these sounds in this order. Ids that are no sounds are ignored."""
+    wanted = list(dict.fromkeys(wanted))[:MOST_SOUNDS]
+    for item_id in ids_of(c, board_id):
+        if item_id not in wanted:
+            remove(c, board_id, item_id)
+    for item_id in wanted:
+        add(c, board_id, item_id)
+    reorder(c, board_id, wanted)
+
+
 def candidates(c, board_id: int, query: str, limit: int = 40) -> list[dict]:
     """Sounds that are not on the board yet, matching the search."""
     on_board = set(ids_of(c, board_id))

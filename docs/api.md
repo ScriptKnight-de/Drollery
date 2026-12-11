@@ -37,6 +37,10 @@ audiobook) or `movie`.
 | `DELETE` | `/api/v1/items/{id}` | delete an item |
 | `GET` `POST` | `/api/v1/items/{id}/shares` | list / create share links. Body: `{"expires_in": seconds or null, "label": "", "track_id": album track or omit for the whole album}` |
 | `DELETE` | `/api/v1/shares/{id}` | remove a share link |
+| `GET` `POST` | `/api/v1/boards` | list the soundboards (`{"boards":[{"id","name","sounds":count}]}`) / create one with `{"name"}` |
+| `GET` | `/api/v1/boards/{id}` | one soundboard with its sounds (as items) in their order |
+| `PATCH` | `/api/v1/boards/{id}` | `{"name"}` renames; `{"sounds":[item ids]}` says exactly which sounds are on it, in order |
+| `DELETE` | `/api/v1/boards/{id}` | delete a soundboard (the sounds stay) |
 | `GET` | `/api/v1/jobs` | the state of the background queue |
 | `POST` | `/api/v1/jobs/{id}/retry` | run one failed job again (`409` if it isn't failed) |
 | `GET` | `/media/{id}`, `/thumb/{id}` | the file and its thumbnail. An album has `url: null`; use `/albums/{id}/track/{track}`, `/albums/{id}/cover` and `/albums/{id}/download` |

@@ -5,11 +5,12 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 
 from . import boards, db
-from .deps import web_auth
+from .deps import api_auth, web_auth
 from .i18n import t
-from .web import flash_redirect, render
+from .web import flash_redirect, public_item, render
 
 router = APIRouter(dependencies=[Depends(web_auth)])
+api = APIRouter(prefix="/api/v1", dependencies=[Depends(api_auth)])
 
 
 def _board(c, board_id: int) -> dict:
@@ -115,3 +116,61 @@ def item_to_board(item_id: int, board_id: str = Form(""), name: str = Form("")):
         added = boards.add(c, target, item_id)
         label = boards.get(c, target)["name"]
     return flash_redirect(back, t("Added to {name}", name=label) if added else t("It is on {name} already", name=label))
+
+
+# -------------------------------------------------------------------- API
+
+def _full(c, board_id: int) -> dict:
+    board = _board(c, board_id)
+    return {"id": board["id"], "name": board["name"], "sounds": [public_item(db.get_item(c, i)) for i in boards.ids_of(c, board_id)]}
+
+
+async def _body(request: Request) -> dict:
+    try:
+        body = await request.json()
+    except ValueError:
+        raise HTTPException(422, "the body must be JSON") from None
+    if not isinstance(body, dict):
+        raise HTTPException(422, "the body must be a JSON object")
+    return body
+
+
+@api.get("/boards")
+def api_boards():
+    with db.tx() as c:
+        return {"boards": boards.all_boards(c)}
+
+
+@api.post("/boards", status_code=201)
+async def api_create_board(request: Request):
+    name = str((await _body(request)).get("name", ""))
+    if not boards.clean_name(name):
+        raise HTTPException(422, "name must not be empty")
+    with db.tx() as c:
+        return _full(c, boards.create(c, name))
+
+
+@api.get("/boards/{board_id}")
+def api_board(board_id: int):
+    with db.tx() as c:
+        return _full(c, board_id)
+
+
+@api.patch("/boards/{board_id}")
+async def api_change_board(board_id: int, request: Request):
+    """`name` renames. `sounds` (a list of item ids) says exactly which sounds are on the board, in order."""
+    body = await _body(request)
+    with db.tx() as c:
+        _board(c, board_id)
+        if boards.clean_name(str(body.get("name") or "")):
+            boards.rename(c, board_id, str(body["name"]))
+        if isinstance(body.get("sounds"), list):
+            boards.set_sounds(c, board_id, [i for i in body["sounds"] if isinstance(i, int) and not isinstance(i, bool)])
+        return _full(c, board_id)
+
+
+@api.delete("/boards/{board_id}", status_code=204)
+def api_delete_board(board_id: int):
+    with db.tx() as c:
+        _board(c, board_id)
+        boards.delete(c, board_id)

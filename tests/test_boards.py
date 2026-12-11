@@ -111,3 +111,33 @@ def test_a_viewer_plays_but_does_not_change(client, sounds):
     for path in ("/boards", f"/boards/{board}/add", f"/boards/{board}/order", f"/boards/{board}/delete", f"/items/{sounds[0]}/boards"):
         assert v.post(path, data={"item_id": sounds[0], "name": "x"}).status_code == 403, path
     assert order(board) == [sounds[0]]
+
+
+def test_the_api_lists_creates_arranges_and_deletes(client, sounds):
+    a, b, c_ = sounds
+    made = client.post("/api/v1/boards", json={"name": "Phone"})
+    assert made.status_code == 201 and made.json()["sounds"] == []
+    board = made.json()["id"]
+    got = client.patch(f"/api/v1/boards/{board}", json={"sounds": [c_, a, 9999, a]}).json()
+    assert [s["id"] for s in got["sounds"]] == [c_, a]
+    assert got["sounds"][0]["url"] == f"/media/{c_}" and "sha256" not in got["sounds"][0] and "folder" not in got["sounds"][0]
+    got = client.patch(f"/api/v1/boards/{board}", json={"name": "Pocket", "sounds": [a, b]}).json()
+    assert got["name"] == "Pocket" and [s["id"] for s in got["sounds"]] == [a, b]
+    assert client.get("/api/v1/boards").json()["boards"] == [{"id": board, "name": "Pocket", "sounds": 2}]
+    assert client.post("/api/v1/boards", json={"name": "  "}).status_code == 422
+    assert client.delete(f"/api/v1/boards/{board}").status_code == 204
+    assert client.get(f"/api/v1/boards/{board}").status_code == 404
+
+
+def test_a_viewers_key_can_only_read_the_boards(client, sounds):
+    from fastapi.testclient import TestClient
+
+    from drollery import accounts
+    from drollery.main import app
+    board = client.post("/api/v1/boards", json={"name": "Phone"}).json()["id"]
+    add_user(client, "vera", "viewer")
+    _id, token = accounts.create_api_key(accounts.get_user_by_name("vera")["id"], "phone", "app")
+    bare, auth = TestClient(app), {"Authorization": f"Bearer {token}"}
+    assert bare.get(f"/api/v1/boards/{board}", headers=auth).status_code == 200
+    assert bare.patch(f"/api/v1/boards/{board}", headers=auth, json={"sounds": []}).status_code == 403
+    assert bare.delete(f"/api/v1/boards/{board}", headers=auth).status_code == 403
