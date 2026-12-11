@@ -420,3 +420,14 @@ def test_a_new_cover_is_fetched_afresh_not_taken_from_the_browser_cache(client, 
     client.post(f"/albums/{aid}/cover", files={"image": ("mine.png", png(90), "image/png")})
     assert re.findall(r'/albums/\d+/cover\?v=\d+', client.get(f"/items/{aid}").text) != before
     assert re.findall(r'/items/\d+/frame\?v=\d+', client.get(f"/items/{aid}/card").text) != frame_before
+
+
+def test_the_api_lists_the_tracks_in_playing_order(client, mp3s):
+    upload(client, [mp3s["two"], mp3s["one"]], title="Satire Hits", artist="The Jesters")
+    aid = album_id(client)
+    got = client.get(f"/api/v1/albums/{aid}/tracks").json()
+    assert got["artist"] == "The Jesters" and got["subtype"] == "album"
+    assert [(t["position"], t["title"]) for t in got["tracks"]] == [(1, "Opening Fanfare"), (2, "The King's Tax Return")]
+    first = client.get(got["tracks"][0]["url"])
+    assert first.status_code == 200 and first.headers["content-type"] == "audio/mpeg"
+    assert client.get("/api/v1/albums/9999/tracks").status_code == 404

@@ -5,6 +5,9 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+### Added
+- API: `GET /api/v1/albums/{id}/tracks` lists the tracks of an album, so apps can play them.
+
 ## [0.25.2] - 2026-12-11
 
 ### Changed

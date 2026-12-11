@@ -294,6 +294,18 @@ def download(item_id: int):
 
 # -------------------------------------------------------------------- API
 
+@api.get("/albums/{item_id}/tracks")
+def api_tracks(item_id: int):
+    """The tracks of an album or audiobook in playing order, for apps that play them. `url` is the track's file."""
+    item = _album_or_404(item_id)
+    with db.tx() as c:
+        info = albums.get(c, item["id"]) or {}
+        tracks = albums.tracks_of(c, item["id"])
+    return {"artist": info.get("artist", ""), "subtype": info.get("subtype", "album"),
+            "tracks": [{"id": t["id"], "position": t["position"], "title": t["title"], "duration": t["duration"], "mime": t["mime"],
+                        "size": t["size"], "url": f"/albums/{item['id']}/track/{t['id']}"} for t in tracks]}
+
+
 @api.post("/albums", status_code=201)
 async def api_create(files: list[UploadFile] = File(default=[]), cover: list[UploadFile] = File(default=[]), title: str = Form(""),
                      artist: str = Form(""), subtype: str = Form("album"), description: str = Form(""), tags: str = Form("")):

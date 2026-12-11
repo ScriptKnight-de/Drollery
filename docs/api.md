@@ -29,6 +29,7 @@ audiobook) or `movie`.
 | `GET` | `/api/v1/items/{id}` | one item |
 | `POST` | `/api/v1/items` | upload one file (`multipart`, field `file`) |
 | `POST` | `/api/v1/albums` | create an album (`multipart`: `files` = audio files and/or ZIPs, optional `cover`, `title`, `artist`, `subtype` = `album`\|`audiobook`, `description`, `tags`) |
+| `GET` | `/api/v1/albums/{id}/tracks` | the tracks of an album or audiobook in playing order: `{"artist", "subtype", "tracks": [{"id","position","title","duration","mime","size","url"}]}` |
 | `POST` | `/api/v1/ingest` | `{"url": "https://..."}` queues a download; optionally with `title`, `description`, `tags` and `people` (ids), which are applied to the item that arrives (an item that was already in the library keeps its title and description and gains the tags and people). Links to private or local addresses are refused with `422` (see [configuration](configuration.md#fetching-links)) |
 | `PATCH` | `/api/v1/items/{id}` | `{"title","description","tags","people"}`; `people` is a list of person ids and sets exactly those people (ids that do not exist are ignored); a field you leave out is not changed |
 | `GET` | `/api/v1/tags?q=&limit=` | tags to offer while typing: those containing `q`, or your most used ones without `q`. Each is `{"tag","n"}` with the number of items. At most 50 |
