@@ -128,7 +128,7 @@ def _enable_2fa(client, at: float | None = None) -> tuple[str, list[str]]:
     secret = accounts.get_user_by_name("admin")["totp_pending"]
     page = client.get("/settings/security")
     assert "<svg" in page.text and secret in page.text                       # QR code and the manual key are shown
-    r = client.post("/settings/security/2fa/enable", data={"code": totp_now(secret, at)})
+    r = client.post("/settings/security/2fa/enable", data={"totp": totp_now(secret, at)})
     assert r.status_code == 200 and "backup codes" in r.text
     codes = re.findall(r"<li>([0-9a-f]{6}-[0-9a-f]{6})</li>", r.text)
     assert len(codes) == 8
@@ -155,13 +155,15 @@ def test_two_factor_login_flow_and_code_reuse(client, monkeypatch):
     r = client.post("/login", data={"username": "admin", "password": PASSWORD})
     assert r.headers["location"] == "/login/2fa" and "drollery_session" not in client.cookies
     assert client.get("/").headers["location"] == "/login"                   # password alone gets you nowhere
+    field = client.get("/login/2fa").text                                    # what password managers look for
+    assert 'id="totp" name="totp"' in field and 'autocomplete="one-time-code"' in field
     assert client.post("/login/2fa", data={"code": "123456"}).status_code == 401
 
     # the code used to switch 2FA on is "spent", so the next one is needed (move the clock a step by faking last_step)
     step = int(now // 30)
     with db.tx() as c:
         c.execute("UPDATE users SET totp_last_step=?", (step - 2,))
-    good = client.post("/login/2fa", data={"code": totp_now(secret, now)})
+    good = client.post("/login/2fa", data={"totp": totp_now(secret, now)})
     assert good.status_code == 303 and good.headers["location"] == "/"
     assert client.get("/").status_code == 200
 

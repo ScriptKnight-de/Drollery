@@ -156,7 +156,8 @@ def twofa_page(request: Request):
 
 
 @router.post("/login/2fa")
-def twofa(request: Request, code: str = Form("")):
+def twofa(request: Request, totp: str = Form(""), code: str = Form("")):
+    code = totp or code      # the field is called "totp" so password managers recognise it; "code" still works
     token = request.cookies.get(PENDING_COOKIE, "")
     user = accounts.lookup_session(token, "pending")
     if user is None:

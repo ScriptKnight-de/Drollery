@@ -5,6 +5,9 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+### Changed
+- Password managers such as Bitwarden can recognise the two-factor code field and fill it in.
+
 ## [0.23.0] - 2026-12-06
 
 ### Changed

@@ -368,7 +368,8 @@ def twofa_cancel(request: Request):
 
 
 @router.post("/security/2fa/enable")
-def twofa_enable(request: Request, code: str = Form("")):
+def twofa_enable(request: Request, totp: str = Form(""), code: str = Form("")):
+    code = totp or code
     me = _fresh(request)
     if me["totp_enabled"] or not me["totp_pending"]:
         return RedirectResponse("/settings/security#two-factor", status_code=303)

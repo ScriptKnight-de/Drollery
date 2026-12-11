@@ -45,7 +45,7 @@
       </li>
       <li>{{ _("Type the 6-digit code the app shows to finish") }}
         <form class="form inline" method="post" action="/settings/security/2fa/enable#two-factor">
-          <input name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" maxlength="8" required>
+          <input type="text" id="totp" name="totp" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" maxlength="8" aria-label="{{ _('Code') }}" required>
           <button class="btn primary" type="submit">{{ _("Turn on") }}</button>
         </form>
       </li>

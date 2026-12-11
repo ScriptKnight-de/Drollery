@@ -6,7 +6,7 @@
   <h1>{{ _("One more step") }}</h1>
   <p class="muted">{{ _("Enter the 6-digit code from your authenticator app, or one of your backup codes") }}</p>
   {% if error %}<p class="note error" role="alert">{{ error }}</p>{% endif %}
-  <label>{{ _("Code") }} <input name="code" inputmode="numeric" autocomplete="one-time-code" autofocus required></label>
+  <label for="totp">{{ _("Code") }} <input type="text" id="totp" name="totp" inputmode="numeric" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" autofocus required></label>
   <button class="btn primary" type="submit">{{ _("Verify") }}</button>
   <a class="muted small" href="/login">{{ _("Start over") }}</a>
 </form>
