@@ -5,6 +5,8 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-11
+
 **Back up your data volume before this update: it moves your files.**
 
 ### Added
