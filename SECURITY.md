@@ -5,7 +5,7 @@
 Please **do not open a public issue** for a security problem. Report it privately instead:
 
 - use the private vulnerability reporting / confidential issue feature of the site that hosts this repository, or
-- contact the maintainer through the profile linked under *Settings › About* in the app.
+- contact the maintainer through the profile linked under *Settings > About* in the app.
 
 Include what you found, how to reproduce it (a version number, the steps, and a sample request if you can) and what you
 think the impact is. You will get an answer within about a week, and credit in the fix if you want it. There is no bug
@@ -46,6 +46,6 @@ limits on uploads and fetches, and any way of making the server fetch a private 
 
 1. Put it behind a reverse proxy with HTTPS and set `DROLLERY_COOKIE_SECURE=1` and `DROLLERY_PUBLIC_URL`.
 2. Choose your own setup code (`DROLLERY_SETUP_CODE`) or keep the generated one private, and create the admin right away.
-3. Turn on two-factor authentication (*Settings › Security*).
+3. Turn on two-factor authentication (*Settings > Security*).
 4. Keep the data volume and its backups private.
 5. Keep dependencies current (`docker compose build --pull`); `yt-dlp` in particular changes often.

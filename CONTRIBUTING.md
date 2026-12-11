@@ -9,7 +9,7 @@ The steps to run it from source and to run the tests are in [docs/development.md
 ## Before you send a change
 
 - **Tests:** add or update tests for what you change, and keep the whole suite green. Tests use invented data only.
-- **Translations:** every user-visible string goes through `t("…")` (Python) or `_("…")` (templates) and needs an entry
+- **Translations:** every user-visible string goes through `t("...")` (Python) or `_("...")` (templates) and needs an entry
   in `src/drollery/locales/de.py`. `python scripts/i18n_scan.py` lists what is missing; the tests fail otherwise.
 - **No secrets and no personal content.** Never commit API keys, tokens, passwords, real e-mail addresses, private
   addresses, your own media or your own library's titles. `tests/test_hygiene.py` checks the project for these and for
@@ -20,7 +20,7 @@ The steps to run it from source and to run the tests are in [docs/development.md
 
 ## Reporting bugs
 
-Please include the version (*Settings › About*), what you did, what you expected and what happened, and any error from
+Please include the version (*Settings > About*), what you did, what you expected and what happened, and any error from
 `docker compose logs drollery`. **Security problems go through [SECURITY.md](SECURITY.md), not the public tracker.**
 
 ## Adding a language

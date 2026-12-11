@@ -46,7 +46,7 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 ## [0.21.0] - 2026-12-06
 
 ### Added
-- Send a share link straight to a messenger: next to each active link on an item's page are buttons for WhatsApp, Telegram, Threema, Facebook, X, SMS and email, which open the app with the title and link already in the message, and a "Share…" button on phones and other browsers that have a share sheet (it reaches Signal, iMessage and the rest). The picture and title appear in the chat by themselves, from the share page's Open Graph tags (now with the page address and image type, and the picture itself for images without a thumbnail). The panel warns when the public address is not an https address the internet can reach, because the chat then shows a bare link.
+- Send a share link straight to a messenger: next to each active link on an item's page are buttons for WhatsApp, Telegram, Threema, Facebook, X, SMS and email, which open the app with the title and link already in the message, and a "Share..." button on phones and other browsers that have a share sheet (it reaches Signal, iMessage and the rest). The picture and title appear in the chat by themselves, from the share page's Open Graph tags (now with the page address and image type, and the picture itself for images without a thumbnail). The panel warns when the public address is not an https address the internet can reach, because the chat then shows a bare link.
 
 ### Changed
 - Preview fetches by chat apps and link scanners (WhatsApp, Telegram, Facebook, Slack, Discord and others) no longer count as views of a share link.
@@ -105,7 +105,7 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 ## [0.17.1] - 2026-11-24
 
 ### Fixed
-- A Google Images result link (`google.com/imgres?…`) is now fetched as the picture it points to, and so are Google's and Bing's redirect and image-result links. They failed with "Unsupported URL" before.
+- A Google Images result link (`google.com/imgres?...`) is now fetched as the picture it points to, and so are Google's and Bing's redirect and image-result links. They failed with "Unsupported URL" before.
 - A YouTube search results link used to be taken as a playlist and downloaded video after video until the time limit. It is now refused at once with "this link is a search results page, not a video", and a playlist link takes at most `fetch_max_files` videos (4 by default).
 - A download that hits `fetch_timeout`, and a link nothing can be downloaded from, now fail once with a plain message instead of a raw error and two more pointless tries.
 
@@ -158,7 +158,7 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 ## [0.13.0] - 2026-11-23
 
 ### Added
-- **An optional privacy notice.** Write it under Settings › Privacy notice and switch it on: it is shown at `/privacy`, readable without
+- **An optional privacy notice.** Write it under Settings > Privacy notice and switch it on: it is shown at `/privacy`, readable without
   signing in, and linked in the footer next to the Impressum. Visitors of your share links can now see who is responsible and what
   happens to their data. It is off until you fill it in.
 - **`/robots.txt`** asks every crawler to stay away, and every answer carries `X-Robots-Tag: noindex, nofollow`.
@@ -508,22 +508,22 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 ## [0.1.4] - 2026-11-22
 
 ### Added
-- **Settings › AI models › Background jobs**: choose how many background jobs run at the same time (1 to 8). It applies
+- **Settings > AI models > Background jobs**: choose how many background jobs run at the same time (1 to 8). It applies
   at once, without a restart, and overrides `worker_concurrency` from `config.toml`.
 - **Transcribe only** and **Describe only**: start one AI step on its own, for a single item (next to *Run again*) or for
-  the whole library (Settings › AI models › Existing items). A transcription started this way does not go on to describe.
+  the whole library (Settings > AI models > Existing items). A transcription started this way does not go on to describe.
   Handy when the describing service is overloaded or you want the words first.
 
 ## [0.1.3] - 2026-11-22
 
 ### Added
-- **Settings › Backup**: download the library as one `.tgz`, either everything or metadata only. It is streamed (no extra
+- **Settings > Backup**: download the library as one `.tgz`, either everything or metadata only. It is streamed (no extra
   disk space, the download starts at once), consistent while Drollery runs, and restores with the documented steps.
 - **`python -m drollery reset-admin`**: a way back in when the password (and the two-factor device) are lost. It sets a new
   one-time password, turns two-factor off and signs the account out everywhere.
 - **Custom provider** preset for any OpenAI-compatible service.
 - The model is **chosen from the list the server offers** (queried automatically once the address is known), with
-  *Other…* for a name that is not listed. Gemini's `models/` prefix is removed from the names.
+  *Other...* for a name that is not listed. Gemini's `models/` prefix is removed from the names.
 - **Delete** a failed background job, or **Delete failed** to clear them all, on the jobs page (after a confirmation).
   Only failed jobs can be deleted; nothing is retried and no item is touched.
 
@@ -566,7 +566,7 @@ First public release.
 
 ### Lookups (only when you ask)
 - Albums from **MusicBrainz** and the Cover Art Archive; movies from **IMDb**'s search, with details from **OMDb** or,
-  in the language chosen for the page, from **TMDB** (optional keys under *Settings › Online lookup*).
+  in the language chosen for the page, from **TMDB** (optional keys under *Settings > Online lookup*).
 
 ### AI (optional, nothing bundled)
 - Naming, tagging and transcription through any OpenAI-compatible API or a local command; an optional Whisper container.

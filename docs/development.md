@@ -59,13 +59,13 @@ A provider type is one function plus one line in the registry dict at the bottom
 3. **Publishes a release** on Forgejo and GitHub for a `v*` tag, with that version's section of `CHANGELOG.md` as the notes
    (the GitHub step is skipped if that repository does not exist).
 
-Every Monday (and on demand: *Actions › build-image › Run workflow › rebuild*) it **rebuilds the newest release tag from
+Every Monday (and on demand: *Actions > build-image > Run workflow > rebuild*) it **rebuilds the newest release tag from
 scratch**, so the base image and the Debian packages (ffmpeg) stay current, and scans the result with Trivy; the run fails
 on a HIGH or CRITICAL vulnerability that already has a fix.
 
 ### One-time setup
 
-Add these secrets under *Settings › Actions › Secrets* of the repository (the same four the other projects use):
+Add these secrets under *Settings > Actions > Secrets* of the repository (the same four the other projects use):
 
 | Secret | What |
 |---|---|
@@ -75,7 +75,7 @@ Add these secrets under *Settings › Actions › Secrets* of the repository (th
 | `GH_TOKEN` | a GitHub **classic** personal access token with `write:packages` and `repo` (GHCR does not take fine-grained tokens) |
 
 The runner needs the label `docker` and a docker-in-docker daemon reachable as `dind` (see the comment at the top of the
-workflow). Afterwards, make the GHCR package public (*GitHub › Packages › drollery › Package settings*) if strangers
+workflow). Afterwards, make the GHCR package public (*GitHub > Packages > drollery > Package settings*) if strangers
 should be able to pull it.
 
 ### Making a release

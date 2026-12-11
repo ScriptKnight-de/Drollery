@@ -6,7 +6,7 @@ summary, not legal advice; the original license texts of the projects named here
 
 ## Bundled in this repository
 
-### htmx 2.0.4 — `src/drollery/static/htmx.min.js`
+### htmx 2.0.4 - `src/drollery/static/htmx.min.js`
 
 Copyright © Big Sky Software. Licensed under the BSD Zero Clause License (0BSD). <https://htmx.org>
 
@@ -23,18 +23,18 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 ```
 
-### Pixelify Sans — `src/drollery/static/PixelifySans.ttf`
+### Pixelify Sans - `src/drollery/static/PixelifySans.ttf`
 
 The typeface of the Pixel style. Copyright 2021 The Pixelify Sans Project Authors (<https://github.com/eifetx/Pixelify-Sans>),
 licensed under the SIL Open Font License 1.1. The full licence is in `src/drollery/static/PixelifySans-OFL.txt`. The font is
 used unchanged.
 
-### Almendra — `src/drollery/static/Almendra-Bold.ttf`
+### Almendra - `src/drollery/static/Almendra-Bold.ttf`
 
 The heading typeface of the Playful style. Copyright (c) 2011-2012, Ana Sanfelippo, with Reserved Font Name "Almendra". Licensed under
 the SIL Open Font License 1.1; the full licence is in `src/drollery/static/Almendra-OFL.txt`. The font is used unchanged.
 
-### Interface icons — `src/drollery/templates/icons.html`
+### Interface icons - `src/drollery/templates/icons.html`
 
 The line icons are paths from [Lucide](https://lucide.dev) (ISC License). Lucide contains portions of
 [Feather](https://feathericons.com) (MIT License, © Cole Bemis).
@@ -55,7 +55,7 @@ AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 PERFORMANCE OF THIS SOFTWARE.
 ```
 
-### Brand marks (About page) — `src/drollery/templates/icons.html`
+### Brand marks (About page) - `src/drollery/templates/icons.html`
 
 - The **Ko-fi** mark in the app is from [Simple Icons](https://simpleicons.org) (CC0 1.0). The Ko-fi logo image
   `docs/kofi_logo.png` at the end of the README is Ko-fi's own logo. "Ko-fi" is a trademark of its owner; both are used
@@ -100,11 +100,11 @@ The compose file can start [Speaches](https://github.com/speaches-ai/speaches) (
 Drollery contacts these only when you ask for a lookup or add a link, and sends the minimum (see the README, "Privacy").
 Their data and images are governed by their own terms.
 
-- **MusicBrainz** — core data is CC0; please keep to its rate limit and give a contact URL in `metadata_user_agent` if
-  you query a lot. **Cover Art Archive** — cover images carry their individual licenses; Drollery fetches a cover only
+- **MusicBrainz** - core data is CC0; please keep to its rate limit and give a contact URL in `metadata_user_agent` if
+  you query a lot. **Cover Art Archive** - cover images carry their individual licenses; Drollery fetches a cover only
   when you pick it, for your own library.
-- **IMDb** — only the public search suggestion endpoint used by imdb.com's own search box is queried; it is
+- **IMDb** - only the public search suggestion endpoint used by imdb.com's own search box is queried; it is
   unofficial and may change. IMDb's [conditions of use](https://www.imdb.com/conditions) apply to its data.
-- **OMDb** — needs your own API key; see <https://www.omdbapi.com>.
-- **TMDB** — needs your own API key. *This product uses the TMDB API but is not endorsed or certified by TMDB.*
+- **OMDb** - needs your own API key; see <https://www.omdbapi.com>.
+- **TMDB** - needs your own API key. *This product uses the TMDB API but is not endorsed or certified by TMDB.*
   See <https://www.themoviedb.org/api-terms-of-use>.

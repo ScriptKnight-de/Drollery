@@ -6,7 +6,7 @@ without any account at a big company.
 
 > *drollery* (n.): the comic doodles medieval scribes drew in the margins of manuscripts, arguably the first memes.
 
-[Get started](#get-started) · [A quick tour](#a-quick-tour) · [How do I…?](#how-do-i) · [Looking after your library](#looking-after-your-library) · [Troubleshooting](#troubleshooting) · [Privacy](#privacy) · [For developers](#for-developers)
+[Get started](#get-started) | [A quick tour](#a-quick-tour) | [How do I...?](#how-do-i) | [Looking after your library](#looking-after-your-library) | [Troubleshooting](#troubleshooting) | [Privacy](#privacy) | [For developers](#for-developers)
 
 ## What you can do with it
 
@@ -79,8 +79,8 @@ Everything you add lives in one Docker volume: `drollery-data` with the ready-ma
 when you started it from the cloned project's Compose file (the first part is the name of the folder you cloned into). See
 [Looking after your library](#looking-after-your-library).
 
-> The commands further down use `docker compose …`. If you started Drollery with the plain `docker run` command, use
-> `docker logs drollery`, `docker exec drollery …`, `docker stop drollery` and `docker start drollery` instead.
+> The commands further down use `docker compose ...`. If you started Drollery with the plain `docker run` command, use
+> `docker logs drollery`, `docker exec drollery ...`, `docker stop drollery` and `docker start drollery` instead.
 
 ## A quick tour
 
@@ -99,7 +99,7 @@ title, description, **people** and tags.
 need a sign-in), *Backup*, *People*, *Tags*, *Duplicates*, *Shares*, *Online lookup*, the *Impressum*, the *Privacy notice*
 and *About*. Which of them you see depends on your role.
 
-## How do I…?
+## How do I...?
 
 ### Add things
 
@@ -125,7 +125,7 @@ twice.
 
 [**Drollery Clipper**](https://github.com/ScriptKnight-de/drollery-clipper) is a browser extension for Chrome (and other
 Chromium browsers) and Firefox. It saves pictures, GIFs, videos and sounds from any web page, a link, a screenshot or
-selected text straight into your library, with title, tags and people. Make a key for it under **Settings › API keys**;
+selected text straight into your library, with title, tags and people. Make a key for it under **Settings > API keys**;
 downloads are on its [releases page](https://github.com/ScriptKnight-de/drollery-clipper/releases).
 
 ### Find things
@@ -154,7 +154,7 @@ Add a movie from the upload zone and choose *Movie*, *Parody* or *Synchro (dub)*
 **original film** it makes fun of or dubs. **Look up on IMDb** searches for the film; you see every proposed change and
 take over only what you want: title, description, cast, directors, genres, rating, runtime and the poster as the card
 picture. Without a key IMDb's search gives title, year, main cast and poster (in English). For more, and in the language
-of the page, add a free key under **Settings › Online lookup**:
+of the page, add a free key under **Settings > Online lookup**:
 
 - **TMDB** key: title, plot, genres, cast and poster **in your language** (German or English, following the language you
   chose for the page);
@@ -173,19 +173,19 @@ takes about as long as the film on a CPU. **Remove browser-friendly copy** delet
 
 Under an item's edit box you can add **tags** (type a word and press space or Enter; each becomes a small chip with a
 cross to remove it), a **description**, and the **people involved**. People (creators, voice actors, anyone) are
-stored once, under **Settings › People**, with an **alias** (how they are known and shown everywhere), their real
+stored once, under **Settings > People**, with an **alias** (how they are known and shown everywhere), their real
 **first name** and **surname**, a picture, a **birthday** (their age is worked out for you), a gender and a link to their
 social media. Items are found under any of the names. Start typing in the item's people field to pick someone who
 already exists, or press **New person** to add them.
 
-**Looking after your tags and people:** **Settings › Tags** lists every tag with how many items carry it as yours and as one
+**Looking after your tags and people:** **Settings > Tags** lists every tag with how many items carry it as yours and as one
 the AI suggested. You can **rename** a tag for the whole library (renaming to a name that exists **merges** the two, an item
 that had both keeps one copy), **merge** several ticked tags into one, **delete** a tag everywhere (the AI is told not to bring it
 back on those items) and **keep as mine** the AI's copies of a tag. Joining tags asks first and says how many items it touches.
 Merged tag names are **remembered**: typed again by you or suggested by the AI, an old name becomes the new tag, and the
 tags page lists these renames so you can forget one. The people list can be searched and sorted, and it can delete everyone who is
 on no item. Two entries for the same person can be merged on that person's page (*Merge with another person*): its items go to the other
-person, details the other lacks (name, birthday, gender, link, picture) are filled in, and the entry is deleted. **Settings ›
+person, details the other lacks (name, birthday, gender, link, picture) are filled in, and the entry is deleted. **Settings >
 People** points out likely duplicates. None of this can be undone; a backup is the way back.
 
 If an AI model is set up, it also suggests tags. **Your tags and the AI's stay apart:** you can keep or remove the AI's
@@ -202,10 +202,10 @@ never changed, and **Reset to automatic** goes back.
 Press **Share** on an item. Choose how long the link should work (1 hour, 1 day, 7 days, 30 days, forever, or your own
 time up to a year), give it a label if you like ("for Alex"), and copy the link. The people who open it see only that one
 item, with a player and a download button, no login needed. For an album you can share **everything** (player and ZIP) or
-just **one track**. **Settings › Shares** lists every link with its view count and lets you revoke one instantly.
+just **one track**. **Settings > Shares** lists every link with its view count and lets you revoke one instantly.
 
 Share links use the address you are browsing with. If your library sits on your home network and you want to share with
-people outside it, put it behind HTTPS and set the public address under **Settings › Shares** (see
+people outside it, put it behind HTTPS and set the public address under **Settings > Shares** (see
 [Privacy and security](#privacy)).
 
 ### Change the look and the language
@@ -213,25 +213,25 @@ people outside it, put it behind HTTPS and set the public address under **Settin
 The **palette** button in the header switches between light, dark and automatic, picks one of ten highlight colours and
 chooses a **style**: *Playful* (a medieval fair: bunting, taped-up cards, calligraphic headings, a castle wall with doodles), *Plain* (no doodles and no wall, just the pages) or *Pixel*
 (block-built medieval scenery with a brick wall and a pixel typeface). All three follow the highlight colour. The choice is
-kept in your browser. The **globe** switches between English and German. Under **Settings › Profile** you can save your language. If you
-publish your library to the public, **Settings › Impressum** lets you write the legal notice that German law asks for,
+kept in your browser. The **globe** switches between English and German. Under **Settings > Profile** you can save your language. If you
+publish your library to the public, **Settings > Impressum** lets you write the legal notice that German law asks for,
 with a link in the footer.
 
 ### Let AI help (optional)
 
 You can connect a model that **transcribes** speech (so what is said in a clip becomes searchable) and one that
 **suggests a title, description and tags**. Nothing is built in and nothing runs unless you set it up under
-**Settings › AI models**. Any OpenAI-compatible service works (Ollama on your own machine, for example), and the project
+**Settings > AI models**. Any OpenAI-compatible service works (Ollama on your own machine, for example), and the project
 includes an optional **Whisper** container for transcription. Setup is in [docs/configuration.md](docs/configuration.md).
 Movies are never transcribed or named automatically, because they run for hours.
 
 ## Looking after your library
 
-**Users.** Under **Settings › Users** an admin adds accounts. Everyone sees the same library; the role says what they may
+**Users.** Under **Settings > Users** an admin adds accounts. Everyone sees the same library; the role says what they may
 change: **Admin** (everything, including users and server settings), **Editor** (add, edit, delete and share items) or
 **Viewer** (look, play and download). An API key has the rights of the person it belongs to.
 
-**Duplicates.** **Settings › Duplicates** looks for items that look or sound alike (exactly identical files are refused
+**Duplicates.** **Settings > Duplicates** looks for items that look or sound alike (exactly identical files are refused
 when you add them). You decide what to delete.
 
 **Your files on disk** are in folders you can read, inside the data volume:
@@ -260,12 +260,12 @@ docker run --rm -v drollery_drollery-data:/data -v "$PWD":/backup alpine \
   tar czf /backup/drollery-backup.tgz -C /data .
 ```
 
-**From the web interface:** **Settings › Backup** downloads your library as one `.tgz` file, either *everything*
+**From the web interface:** **Settings > Backup** downloads your library as one `.tgz` file, either *everything*
 (database and files) or *metadata only* (titles, tags, transcripts, people, accounts and settings: small and quick).
 Drollery keeps running while it is made, and the download starts at once. The file is laid out like the data folder, so
 the restore below works for it. Keep it private: it contains your accounts and saved API keys and cookies.
 
-**Automatic backups:** under **Settings › Backup** Drollery can make backups by itself and keep the latest ones. Choose how
+**Automatic backups:** under **Settings > Backup** Drollery can make backups by itself and keep the latest ones. Choose how
 often (every day or every week on Sunday) and at what hour of the server's clock, whether to back up only the metadata (small,
 the default) or everything, and how many to keep (7 by default; only backups Drollery made itself are ever deleted). It is
 off until you switch it on. The files go to the `backups` folder in the data volume; set `backup_dir` in `config.toml` to a
@@ -335,7 +335,7 @@ docker compose exec drollery python -m drollery reset-admin
 ```
 
 It prints a new one-time password, turns two-factor authentication off and signs the account out everywhere. Sign in
-with it, then change it under **Settings › Security** and switch two-factor authentication on again. Nothing else
+with it, then change it under **Settings > Security** and switch two-factor authentication on again. Nothing else
 changes: your library, tags and settings stay as they are. With more than one account, add `--user NAME`. If the sign-in
 page says "too many attempts", wait 15 minutes or run `docker compose restart drollery`. Only someone who can run
 commands on your server can do this, which is the point: they already control the data.
@@ -356,7 +356,7 @@ model volume (`Permission denied` in the server log; update to the current compo
 
 **The lookup says the service is busy.** MusicBrainz asks everyone to go slowly; wait a few seconds and try again.
 
-**Can several people use it?** Yes. An admin adds accounts under **Settings › Users**, as admin, editor or viewer; all
+**Can several people use it?** Yes. An admin adds accounts under **Settings > Users**, as admin, editor or viewer; all
 of them see the same library (see [Looking after your library](#looking-after-your-library)). To give someone just one
 item without an account, share it by link.
 
@@ -369,7 +369,7 @@ Drollery has **no telemetry**, no analytics and no external resources in its pag
 whole interface is served by your own server. It only contacts another site when **you** ask it to, and sends as little
 as possible:
 
-| When you… | It contacts | What is sent |
+| When you... | It contacts | What is sent |
 |---|---|---|
 | press **Look up details online** on an album | MusicBrainz, Cover Art Archive | the album title and artist you see in the form |
 | press **Look up on IMDb** on a movie | IMDb's search, and OMDb or TMDB if you added a key | the title you see in the form, the id you picked, your key |
@@ -388,12 +388,12 @@ Everything stays in your data folder (`/data`). Nothing is sent to the project o
 | One entry per sign-in: a hash of the session token, the **IP address** and the **browser name** (user agent), when it was made and last used | to keep you signed in and let you see and end your sessions | until the session expires (30 days without use), then it is deleted at the next start |
 | Your files, titles, tags, descriptions, transcripts and the people you add | the library itself | until you delete the item (its files go with it) |
 | Your AI provider keys and lookup keys | so Drollery can call those services for you | until you remove them (they are also in every backup) |
-| Share links: the secret address, an optional label, how many times it was opened and when last | so you can see what is still shared | until it expires or you revoke it, and you can clear ended ones in Settings › Shares. **No visitor address is stored.** |
+| Share links: the secret address, an optional label, how many times it was opened and when last | so you can see what is still shared | until it expires or you revoke it, and you can clear ended ones in Settings > Shares. **No visitor address is stored.** |
 | Finished background jobs (the list under Jobs) | to show what was done | 30 days, deleted at the next start. Failed jobs stay until you remove them |
 | Backups you make or let Drollery make | your safety copy | the newest few, older automatic ones are deleted |
 | The container's web server log | not Drollery's, but Docker's: it holds the **IP address** of every request, **including visitors of a share link** | until the container is replaced; see `docker logs` and your log settings |
 
-If you publish share links to other people, you are the one who decides what happens to their data. Under **Settings ›
+If you publish share links to other people, you are the one who decides what happens to their data. Under **Settings >
 Privacy notice** you can write a notice (who you are, why the log holds their address, their rights). It is then shown at
 `/privacy` and linked at the bottom of every page, like the Impressum.
 
@@ -411,7 +411,7 @@ project's.
 - **Use HTTPS** if the site leaves your home network (a reverse proxy is fine), and set `DROLLERY_COOKIE_SECURE=1`.
   Otherwise passwords and keys travel unencrypted.
 - Passwords are hashed with scrypt, sign-in attempts are rate-limited (5 wrong passwords for one name, 30 from one address, then 15 minutes of waiting), and you can turn on **two-factor authentication**
-  with backup codes under **Settings › Security**.
+  with backup codes under **Settings > Security**.
 - Every page carries protective headers: a **content security policy** (only Drollery's own scripts run, nothing is loaded
   from another site), `X-Frame-Options`, `Referrer-Policy: same-origin`, `X-Content-Type-Options` and a permissions policy.
   If your reverse proxy adds its own, keep these or make them at least as strict. `Strict-Transport-Security` is left to the

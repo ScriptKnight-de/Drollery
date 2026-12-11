@@ -14,7 +14,7 @@ Copy `.env.example` to `.env` and fill in what you use. Every line is optional.
 | `DROLLERY_IMAGE` | the image `docker compose up -d` pulls (default `ghcr.io/scriptknight-de/drollery:latest`); pin a release such as `ghcr.io/scriptknight-de/drollery:0.25.1`. `docker compose up -d --build` builds from the folder instead |
 | `DROLLERY_SETUP_CODE` | choose your own first-run setup code instead of the generated one |
 | `DROLLERY_COOKIE_SECURE` | set to `1` when the site is served over HTTPS, so cookies are marked Secure |
-| `DROLLERY_PUBLIC_URL` | the address used in share links when you share beyond your home network, e.g. `https://memes.example.org` (can also be set under **Settings › Shares**) |
+| `DROLLERY_PUBLIC_URL` | the address used in share links when you share beyond your home network, e.g. `https://memes.example.org` (can also be set under **Settings > Shares**) |
 | `COMPOSE_PROFILES` | set to `whisper` to start the optional speech-to-text container |
 | `WHISPER_MODEL`, `WHISPER_CPUS`, `WHISPER_MEM_LIMIT` | which Whisper model to use and how much of the machine it may take |
 
@@ -35,7 +35,7 @@ docker compose restart drollery
 | `max_album_tracks` | 500 | most tracks in one album |
 | `metadata_lookup` | `true` | offer the online lookups (MusicBrainz, IMDb); nothing is sent unless you press the button |
 | `metadata_user_agent` | empty | sent to the lookup services; empty means just `Drollery/<version>`. MusicBrainz likes a contact URL here if you query a lot |
-| `worker_concurrency` | 1 | background jobs at once (1 to 8); keep it at 1 on a Raspberry Pi. Settings › AI models › Background jobs overrides it |
+| `worker_concurrency` | 1 | background jobs at once (1 to 8); keep it at 1 on a Raspberry Pi. Settings > AI models > Background jobs overrides it |
 | `job_max_attempts` | 3 | retries before a job is marked failed |
 | `fetch_timeout` | 900 | seconds allowed for one link download |
 | `fetch_max_files` | 4 | files kept from one page or gallery link |
@@ -46,7 +46,7 @@ docker compose restart drollery
 ### Fetching links
 
 When you add a link, the **server** downloads it. So that nobody can use that to reach things only the server can reach,
-links that point to **private or local addresses** (`localhost`, `192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`, link-local
+links that point to **private or local addresses** (`localhost`, `192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`, link-local
 addresses such as the cloud metadata address `169.254.169.254`, and their IPv6 equivalents) are refused by default. The
 check runs when the link is added, again when the download runs, and on every redirect of a direct download.
 
@@ -63,7 +63,7 @@ cannot reach your internal services.
 
 ## Optional AI (speech-to-text, naming, tagging)
 
-Nothing is required and nothing is bundled. In the web interface, **Settings › AI models** is where you define a model,
+Nothing is required and nothing is bundled. In the web interface, **Settings > AI models** is where you define a model,
 give it a job and test the connection. Two jobs exist:
 
 | Job | What it does | What it receives |
@@ -74,7 +74,7 @@ give it a job and test the connection. Two jobs exist:
 **Adding a provider.** On the *Add a model* page, pick a preset or **Custom provider** (an empty form for any
 OpenAI-compatible service, such as Google Gemini at `https://generativelanguage.googleapis.com/v1beta/openai/`). Once a
 base URL is entered, Drollery asks the server for its model list by itself (and again when you change the address or
-key) and you **choose the model from that list**, so a misspelled name cannot happen. Pick *Other…* to type a name the
+key) and you **choose the model from that list**, so a misspelled name cannot happen. Pick *Other...* to type a name the
 server does not list. Names that come with a `models/` prefix (Gemini does that) are shown without it, which is what
 chat calls expect.
 
@@ -82,7 +82,7 @@ A model can be:
 
 | Type | Use it for |
 |---|---|
-| OpenAI-compatible API | Ollama (`http://host.docker.internal:11434/v1`), llama.cpp server, LocalAI, faster-whisper-server, OpenAI, OpenRouter… on this machine, on another one in your network, or in the cloud |
+| OpenAI-compatible API | Ollama (`http://host.docker.internal:11434/v1`), llama.cpp server, LocalAI, faster-whisper-server, OpenAI, OpenRouter... on this machine, on another one in your network, or in the cloud |
 | Command | a local program that prints the result, e.g. `whisper-cli -m /models/ggml-tiny.bin -f {input} -nt` (`{input}` is replaced by the file) |
 
 API keys you enter there are stored in the database inside the data volume and never shown again. Movies are never
@@ -102,7 +102,7 @@ echo 'COMPOSE_PROFILES=whisper' >> .env     # opt in
 docker compose up -d                        # starts it and downloads the model (about 460 MB) once
 ```
 
-Then add a model under **Settings › AI models** with the **Whisper server** preset and assign it to **Transcription**.
+Then add a model under **Settings > AI models** with the **Whisper server** preset and assign it to **Transcription**.
 The model name must match `WHISPER_MODEL` (default `Systran/faster-whisper-small`; `-tiny`, `-base`, `-medium` and
 `-large-v3` also work).
 
