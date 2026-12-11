@@ -5,6 +5,9 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+### Added
+- Soundboards: your own collections of sounds in the order you choose. Drag to arrange them (also with a finger), add sounds from the board or from a sound's page. Viewers can play them.
+
 ## [0.26.0] - 2026-12-11
 
 ### Added

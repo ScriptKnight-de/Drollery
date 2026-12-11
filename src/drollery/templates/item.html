@@ -90,6 +90,19 @@
       <button class="btn primary" type="submit" form="edit-form">{{ _("Save") }}</button>
     </div>
 
+    {% if item.kind == "audio" %}
+    <section class="panel stack" id="boards">
+      <h2 class="with-icon">{{ icon("lute") }}{{ _("Soundboards") }}</h2>
+      {% if on_boards %}<p class="chips">{% for b in boards if b.id in on_boards %}<a href="/boards/{{ b.id }}">{{ b.name }}</a>{% endfor %}</p>{% endif %}
+      <form class="form" method="post" action="/items/{{ item.id }}/boards">
+        {% if boards|length > on_boards|length %}<label>{{ _("Add to") }}
+          <select name="board_id"><option value="">{{ _("Choose a soundboard") }}</option>{% for b in boards if b.id not in on_boards %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}</select></label>{% endif %}
+        <label>{{ _("Or a new soundboard") }} <input name="name" maxlength="60" placeholder="{{ _('e.g. Office reactions') }}"></label>
+        <div class="actions"><button class="btn" type="submit">{{ icon("plus") }}{{ _("Add to soundboard") }}</button></div>
+      </form>
+    </section>
+    {% endif %}
+
     {% include "share_panel.html" %}
     {% endif %}
 

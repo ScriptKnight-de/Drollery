@@ -192,6 +192,18 @@ CREATE TABLE IF NOT EXISTS fingerprints (             -- for the duplicate finde
   item_id INTEGER PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE,
   hash TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS boards (                    -- soundboards
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  created_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS board_items (
+  board_id INTEGER NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
+  item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  PRIMARY KEY (board_id, item_id)
+);
+CREATE INDEX IF NOT EXISTS board_items_item ON board_items(item_id);
 CREATE TABLE IF NOT EXISTS duplicate_ignored (        -- pairs the person said are not copies of each other (a < b)
   a INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
   b INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,

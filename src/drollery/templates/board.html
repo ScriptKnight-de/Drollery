@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import sound_play %}
+{% block title %}{{ board.name }} · Drollery{% endblock %}
+{% block content %}
+{% set editing = editing and can_edit %}
+<a class="back" href="/boards">{{ icon("arrow-left") }}{{ _("Soundboards") }}</a>
+<div class="page-head">
+  <h1>{{ board.name }}</h1>
+  {% if can_edit %}<div class="acts">
+    {% if editing %}<a class="btn primary" href="/boards/{{ board.id }}">{{ icon("check") }}{{ _("Done") }}</a>
+    {% else %}<a class="btn" href="/boards/{{ board.id }}?edit=1">{{ icon("edit") }}{{ _("Edit") }}</a>{% endif %}
+  </div>{% endif %}
+</div>
+
+{% if editing and sounds %}<p class="hint">{{ _("Drag a sound by its handle to move it, or use the arrows.") }}</p>{% endif %}
+{% if sounds %}
+<ol class="board{{ ' editing' if editing }}" id="board" data-order="/boards/{{ board.id }}/order">
+  {% for it in sounds %}
+  <li class="pad" data-id="{{ it.id }}" style="--h: {{ ((it.id * 137.508) % 360)|round|int }}">
+    {{ sound_play(it) }}
+    <a class="pad-name" href="/items/{{ it.id }}">{{ it.title }}</a>
+    {% if editing %}
+    <div class="pad-tools">
+      <button class="btn small drag" type="button" data-drag aria-label="{{ _('Drag to move') }}: {{ it.title }}" title="{{ _('Drag to move') }}">{{ icon("grid") }}</button>
+      <form method="post" action="/boards/{{ board.id }}/move"><input type="hidden" name="item_id" value="{{ it.id }}"><input type="hidden" name="step" value="-1"><button class="btn small" type="submit" aria-label="{{ _('Move earlier') }}: {{ it.title }}" title="{{ _('Move earlier') }}">{{ icon("arrow-left") }}</button></form>
+      <form method="post" action="/boards/{{ board.id }}/move"><input type="hidden" name="item_id" value="{{ it.id }}"><input type="hidden" name="step" value="1"><button class="btn small flip" type="submit" aria-label="{{ _('Move later') }}: {{ it.title }}" title="{{ _('Move later') }}">{{ icon("arrow-left") }}</button></form>
+      <form method="post" action="/boards/{{ board.id }}/remove"><input type="hidden" name="item_id" value="{{ it.id }}"><button class="btn small danger" type="submit" aria-label="{{ _('Remove from this soundboard') }}: {{ it.title }}" title="{{ _('Remove from this soundboard') }}">{{ icon("x") }}</button></form>
+    </div>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{% elif not editing %}
+<div class="empty">{% include "doodles/wizard.svg" %}{% include "doodles/pixel/wizard.svg" %}<h2>{{ _("This soundboard is empty") }}</h2>
+  {% if can_edit %}<p><a class="btn primary" href="/boards/{{ board.id }}?edit=1">{{ icon("plus") }}{{ _("Add sounds") }}</a></p>{% endif %}</div>
+{% endif %}
+
+{% if editing %}
+<section class="panel stack" id="add">
+  <h2>{{ _("Add sounds") }}</h2>
+  <form class="form row" method="get" action="/boards/{{ board.id }}#add">
+    <input type="hidden" name="edit" value="1">
+    <label>{{ _("Search") }} <input type="search" name="q" value="{{ q }}" autocomplete="off"></label>
+    <span></span>
+    <button class="btn" type="submit">{{ icon("search") }}{{ _("Find") }}</button>
+  </form>
+  <ul class="addlist">
+    {% for it in candidates %}
+    <li style="--h: {{ ((it.id * 137.508) % 360)|round|int }}">
+      {{ sound_play(it) }}
+      <span class="pad-name">{{ it.title }}</span>
+      <form method="post" action="/boards/{{ board.id }}/add"><input type="hidden" name="item_id" value="{{ it.id }}"><input type="hidden" name="q" value="{{ q }}"><button class="btn small primary" type="submit" aria-label="{{ _('Add') }}: {{ it.title }}">{{ icon("plus") }}{{ _("Add") }}</button></form>
+    </li>
+    {% else %}<li class="muted">{{ _("No other sounds match") }}</li>{% endfor %}
+  </ul>
+</section>
+<section class="panel stack">
+  <form class="form row" method="post" action="/boards/{{ board.id }}/rename">
+    <label>{{ _("Name") }} <input name="name" value="{{ board.name }}" maxlength="60" required></label>
+    <span></span>
+    <button class="btn" type="submit">{{ _("Save") }}</button>
+  </form>
+  <form method="post" action="/boards/{{ board.id }}/delete" data-confirm="{{ _('Delete the soundboard {name}? The sounds stay in your library.', name=board.name) }}">
+    <button class="btn small danger" type="submit">{{ icon("trash") }}{{ _("Delete soundboard") }}</button>
+  </form>
+</section>
+{% endif %}
+<script src="/static/soundboard.js?v={{ asset_v }}" defer></script>
+{% if editing %}<script src="/static/boards.js?v={{ asset_v }}" defer></script>{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}{{ _('Soundboards') }} · Drollery{% endblock %}
+{% block content %}
+<a class="back" href="/">{{ icon("arrow-left") }}{{ _("Back to library") }}</a>
+<div class="page-head"><h1>{{ _("Soundboards") }}</h1></div>
+{% if can_edit %}
+<form class="panel form row" method="post" action="/boards">
+  <label>{{ _("New soundboard") }} <input name="name" maxlength="60" placeholder="{{ _('e.g. Office reactions') }}" required></label>
+  <span></span>
+  <button class="btn primary" type="submit">{{ icon("plus") }}{{ _("Create") }}</button>
+</form>
+{% endif %}
+{% if boards %}
+<ul class="boardlist">
+  {% for b in boards %}
+  <li><a class="panel" href="/boards/{{ b.id }}">{{ icon("lute") }}<b>{{ b.name }}</b><span class="muted small">{{ _n("{n} sound", "{n} sounds", b.sounds) }}</span></a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty">{% include "doodles/wizard.svg" %}{% include "doodles/pixel/wizard.svg" %}<h2>{{ _("No soundboards yet") }}</h2><p>{{ _("A soundboard is your own collection of sounds, in the order you want them.") }}</p></div>
+{% endif %}
+{% endblock %}

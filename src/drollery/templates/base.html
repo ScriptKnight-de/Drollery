@@ -37,6 +37,7 @@
     {{ orn() }}
     <nav>
       {% if user %}
+      <a class="nav-link" href="/boards">{{ icon("lute") }}<span>{{ _("Soundboards") }}</span></a>
       <a class="nav-link" href="/jobs">{{ icon("list") }}<span>{{ _("Jobs") }}</span></a>
       <a class="nav-link" href="/settings">{{ icon("settings") }}<span>{{ _("Settings") }}</span></a>
       <form method="post" action="/logout"><button class="nav-link" type="submit">{{ icon("logout") }}<span>{{ _("Log out") }}</span></button></form>

@@ -22,7 +22,7 @@ from .config import get_settings
 UNDO_SECONDS = 60                    # how long a deleted item can still be brought back
 _TOKEN = re.compile(r"^[A-Za-z0-9_-]{16}$")
 # Tables that hold rows of an item, in the order they can be put back (tracks before the shares that point at them).
-_CHILDREN = ("albums", "movies", "tracks", "item_people", "tags", "shares")
+_CHILDREN = ("albums", "movies", "tracks", "item_people", "tags", "shares", "board_items")
 _lock = threading.Lock()
 
 
@@ -133,10 +133,12 @@ def restore(token: str) -> int:
                 with db.tx() as c:
                     c.execute(f"INSERT INTO items ({','.join(item)}) VALUES ({','.join('?' * len(item))})", list(item.values()))
                     for table in _CHILDREN:
-                        for row in entry["children"][table]:
+                        for row in entry["children"].get(table, []):
                             row = {k: _decode(v) for k, v in row.items()}
                             if table == "item_people" and not c.execute("SELECT 1 FROM people WHERE id=?", (row["person_id"],)).fetchone():
                                 continue                                     # the person was deleted in the meantime
+                            if table == "board_items" and not c.execute("SELECT 1 FROM boards WHERE id=?", (row["board_id"],)).fetchone():
+                                continue                                     # so was the soundboard
                             c.execute(f"INSERT INTO {table} ({','.join(row)}) VALUES ({','.join('?' * len(row))})", list(row.values()))
                     db.reindex(c, item["id"])
                     db.reindex_tracks(c, item["id"])

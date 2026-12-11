@@ -140,6 +140,12 @@ cast and genres, and transcripts.
 Sounds are round, colourful buttons right on the cards. Press one to play it without leaving the page; press another and
 the first stops. A sound's own page has the same button, bigger.
 
+### Build a soundboard
+
+Open **Soundboards** in the header, create one and press **Edit** to add sounds. Drag them by their handle (or use the
+arrows) into the order you want, then press **Done** and play. You can also add a sound from its own page. Make as many
+boards as you like; a sound can be on several.
+
 ### Work with albums and audiobooks
 
 An album is one card; open it to play the tracks one after another, **download everything as a ZIP**, and open

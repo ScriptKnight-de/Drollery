@@ -17,11 +17,12 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import __version__, accounts, albums, autobackup, db, i18n, library, media, movies, netguard, people, pipeline, shares, trash
+from . import __version__, accounts, albums, autobackup, boards, db, i18n, library, media, movies, netguard, people, pipeline, shares, trash
 from .config import get_settings
 from .deps import LoginRequired, SetupRequired, api_auth, item_or_404, web_auth
 from .upload_redirect import UploadRedirects
 from .routes_auth import router as auth_router
+from .routes_boards import router as boards_router
 from .routes_movie import router as movie_router
 from .routes_people import files as people_files_router
 from .routes_people import router as people_router
@@ -132,6 +133,7 @@ app.add_middleware(UploadRedirects)
 app.include_router(auth_router)
 app.include_router(settings_router)
 app.include_router(tags_router)
+app.include_router(boards_router)
 app.include_router(card_router)
 app.include_router(card_files_router)
 app.include_router(movie_router)
@@ -507,7 +509,9 @@ def item_page(request: Request, item_id: int):
     with db.tx() as c:
         item_people = people.of_item(c, item_id)
         movie = movies.get(c, item_id) if item["kind"] == "movie" else None
-    return render(request, "item.html", item=item, jobs=jobs, item_people=item_people, movie=movie, movie_facts=movies.facts(movie) if movie else {},
+        board_list = boards.all_boards(c) if item["kind"] == "audio" else []
+        on_boards = boards.boards_with(c, item_id) if board_list else set()
+    return render(request, "item.html", boards=board_list, on_boards=on_boards, item=item, jobs=jobs, item_people=item_people, movie=movie, movie_facts=movies.facts(movie) if movie else {},
                   subtypes=movies.SUBTYPES, web_copy=item["kind"] in ("video", "movie") and pipeline.web_path(item).exists(), **share_context(request, item))
 
 
