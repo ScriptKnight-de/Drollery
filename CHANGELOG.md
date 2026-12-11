@@ -5,6 +5,8 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-11
+
 ### Added
 - API for soundboards (`/api/v1/boards`), so apps can show, play and arrange them.
 
