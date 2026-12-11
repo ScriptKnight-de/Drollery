@@ -24,3 +24,10 @@
 {% macro info(text) -%}
 <span class="info" tabindex="0" role="note" aria-label="{{ text }}">{{ icon("help") }}<span class="info-box" aria-hidden="true">{{ text }}</span></span>
 {%- endmacro %}
+
+{# When a background job was added, last began and ended. A finished job's updated_at is the moment it ended. #}
+{% macro job_times(j) %}<span class="jobtimes">
+  <span>{{ _("Added {time}", time=j.created_at|timestamp) }}</span>
+  {% if j.started_at %}<span>{{ _("Started {time}", time=j.started_at|timestamp) }}</span>{% endif %}
+  {% if j.status in ("done", "failed") %}<span>{{ _("Finished {time}", time=j.updated_at|timestamp) }}{% if j.started_at %} ({{ (j.updated_at - j.started_at)|clock }}){% endif %}</span>{% endif %}
+</span>{% endmacro %}

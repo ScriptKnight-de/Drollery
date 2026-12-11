@@ -5,6 +5,9 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+### Added
+- Background jobs show when they were added, started and finished, and how long they took.
+
 ## [0.24.0] - 2026-12-11
 
 **Back up your data volume before this update: it moves your files.**

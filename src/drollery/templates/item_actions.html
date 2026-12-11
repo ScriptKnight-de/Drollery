@@ -1,4 +1,4 @@
-{% from "icons.html" import icon %}{% from "macros.html" import errbox %}
+{% from "icons.html" import icon %}{% from "macros.html" import errbox, job_times %}
 {% set states = jobs|map(attribute="status")|list %}
 {% set state = "failed" if "failed" in states else "running" if "running" in states else "queued" if "queued" in states else "done" if states else "idle" %}
 {% set active = state in ("failed", "running", "queued") %}
@@ -26,7 +26,7 @@
 <section class="panel stack jobs" id="jobs-panel" {% if not active %}hidden{% endif %}>
   <h2>{{ _("Background jobs") }}</h2>
   <div class="joblist">
-  {% for j in jobs %}<div class="job"><span class="dot {{ j.status }}"></span>{{ job_type(j.type) }} · {{ _(j.status) }}{{ errbox(j.error) }}{% if j.status == "failed" and can_edit %}<form method="post" action="/jobs/{{ j.id }}/retry" class="inline"><input type="hidden" name="next" value="/items/{{ item.id }}"><button class="link" type="submit">{{ _("Retry") }}</button></form>{% endif %}</div>
+  {% for j in jobs %}<div class="job"><span class="dot {{ j.status }}"></span>{{ job_type(j.type) }} · {{ _(j.status) }}{{ job_times(j) }}{{ errbox(j.error) }}{% if j.status == "failed" and can_edit %}<form method="post" action="/jobs/{{ j.id }}/retry" class="inline"><input type="hidden" name="next" value="/items/{{ item.id }}"><button class="link" type="submit">{{ _("Retry") }}</button></form>{% endif %}</div>
   {% else %}<p class="hint">{{ _("None yet") }}</p>{% endfor %}
   </div>
   {% if not album and can_edit %}

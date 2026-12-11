@@ -343,6 +343,8 @@ audio::-webkit-media-controls-panel { background-color: var(--s1); }
 .job { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tx2); }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tx3); margin-right: 8px; }
 .job .dot { margin-right: 0; }
+.jobtimes { display: grid; gap: 2px; font-size: 13px; color: var(--tx3); }
+.job .jobtimes { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 2px 12px; }
 .dot.done { background: var(--ok); } .dot.failed { background: var(--bad); } .dot.running, .dot.run { background: var(--ac); }
 .dot.queued { background: var(--tx2); } .dot.idle { background: transparent; box-shadow: inset 0 0 0 2px var(--tx3); }
 .dot.running { animation: dot-breathe 1.6s ease-in-out infinite; }

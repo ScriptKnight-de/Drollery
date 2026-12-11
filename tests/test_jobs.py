@@ -484,3 +484,15 @@ def test_wide_tables_scroll_inside_their_panel_instead_of_being_cut_off(client):
     flush = re.search(r"\.panel\.flush \{([^}]*)\}", css).group(1)
     assert "overflow-x: auto" in flush and "overflow: hidden" not in flush
     assert "flex-wrap: wrap" in re.search(r"\.page-head \{([^}]*)\}", css).group(1)          # the buttons next to a title wrap instead of running off the screen
+
+
+def test_jobs_show_when_they_were_added_started_and_finished(client):
+    with db.tx() as c:
+        job_id = db.enqueue(c, "describe", None)
+    page = client.get("/jobs").text
+    assert "Added 2" in page and "Started 2" not in page and "Finished 2" not in page
+    assert db.claim_job()["started_at"]
+    page = client.get("/jobs").text
+    assert "Started 2" in page and "Finished 2" not in page
+    db.finish_job(job_id, None, 3, 1)
+    assert "Finished 2" in client.get("/jobs").text

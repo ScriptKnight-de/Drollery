@@ -259,7 +259,8 @@ REQUIRED_COLUMNS = {
 # Columns added after the first release: a database made before them gets them at start.
 ADDED_COLUMNS = {
     "people": (("first_name", "TEXT NOT NULL DEFAULT ''"), ("surname", "TEXT NOT NULL DEFAULT ''")),
-    "jobs": (("progress", "REAL"),),                      # 0-100 for a download that reports it, else NULL
+    "jobs": (("progress", "REAL"),                        # 0-100 for a download that reports it, else NULL
+             ("started_at", "REAL")),                   # when the latest attempt began; NULL = not yet (or from before 0.25)
     # where the files are, relative to the data folder (see library.py); empty = still stored by hash under media/
     "items": (("folder", "TEXT NOT NULL DEFAULT ''"), ("filename", "TEXT NOT NULL DEFAULT ''")),
 }
@@ -658,9 +659,9 @@ def claim_job() -> dict | None:
     now = time.time()
     with tx() as c:
         row = c.execute(
-            "UPDATE jobs SET status='running', attempts=attempts+1, updated_at=? "
+            "UPDATE jobs SET status='running', attempts=attempts+1, updated_at=?, started_at=? "
             "WHERE id = (SELECT id FROM jobs WHERE status='queued' AND run_after<=? ORDER BY id LIMIT 1) "
-            "RETURNING *", (now, now)).fetchone()
+            "RETURNING *", (now, now, now)).fetchone()
     return dict(row) if row else None
 
 

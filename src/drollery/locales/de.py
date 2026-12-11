@@ -1126,4 +1126,8 @@ MESSAGES = {
     "Delete user": "Benutzer löschen",
     "Which file to send": "Welche Datei gesendet wird",
     "The chat gets the file itself, so it plays or shows right there. It is a copy: expiry and revoking a link do not reach it.": "Der Chat bekommt die Datei selbst, sie wird also direkt dort angezeigt oder abgespielt. Es ist eine Kopie: Ablauf und Widerruf eines Links erreichen sie nicht.",
+    "Added {time}": "Hinzugefügt {time}",
+    "Started {time}": "Gestartet {time}",
+    "Finished {time}": "Beendet {time}",
+    "Time": "Zeit",
 }
