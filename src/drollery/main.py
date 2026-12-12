@@ -317,7 +317,9 @@ def _public_with_people(item: dict) -> dict:
     """One item as the API gives it, plus the people on it (the list calls leave them out: one query for each item)."""
     out = _public(item)
     with db.tx() as c:
-        out["people"] = [{"id": p["id"], "name": p["name"]} for p in people.of_item(c, item["id"])]
+        out["people"] = [{"id": p["id"], "name": p["name"],
+                          "picture_url": f"/people/{p['id']}/picture?v={int(p['updated_at'] * 1000)}" if p["has_picture"] else None}
+                         for p in people.of_item(c, item["id"])]
     return out
 
 

@@ -62,3 +62,28 @@ def test_only_albums_and_movies_have_an_online_lookup(client):
     a = add(client, 1)
     assert client.get(f"/api/v1/items/{a}/lookup").status_code == 404
     assert client.post(f"/api/v1/items/{a}/lookup", json={"ref": "x"}).status_code == 404
+
+
+def test_a_person_gets_all_the_fields_and_a_picture(client):
+    r = client.post("/api/v1/people", json={"name": "Grace", "first_name": "Grace", "surname": "Hopper", "birthday": "1906-12-09", "gender": "female",
+                                            "link": "https://example.org/grace"})
+    assert r.status_code == 201 and r.json()["picture_url"] is None
+    pid = r.json()["id"]
+    with db.tx() as c:
+        row = dict(c.execute("SELECT * FROM people WHERE id=?", (pid,)).fetchone())
+    assert (row["birthday"], row["gender"], row["link"]) == ("1906-12-09", "female", "https://example.org/grace")
+    up = client.post(f"/api/v1/people/{pid}/picture", files={"file": ("p.png", png(3), "image/png")})
+    assert up.status_code == 200 and client.get(f"/people/{pid}/picture").status_code == 200
+    assert client.post(f"/api/v1/people/{pid}/picture", files={"file": ("p.txt", b"no", "text/plain")}).status_code == 422
+    assert client.post("/api/v1/people/9999/picture", files={"file": ("p.png", png(3), "image/png")}).status_code == 404
+    assert client.post("/api/v1/people", json={"name": "X", "birthday": "yesterday"}).status_code == 422
+
+
+def test_people_on_an_item_come_with_their_picture(client):
+    a = add(client, 1)
+    pid = client.post("/api/v1/people", json={"name": "Grace"}).json()["id"]
+    client.post(f"/api/v1/people/{pid}/picture", files={"file": ("p.png", png(3), "image/png")})
+    other = client.post("/api/v1/people", json={"name": "Plain"}).json()["id"]
+    client.post("/api/v1/items/bulk", json={"ids": [a], "action": "person_add", "people": [pid, other]})
+    got = {p["name"]: p["picture_url"] for p in client.get(f"/api/v1/items/{a}").json()["people"]}
+    assert got["Grace"].startswith(f"/people/{pid}/picture") and got["Plain"] is None

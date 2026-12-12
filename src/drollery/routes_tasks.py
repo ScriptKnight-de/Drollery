@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 
 from . import albums, bulk, db, imdb, i18n, metadata, movies, people, pipeline, trash
 from .config import get_settings
@@ -55,15 +55,46 @@ def api_undo(token: str):
 
 @api.post("/people", status_code=201)
 async def api_create_person(request: Request):
+    """{"name" (the alias), "first_name", "surname", "birthday" (YYYY-MM-DD), "gender" (female, male, nonbinary, other), "link", "picture_url"};
+    one of the names is needed. A picture can also be sent afterwards with POST /api/v1/people/{id}/picture."""
+    from .routes_people import _save_picture
     body = await _body(request)
     text = lambda k: str(body.get(k) or "")
     try:
         data = people.clean(text("name"), text("birthday"), text("gender"), text("link"), text("first_name"), text("surname"))
+        with db.tx() as c:
+            pid = people.create(c, data)
+        has_picture = False
+        if text("picture_url").strip():
+            try:
+                has_picture = await _save_picture(pid, None, text("picture_url"))
+            except people.PersonError:
+                with db.tx() as c:
+                    people.delete(c, pid)                    # nothing half-made is left behind
+                raise
+            if has_picture:
+                with db.tx() as c:
+                    c.execute("UPDATE people SET has_picture=1 WHERE id=?", (pid,))
+    except people.PersonError as e:
+        raise HTTPException(422, t(str(e))) from None
+    return {"id": pid, "name": data["name"], "first_name": data["first_name"], "surname": data["surname"],
+            "picture_url": f"/people/{pid}/picture" if has_picture else None}
+
+
+@api.post("/people/{person_id}/picture")
+async def api_person_picture(person_id: int, file: UploadFile = File(...)):
+    """Set (or replace) a person's picture with an uploaded image."""
+    from .routes_people import _save_picture
+    with db.tx() as c:
+        if people.get(c, person_id) is None:
+            raise HTTPException(404, "person not found")
+    try:
+        await _save_picture(person_id, file)
     except people.PersonError as e:
         raise HTTPException(422, t(str(e))) from None
     with db.tx() as c:
-        pid = people.create(c, data)
-    return {"id": pid, "name": data["name"], "first_name": data["first_name"], "surname": data["surname"], "picture_url": None}
+        c.execute("UPDATE people SET has_picture=1, updated_at=? WHERE id=?", (__import__("time").time(), person_id))
+    return {"id": person_id, "picture_url": f"/people/{person_id}/picture"}
 
 
 @api.post("/items/{item_id}/process", status_code=202)
