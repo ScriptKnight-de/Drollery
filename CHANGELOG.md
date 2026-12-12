@@ -5,6 +5,11 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-12
+
+### Added
+- API: `POST /api/v1/items/bulk` (tag, untag, add or remove people, start AI processing or delete for many items at once; a delete can be taken back with `POST /api/v1/undo/{token}`), `POST /api/v1/people` (create a person), `POST /api/v1/items/{id}/process` (start transcribing or describing by hand) and `GET`/`POST /api/v1/items/{id}/lookup` (the online search for album and movie details). A single item now lists its `people`. Made for the Android app; the web page uses the same bulk code as before.
+
 ## [0.28.1] - 2026-12-11
 
 ### Fixed
