@@ -5,6 +5,11 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+## [0.30.1] - 2026-12-12
+
+### Changed
+- The online lookup of albums and movies: when the lookup service cannot be reached, the message now says which host and what the network answered (a name that does not resolve, a blocked connection, a timeout), so the cause can be found.
+
 ## [0.30.0] - 2026-12-12
 
 ### Added
