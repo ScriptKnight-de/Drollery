@@ -112,3 +112,44 @@ def test_a_share_of_a_track_says_which_track(client):
     assert [x["id"] for x in listed] == [made["id"]] and listed[0]["status"] == "active"
     assert client.delete(f"/api/v1/shares/{made['id']}").status_code == 204
     assert client.get(f"/api/v1/items/{a}/shares").json()["shares"] == []
+
+
+def test_the_card_image_can_be_set_from_a_crop_a_picture_and_reset(client):
+    a = add(client, 1)
+    state = client.get(f"/api/v1/items/{a}/card").json()
+    assert state["has_card"] is False and state["x"] is None and state["custom"] is False
+    assert client.get(f"/api/v1/items/{a}/frame?t=0").status_code == 200
+    r = client.put(f"/api/v1/items/{a}/card", json={"t": 0, "x": 0.0, "y": 0.0, "s": 0.5})
+    assert r.status_code == 200 and r.json()["has_card"] is True and r.json()["s"] == 0.5
+    assert client.get(f"/card/{a}").status_code == 200
+    assert client.put(f"/api/v1/items/{a}/card", json={"x": 2, "y": 0, "s": 1}).status_code == 422
+    assert client.put(f"/api/v1/items/{a}/card", json={"x": "left"}).status_code == 422
+    up = client.post(f"/api/v1/items/{a}/card/picture", files={"file": ("c.png", png(7), "image/png")})
+    assert up.status_code == 200 and up.json()["custom"] is True and up.json()["s"] == 1
+    assert client.post(f"/api/v1/items/{a}/card/picture", files={"file": ("c.txt", b"no", "text/plain")}).status_code == 422
+    gone = client.delete(f"/api/v1/items/{a}/card").json()
+    assert gone["has_card"] is False and gone["custom"] is False
+    assert client.get(f"/card/{a}").status_code == 404
+
+
+def test_an_album_and_a_movie_can_be_made_through_the_api(client, tmp_path):
+    from test_album import make_mp3
+    from test_card import red_then_blue_video
+    tracks = [make_mp3(tmp_path / f"t{n}.mp3", f"Song {n}", n) for n in (1, 2)]
+    files = [("files", (p.name, p.read_bytes(), "audio/mpeg")) for p in tracks]
+    r = client.post("/api/v1/albums", files=files, data={"title": "Satire Hits", "artist": "The Jesters", "subtype": "album", "tags": "funny, old"})
+    assert r.status_code == 201 and r.json()["created"] is True
+    album = client.get(f"/api/v1/items/{r.json()['id']}").json()
+    assert album["kind"] == "album" and album["title"] == "Satire Hits" and album["tags"] == ["funny", "old"]
+    assert len(client.get(f"/api/v1/albums/{album['id']}/tracks").json()["tracks"]) == 2
+    again = client.post("/api/v1/albums", files=files, data={"title": "Satire Hits"})
+    assert again.json()["id"] == album["id"] and again.json()["created"] is False
+    assert client.post("/api/v1/albums", files=[("files", ("x.txt", b"no", "text/plain"))]).status_code == 422
+
+    video = red_then_blue_video(tmp_path / "quest.mp4")
+    m = client.post("/api/v1/movies", files={"file": ("quest.mp4", video, "video/mp4")},
+                    data={"title": "The Invented Quest", "original_title": "Quest", "subtype": "parody"})
+    assert m.status_code == 201
+    movie = client.get(f"/api/v1/items/{m.json()['id']}").json()
+    assert movie["kind"] == "movie" and movie["title"] == "The Invented Quest"
+    assert client.post("/api/v1/movies", files={"file": ("a.png", png(2), "image/png")}).status_code == 422

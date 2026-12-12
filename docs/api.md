@@ -46,6 +46,11 @@ audiobook) or `movie`.
 | `POST` | `/api/v1/people` | create a person: `{"name","first_name","surname","birthday":"YYYY-MM-DD","gender":"female"\|"male"\|"nonbinary"\|"other","link","picture_url"}` (one of the names is needed; `picture_url` is fetched by the server) |
 | `POST` | `/api/v1/people/{id}/picture` | set a person's picture from an uploaded image (multipart field `file`) |
 | `GET` `PATCH` | `/api/v1/people/{id}` | read a person with all fields / change any of `name`, `first_name`, `surname`, `birthday`, `gender`, `link` (fields left out stay), `picture_url` (fetched) and `remove_picture: true` |
+| `POST` | `/api/v1/movies` | add one video file as a movie: multipart `file`, `title`, `original_title`, `subtype` (`movie`, `parody`, `synchro`), `description`, `tags`; answers `{"id","created"}` |
+| `GET` `PUT` `DELETE` | `/api/v1/items/{id}/card` | the card image: `GET` says where it comes from (`t`, `x`, `y`, `s` as fractions, `custom`, `duration`); `PUT {"t","x","y","s"}` cuts the square; `DELETE` goes back to automatic |
+| `GET` | `/api/v1/items/{id}/frame?t=` | the still the square is cut from: a picture as it is, a video's frame at `t` seconds, an album's cover |
+| `POST` | `/api/v1/items/{id}/card/picture` | use an uploaded picture (multipart `file`) as the card image, or as an album's cover |
+| `POST` | `/api/v1/items/{id}/trim` | cut a clip or sound down to the part between `start` and `end` (seconds): `{"start","end","replace":false}`; the cut is made in the background (`{"job_id"}`) as a new item that keeps the title plus "(cut)", the description, tags and people; with `replace` the original is deleted when the cut is done and its soundboard entries move to the cut |
 | `POST` | `/api/v1/items/{id}/process` | start the AI steps by hand: `{"step":"transcribe"}`, `{"step":"describe"}` (tags and description) or `{}`; answers `{"queued":[..],"busy"}` |
 | `GET` `POST` | `/api/v1/items/{id}/lookup` | albums and movies: `GET ?q=` lists matching releases or titles (`ref`, `title`, `by`, `year`, `note`); `POST {"ref","take":[..]}` takes over what is listed (title, details, cover, artist, tracks for albums; title, plot, details, poster for movies) |
 | `GET` | `/api/v1/jobs` | the state of the background queue |

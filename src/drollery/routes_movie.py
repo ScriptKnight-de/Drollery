@@ -8,12 +8,13 @@ from fastapi.responses import Response
 
 from . import db, i18n, imdb, media, movies
 from .config import get_settings
-from .deps import web_auth
+from .deps import api_auth, web_auth
 from .i18n import N_, t
 from .metadata import MetadataError
 from .web import flash_redirect, render
 
 router = APIRouter(dependencies=[Depends(web_auth)])
+api = APIRouter(prefix="/api/v1", dependencies=[Depends(api_auth)])
 
 
 def parse_tags(raw: str) -> list[str]:
@@ -67,6 +68,29 @@ async def create(request: Request, file: UploadFile | None = File(default=None),
     if lookup and get_settings().metadata_lookup:            # the box on the form: go straight on to choosing the matching IMDb title
         return flash_redirect(f"/movies/{item_id}/lookup?run=1", msg)
     return flash_redirect(f"/items/{item_id}", msg)
+
+
+@api.post("/movies", status_code=201)
+async def api_create_movie(file: UploadFile = File(...), title: str = Form(""), original_title: str = Form(""), subtype: str = Form("movie"),
+                           description: str = Form(""), tags: str = Form("")):
+    """Add one video file as a movie (subtype "movie", "parody" or "synchro"). Answers {"id", "created"}. Look it up online afterwards
+    with /api/v1/items/{id}/lookup."""
+    from .main import _save_upload
+    from fastapi.responses import JSONResponse
+    try:
+        item_id, created = await _save_upload(file, as_movie=True)
+    except media.MediaError:
+        raise HTTPException(422, "a movie must be a video file") from None
+    if created:
+        with db.tx() as c:
+            if title.strip():
+                c.execute("UPDATE items SET title=?, title_locked=1 WHERE id=?", (title.strip()[:120], item_id))
+            c.execute("UPDATE items SET description=? WHERE id=?", (description.strip()[:2000], item_id))
+            movies.create(c, item_id, subtype, original_title)
+            if parse_tags(tags):
+                db.set_user_tags(c, item_id, parse_tags(tags))
+            db.reindex(c, item_id)
+    return JSONResponse({"id": item_id, "created": created}, status_code=201 if created else 200)
 
 
 # ---------------------------------------------------------- IMDb lookup
