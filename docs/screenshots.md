@@ -123,6 +123,10 @@ All pictures show a demo library with made-up content.
 
 ![Choosing and cropping the card image](screenshots/card-image.jpg)
 
+### Cutting a clip down to the part that matters
+
+![Cutting a clip down to the part that matters](screenshots/cut.jpg)
+
 ### After deleting there is a minute to undo
 
 ![After deleting there is a minute to undo](screenshots/delete-undo.jpg)
