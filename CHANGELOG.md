@@ -5,6 +5,11 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+## [0.29.2] - 2026-12-12
+
+### Added
+- API: `GET` and `PATCH /api/v1/people/{id}` read and change a person, picture included.
+
 ## [0.29.1] - 2026-12-12
 
 ### Added
