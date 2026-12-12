@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import __version__, accounts, albums, autobackup, boards, db, i18n, library, media, movies, netguard, people, pipeline, shares, trash
+from . import __version__, accounts, albums, autobackup, boards, bulk, db, i18n, library, media, movies, netguard, people, pipeline, shares, trash
 from .config import get_settings
 from .deps import LoginRequired, SetupRequired, api_auth, item_or_404, web_auth
 from .upload_redirect import UploadRedirects
@@ -31,6 +31,7 @@ from .routes_card import files as card_files_router, router as card_router
 from .routes_share import api as share_api_router, manage as share_manage_router, public as share_public_router, share_context, FILE_HEADERS
 from .routes_settings import router as settings_router
 from .routes_tags import router as tags_router
+from .routes_tasks import api as tasks_api_router
 from .i18n import t, tn
 from .web import BASE, PAGE, flash_redirect, jpeg_response, public_item as _public, render, security_headers
 
@@ -135,6 +136,7 @@ app.include_router(settings_router)
 app.include_router(tags_router)
 app.include_router(boards_router)
 app.include_router(boards_api_router)
+app.include_router(tasks_api_router)
 app.include_router(card_router)
 app.include_router(card_files_router)
 app.include_router(movie_router)
@@ -311,9 +313,17 @@ def api_list(q: str = "", kind: str = "", tag: str = "", tag_source: str = "", l
     return {"items": [_public(i) for i in items]}
 
 
+def _public_with_people(item: dict) -> dict:
+    """One item as the API gives it, plus the people on it (the list calls leave them out: one query for each item)."""
+    out = _public(item)
+    with db.tx() as c:
+        out["people"] = [{"id": p["id"], "name": p["name"]} for p in people.of_item(c, item["id"])]
+    return out
+
+
 @app.get("/api/v1/items/{item_id}", dependencies=[Depends(api_auth)])
 def api_get(item_id: int):
-    return _public(item_or_404(item_id))
+    return _public_with_people(item_or_404(item_id))
 
 
 @app.post("/api/v1/items", dependencies=[Depends(api_auth)], status_code=201)
@@ -403,7 +413,7 @@ async def api_patch(item_id: int, request: Request):
                     people.link(c, item_id, pid)
         c.execute("UPDATE items SET updated_at=? WHERE id=?", (time.time(), item_id))
         db.reindex(c, item_id)
-    return _public(item_or_404(item_id))
+    return _public_with_people(item_or_404(item_id))
 
 
 @app.delete("/api/v1/items/{item_id}", dependencies=[Depends(api_auth)], status_code=204)
@@ -508,66 +518,18 @@ def item_page(request: Request, item_id: int):
                   subtypes=movies.SUBTYPES, web_copy=item["kind"] in ("video", "movie") and pipeline.web_path(item).exists(), **share_context(request, item))
 
 
-BULK_MAX = 500          # items one bulk action may touch
-BULK_ACTIONS = ("tag_add", "tag_remove", "person_add", "person_remove", "ai", "delete")
-
-
 @app.post("/items/bulk", dependencies=[Depends(web_auth)])
 def items_bulk(ids: str = Form(""), action: str = Form(""), tags: str = Form(""), person_id: str = Form(""), step: str = Form(""),
                next: str = Form("/")):
     """One action for several items at once (the selection on the library page). `ids` is a comma separated list of item ids;
     `person_id` is one person id or several, comma separated."""
     back = shares.safe_next(next, "/")
-    wanted = list(dict.fromkeys(int(x) for x in ids.replace(" ", "").split(",") if x.isdigit() and int(x) > 0))
-    if action not in BULK_ACTIONS or not wanted:
-        return flash_redirect(back, t("Select some items and choose an action"), "error")
-    if len(wanted) > BULK_MAX:
-        return flash_redirect(back, t("That is too many at once: {n} items at most", n=BULK_MAX), "error")
-    new_tags = list(dict.fromkeys(db.normalize_tag(x) for x in _parse_tags(tags) if db.normalize_tag(x)))
-    if action in ("tag_add", "tag_remove") and not new_tags:
-        return flash_redirect(back, t("Type at least one tag"), "error")
-    persons: list[dict] = []
-    if action in ("person_add", "person_remove"):
-        wanted_people = list(dict.fromkeys(int(x) for x in person_id.replace(" ", "").split(",") if x.isdigit() and int(x) > 0))[:50]
-        with db.tx() as c:
-            persons = [p for p in (people.get(c, x) for x in wanted_people) if p is not None]
-        if not persons:
-            return flash_redirect(back, t("Choose a person"), "error")
-    names = ", ".join(p["name"] for p in persons)
-    done = 0
-    with db.tx() as c:
-        have = {r["id"] for r in c.execute(f"SELECT id FROM items WHERE id IN ({','.join('?' * len(wanted))})", wanted)}
-        found = [i for i in wanted if i in have]
-        if action == "delete":
-            doomed = [db.get_item(c, i) for i in found]
-        elif action == "ai":
-            busy = {r[0] for r in c.execute("SELECT DISTINCT item_id FROM jobs WHERE status IN ('queued','running') AND item_id IS NOT NULL")}
-        for i in found:
-            if action == "tag_add":
-                mine = db.get_item(c, i)["tags"]
-                db.set_user_tags(c, i, mine + [x for x in new_tags if x not in mine])
-                done += 1
-            elif action == "tag_remove":
-                mine = db.get_item(c, i)["tags"]
-                if any(x in mine for x in new_tags):
-                    db.set_user_tags(c, i, [x for x in mine if x not in new_tags])
-                    done += 1
-            elif action == "person_add":
-                changed = [people.link(c, i, p["id"]) for p in persons]
-                done += 1 if any(changed) else 0                                          # an item counts once, however many people were new on it
-            elif action == "person_remove":
-                had = [p for p in persons if c.execute("SELECT 1 FROM item_people WHERE item_id=? AND person_id=?", (i, p["id"])).fetchone()]
-                for p in had:
-                    people.unlink(c, i, p["id"])
-                done += 1 if had else 0
-            elif action == "ai":
-                if i not in busy and pipeline.plan_jobs(c, i, step if step in ("transcribe", "describe") else ""):
-                    done += 1
-    undo = ""
-    if action == "delete":                                                # the files go outside the transaction, like a single delete
-        undo = trash.delete(doomed) if doomed else ""
-        done += len(doomed)
-    gone = len(wanted) - len(found)
+    try:
+        r = bulk.run(action, bulk.ids_of(ids), _parse_tags(tags), bulk.ids_of(person_id), step)
+    except bulk.BulkError as e:
+        message = t("That is too many at once: {n} items at most", n=bulk.MAX) if str(e) == "TOO_MANY" else t(str(e))
+        return flash_redirect(back, message, "error")
+    done, names = r.done, r.names
     text = {
         "tag_add": lambda: tn("Tags added to {n} item", "Tags added to {n} items", done),
         "tag_remove": lambda: tn("Tags removed from {n} item", "Tags removed from {n} items", done),
@@ -577,9 +539,9 @@ def items_bulk(ids: str = Form(""), action: str = Form(""), tags: str = Form("")
                       else t("Nothing to queue: no AI model is assigned, or every item is already queued"),
         "delete": lambda: tn("Deleted {n} item", "Deleted {n} items", done),
     }[action]()
-    if gone:
-        text += ". " + tn("{n} item was not found", "{n} items were not found", gone)
-    return flash_redirect(back, text, undo=undo)
+    if r.gone:
+        text += ". " + tn("{n} item was not found", "{n} items were not found", r.gone)
+    return flash_redirect(back, text, undo=r.undo)
 
 
 @app.post("/undo/{token}", dependencies=[Depends(web_auth)])

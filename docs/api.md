@@ -26,7 +26,7 @@ audiobook) or `movie`.
 |---|---|---|
 | `GET` | `/api/v1/me` | check a key |
 | `GET` | `/api/v1/items?q=&kind=&tag=&tag_source=&limit=&offset=` | search / list. Items carry `tags` (yours) and `ai_tags`; `tag_source` is `user` or `ai` |
-| `GET` | `/api/v1/items/{id}` | one item |
+| `GET` | `/api/v1/items/{id}` | one item, with the `people` on it |
 | `POST` | `/api/v1/items` | upload one file (`multipart`, field `file`) |
 | `POST` | `/api/v1/albums` | create an album (`multipart`: `files` = audio files and/or ZIPs, optional `cover`, `title`, `artist`, `subtype` = `album`\|`audiobook`, `description`, `tags`) |
 | `GET` | `/api/v1/albums/{id}/tracks` | the tracks of an album or audiobook in playing order: `{"artist", "subtype", "tracks": [{"id","position","title","duration","mime","size","url"}]}` |
@@ -41,6 +41,11 @@ audiobook) or `movie`.
 | `GET` | `/api/v1/boards/{id}` | one soundboard with its sounds (as items) in their order |
 | `PATCH` | `/api/v1/boards/{id}` | `{"name"}` renames; `{"sounds":[item ids]}` says exactly which sounds are on it, in order |
 | `DELETE` | `/api/v1/boards/{id}` | delete a soundboard (the sounds stay) |
+| `POST` | `/api/v1/items/bulk` | one action for up to 500 items: `{"ids":[..],"action":"tag_add"\|"tag_remove"\|"person_add"\|"person_remove"\|"ai"\|"delete","tags":[..],"people":[person ids],"step":"transcribe"\|"describe"}`; answers `{"done","gone","undo"}` |
+| `POST` | `/api/v1/undo/{undo}` | bring back what a bulk delete removed (for one minute) |
+| `POST` | `/api/v1/people` | create a person: `{"name","first_name","surname","birthday","gender","link"}` (one of the names is needed) |
+| `POST` | `/api/v1/items/{id}/process` | start the AI steps by hand: `{"step":"transcribe"}`, `{"step":"describe"}` (tags and description) or `{}`; answers `{"queued":[..],"busy"}` |
+| `GET` `POST` | `/api/v1/items/{id}/lookup` | albums and movies: `GET ?q=` lists matching releases or titles (`ref`, `title`, `by`, `year`, `note`); `POST {"ref","take":[..]}` takes over what is listed (title, details, cover, artist, tracks for albums; title, plot, details, poster for movies) |
 | `GET` | `/api/v1/jobs` | the state of the background queue |
 | `POST` | `/api/v1/jobs/{id}/retry` | run one failed job again (`409` if it isn't failed) |
 | `GET` | `/media/{id}`, `/thumb/{id}` | the file and its thumbnail. An album has `url: null`; use `/albums/{id}/track/{track}`, `/albums/{id}/cover` and `/albums/{id}/download` |
