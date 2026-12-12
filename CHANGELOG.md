@@ -5,6 +5,15 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-12
+
+### Added
+- Cutting: a clip or sound can be cut down to the part that matters (the item page's new Cut button, `POST /api/v1/items/{id}/trim`). The cut is made in the background as a new item with the same title (plus "(cut)"), description, tags and people; the original can be kept or replaced.
+- API: make albums and movies (`POST /api/v1/albums`, `POST /api/v1/movies`), and choose the card image (`GET`/`PUT`/`DELETE /api/v1/items/{id}/card`, `GET /api/v1/items/{id}/frame`, `POST /api/v1/items/{id}/card/picture`). Made for the Android app, which can now also look their details up online.
+
+### Fixed
+- The card image page: after jumping to a moment of a video without playing it, some browsers kept showing the frame before the jump. The page now shows the exact frame, drawn by the server, over the player.
+
 ## [0.29.3] - 2026-12-12
 
 ### Added
