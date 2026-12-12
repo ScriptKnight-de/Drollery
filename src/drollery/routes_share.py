@@ -273,7 +273,7 @@ def purge(request: Request):
 
 def _share_json(request: Request, share: dict, item: dict) -> dict:
     u = shares.urls(request, share, item)
-    return {"id": share["id"], "item_id": share["item_id"], "track_id": share.get("track_id"), "label": share["label"], "url": u["page"], "file_url": u["raw"],
+    return {"id": share["id"], "item_id": share["item_id"], "track_id": share.get("track_id"), "track_title": share.get("track_title"), "label": share["label"], "url": u["page"], "file_url": u["raw"],
             "created_at": share["created_at"], "expires_at": share["expires_at"], "permanent": share["expires_at"] is None,
             "status": share["state"]["kind"], "views": share["views"]}
 

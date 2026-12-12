@@ -35,7 +35,7 @@ audiobook) or `movie`.
 | `GET` | `/api/v1/tags?q=&limit=` | tags to offer while typing: those containing `q`, or your most used ones without `q`. Each is `{"tag","n"}` with the number of items. At most 50 |
 | `GET` | `/api/v1/people?q=&limit=` | people whose alias or real name contains `q`, or the ones on the most items without `q`: `{"id","name","first_name","surname","picture_url"}`. At most 50 |
 | `DELETE` | `/api/v1/items/{id}` | delete an item |
-| `GET` `POST` | `/api/v1/items/{id}/shares` | list / create share links. Body: `{"expires_in": seconds or null, "label": "", "track_id": album track or omit for the whole album}` |
+| `GET` `POST` | `/api/v1/items/{id}/shares` | list / create share links (each with `track_title` for a track share, `status`, `expires_at`, `views`). Body: `{"expires_in": seconds or null, "label": "", "track_id": album track or omit for the whole album}` |
 | `DELETE` | `/api/v1/shares/{id}` | remove a share link |
 | `GET` `POST` | `/api/v1/boards` | list the soundboards (`{"boards":[{"id","name","sounds":count}]}`) / create one with `{"name"}` |
 | `GET` | `/api/v1/boards/{id}` | one soundboard with its sounds (as items) in their order |

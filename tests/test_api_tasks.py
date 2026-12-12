@@ -102,3 +102,13 @@ def test_a_person_can_be_read_and_changed(client):
     assert client.patch(f"/api/v1/people/{pid}", json={"birthday": "someday"}).status_code == 422
     assert client.patch("/api/v1/people/9999", json={"name": "x"}).status_code == 404
     assert client.get("/api/v1/people/9999").status_code == 404
+
+
+def test_a_share_of_a_track_says_which_track(client):
+    a = add(client, 1)
+    made = client.post(f"/api/v1/items/{a}/shares", json={"expires_in": 3600}).json()
+    assert made["track_title"] is None
+    listed = client.get(f"/api/v1/items/{a}/shares").json()["shares"]
+    assert [x["id"] for x in listed] == [made["id"]] and listed[0]["status"] == "active"
+    assert client.delete(f"/api/v1/shares/{made['id']}").status_code == 204
+    assert client.get(f"/api/v1/items/{a}/shares").json()["shares"] == []
