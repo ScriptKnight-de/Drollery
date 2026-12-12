@@ -5,6 +5,11 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+## [0.29.1] - 2026-12-12
+
+### Added
+- API: a person can be created with every field the web form has (birthday, gender, link, and a picture from an address), and `POST /api/v1/people/{id}/picture` uploads a picture file. The people on a single item come with their picture address.
+
 ## [0.29.0] - 2026-12-12
 
 ### Added
