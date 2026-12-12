@@ -81,6 +81,48 @@ async def api_create_person(request: Request):
             "picture_url": f"/people/{pid}/picture" if has_picture else None}
 
 
+def _person_json(p: dict) -> dict:
+    return {"id": p["id"], "name": p["name"], "first_name": p["first_name"], "surname": p["surname"], "birthday": p["birthday"],
+            "gender": p["gender"], "link": p["link"],
+            "picture_url": f"/people/{p['id']}/picture?v={int(p['updated_at'] * 1000)}" if p["has_picture"] else None}
+
+
+@api.get("/people/{person_id}")
+def api_get_person(person_id: int):
+    with db.tx() as c:
+        p = people.get(c, person_id)
+    if p is None:
+        raise HTTPException(404, "person not found")
+    return _person_json(p)
+
+
+@api.patch("/people/{person_id}")
+async def api_edit_person(person_id: int, request: Request):
+    """Change a person: any of name (the alias), first_name, surname, birthday, gender, link (fields left out stay as they are),
+    picture_url (fetched by the server) and remove_picture (true). A picture file goes to POST /api/v1/people/{id}/picture."""
+    from .routes_people import _save_picture
+    body = await _body(request)
+    with db.tx() as c:
+        p = people.get(c, person_id)
+    if p is None:
+        raise HTTPException(404, "person not found")
+    pick = lambda k: str(body[k] or "") if k in body else str(p[k] or "")
+    try:
+        data = people.clean(pick("name"), pick("birthday"), pick("gender"), pick("link"), pick("first_name"), pick("surname"))
+        got = await _save_picture(person_id, None, str(body.get("picture_url") or "")) if str(body.get("picture_url") or "").strip() else False
+    except people.PersonError as e:
+        raise HTTPException(422, t(str(e))) from None
+    with db.tx() as c:
+        people.update(c, person_id, data)
+        if got:
+            c.execute("UPDATE people SET has_picture=1 WHERE id=?", (person_id,))
+        elif body.get("remove_picture") is True and p["has_picture"]:
+            c.execute("UPDATE people SET has_picture=0 WHERE id=?", (person_id,))
+            people.picture_path(person_id).unlink(missing_ok=True)
+        p = people.get(c, person_id)
+    return _person_json(p)
+
+
 @api.post("/people/{person_id}/picture")
 async def api_person_picture(person_id: int, file: UploadFile = File(...)):
     """Set (or replace) a person's picture with an uploaded image."""

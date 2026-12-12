@@ -87,3 +87,18 @@ def test_people_on_an_item_come_with_their_picture(client):
     client.post("/api/v1/items/bulk", json={"ids": [a], "action": "person_add", "people": [pid, other]})
     got = {p["name"]: p["picture_url"] for p in client.get(f"/api/v1/items/{a}").json()["people"]}
     assert got["Grace"].startswith(f"/people/{pid}/picture") and got["Plain"] is None
+
+
+def test_a_person_can_be_read_and_changed(client):
+    pid = client.post("/api/v1/people", json={"name": "Grace", "first_name": "Grace", "surname": "Hopper", "gender": "female"}).json()["id"]
+    got = client.get(f"/api/v1/people/{pid}").json()
+    assert (got["name"], got["surname"], got["gender"], got["picture_url"]) == ("Grace", "Hopper", "female", None)
+    r = client.patch(f"/api/v1/people/{pid}", json={"birthday": "1906-12-09", "link": "https://example.org/g"})
+    assert r.status_code == 200 and r.json()["birthday"] == "1906-12-09" and r.json()["surname"] == "Hopper"      # the rest stays
+    assert client.patch(f"/api/v1/people/{pid}", json={"gender": ""}).json()["gender"] == ""
+    client.post(f"/api/v1/people/{pid}/picture", files={"file": ("p.png", png(3), "image/png")})
+    assert client.get(f"/api/v1/people/{pid}").json()["picture_url"]
+    assert client.patch(f"/api/v1/people/{pid}", json={"remove_picture": True}).json()["picture_url"] is None
+    assert client.patch(f"/api/v1/people/{pid}", json={"birthday": "someday"}).status_code == 422
+    assert client.patch("/api/v1/people/9999", json={"name": "x"}).status_code == 404
+    assert client.get("/api/v1/people/9999").status_code == 404

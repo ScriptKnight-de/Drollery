@@ -45,6 +45,7 @@ audiobook) or `movie`.
 | `POST` | `/api/v1/undo/{undo}` | bring back what a bulk delete removed (for one minute) |
 | `POST` | `/api/v1/people` | create a person: `{"name","first_name","surname","birthday":"YYYY-MM-DD","gender":"female"\|"male"\|"nonbinary"\|"other","link","picture_url"}` (one of the names is needed; `picture_url` is fetched by the server) |
 | `POST` | `/api/v1/people/{id}/picture` | set a person's picture from an uploaded image (multipart field `file`) |
+| `GET` `PATCH` | `/api/v1/people/{id}` | read a person with all fields / change any of `name`, `first_name`, `surname`, `birthday`, `gender`, `link` (fields left out stay), `picture_url` (fetched) and `remove_picture: true` |
 | `POST` | `/api/v1/items/{id}/process` | start the AI steps by hand: `{"step":"transcribe"}`, `{"step":"describe"}` (tags and description) or `{}`; answers `{"queued":[..],"busy"}` |
 | `GET` `POST` | `/api/v1/items/{id}/lookup` | albums and movies: `GET ?q=` lists matching releases or titles (`ref`, `title`, `by`, `year`, `note`); `POST {"ref","take":[..]}` takes over what is listed (title, details, cover, artist, tracks for albums; title, plot, details, poster for movies) |
 | `GET` | `/api/v1/jobs` | the state of the background queue |
