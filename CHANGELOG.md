@@ -5,6 +5,11 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+## [0.29.3] - 2026-12-12
+
+### Added
+- API: the share links of an item say which track they are for (`track_title`), so an app can list and revoke them.
+
 ## [0.29.2] - 2026-12-12
 
 ### Added
