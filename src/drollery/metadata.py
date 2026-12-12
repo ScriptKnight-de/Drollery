@@ -143,7 +143,8 @@ def _get(url: str, params: dict | None = None, accept: str = "application/json",
         try:
             r = _send(url, params, accept)
         except httpx.HTTPError as e:
-            last_error = type(e).__name__
+            # what went wrong and with which host, so a blocked connection, a name that does not resolve and a timeout can be told apart
+            last_error = f"{urlparse(url).hostname}: {type(e).__name__}" + (f": {e}"[:140] if str(e) else "")
             _sleep(1.5)
             continue
         if r.status_code in (429, 503):

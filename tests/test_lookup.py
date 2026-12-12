@@ -221,8 +221,9 @@ def test_answers_are_kept_for_a_while(fake):
 def test_failures_become_readable_errors(monkeypatch):
     monkeypatch.setattr(metadata, "_sleep", lambda s: None)
     monkeypatch.setattr(metadata, "_send", lambda u, p, a: (_ for _ in ()).throw(httpx.ConnectError("down")))
-    with pytest.raises(metadata.MetadataError, match="Could not reach"):
+    with pytest.raises(metadata.MetadataError, match="Could not reach") as why:
         metadata.search("x")
+    assert "musicbrainz.org: ConnectError: down" in str(why.value)          # which host, and what the network said
     monkeypatch.setattr(metadata, "_send", lambda u, p, a: httpx.Response(500, request=httpx.Request("GET", u)))
     with pytest.raises(metadata.MetadataError, match="answered 500"):
         metadata.search("x")
