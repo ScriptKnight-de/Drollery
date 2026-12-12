@@ -17,17 +17,17 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import __version__, accounts, albums, autobackup, boards, bulk, db, i18n, library, media, movies, netguard, people, pipeline, shares, trash
+from . import __version__, accounts, albums, autobackup, boards, bulk, trim as trimming, db, i18n, library, media, movies, netguard, people, pipeline, shares, trash
 from .config import get_settings
 from .deps import LoginRequired, SetupRequired, api_auth, item_or_404, web_auth
 from .upload_redirect import UploadRedirects
 from .routes_auth import router as auth_router
 from .routes_boards import api as boards_api_router, router as boards_router
-from .routes_movie import router as movie_router
+from .routes_movie import api as movie_api_router, router as movie_router
 from .routes_people import files as people_files_router
 from .routes_people import router as people_router
 from .routes_album import router as album_router, files as album_files_router, api as album_api_router
-from .routes_card import files as card_files_router, router as card_router
+from .routes_card import api as card_api_router, files as card_files_router, router as card_router
 from .routes_share import api as share_api_router, manage as share_manage_router, public as share_public_router, share_context, FILE_HEADERS
 from .routes_settings import router as settings_router
 from .routes_tags import router as tags_router
@@ -139,7 +139,9 @@ app.include_router(boards_api_router)
 app.include_router(tasks_api_router)
 app.include_router(card_router)
 app.include_router(card_files_router)
+app.include_router(card_api_router)
 app.include_router(movie_router)
+app.include_router(movie_api_router)
 app.include_router(people_router)
 app.include_router(people_files_router)
 app.include_router(album_router)
@@ -602,6 +604,40 @@ def item_reprocess(item_id: int, step: str = Form("")):
 def item_delete(item_id: int, next: str = Form("/")):
     token = trash.delete([item_or_404(item_id)])             # kept for a minute: the message after it has an Undo button
     return flash_redirect(shares.safe_next(next, "/"), t("Item deleted"), undo=token)
+
+
+@app.get("/items/{item_id}/trim", dependencies=[Depends(web_auth)])
+def trim_page(request: Request, item_id: int):
+    item = item_or_404(item_id)
+    if item["kind"] not in trimming.KINDS:
+        raise HTTPException(404, "only clips and sounds can be cut")
+    return render(request, "item_trim.html", item=item)
+
+
+@app.post("/items/{item_id}/trim", dependencies=[Depends(web_auth)])
+def trim_save(item_id: int, start: float = Form(...), end: float = Form(...), replace: str = Form("")):
+    item = item_or_404(item_id)
+    job_id, problem = trimming.queue(item, start, end, bool(replace))
+    if problem:
+        return flash_redirect(f"/items/{item_id}", t(problem), "error")
+    return flash_redirect(f"/items/{item_id}", t("Cutting in the background. The cut clip shows up in the library when it is done"))
+
+
+@app.post("/api/v1/items/{item_id}/trim", dependencies=[Depends(api_auth)], status_code=202)
+async def api_trim(item_id: int, request: Request):
+    """{"start": seconds, "end": seconds, "replace": false}: cut a clip or sound down to that part, as a new item that keeps the title
+    (plus "(cut)"), description, tags and people. With replace the original is deleted when the cut is made (it can still be brought
+    back for a minute, in the web app). Answers {"job_id"}; the job's `payload` carries `result`, the new item's id, when it is done."""
+    item = item_or_404(item_id)
+    body = await request.json()
+    try:
+        start, end = float(body["start"]), float(body["end"])
+    except (KeyError, TypeError, ValueError):
+        raise HTTPException(422, "send numbers for start and end (seconds)") from None
+    job_id, problem = trimming.queue(item, start, end, body.get("replace") is True)
+    if problem:
+        raise HTTPException(422, t(problem))
+    return {"job_id": job_id}
 
 
 @app.post("/items/{item_id}/convert", dependencies=[Depends(web_auth)])

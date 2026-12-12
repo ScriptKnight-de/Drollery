@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}{{ _('Cut') }} · {{ item.title }} · Drollery{% endblock %}
+{% block content %}
+<a class="back leave" href="/items/{{ item.id }}">{{ icon("arrow-left") }}{{ _("Back to {title}", title=item.title) }}</a>
+<div class="page-head"><h1>{{ _("Cut") }}</h1></div>
+<p class="muted lead">{{ _("Choose the part to keep. The cut is made in the background and added as a new item with the same title, tags and people. Your original file is never changed") }}</p>
+
+<form class="panel form trimedit" id="trim-form" method="post" action="/items/{{ item.id }}/trim" data-duration="{{ item.duration or 0 }}" data-kind="{{ item.kind }}">
+  {% if item.kind == "video" %}<video id="tp" src="/media/{{ item.id }}" controls playsinline preload="metadata"></video>
+  {% else %}<audio id="tp" src="/media/{{ item.id }}" controls preload="metadata"></audio>{% endif %}
+  <div class="trimtrack" id="track" aria-hidden="true"><div class="trimsel" id="sel"></div><div class="trimpos" id="pos"></div></div>
+  <div class="trimrow">
+    <label>{{ _("Start") }} <input type="text" id="start-text" inputmode="decimal" autocomplete="off" value="0:00.0" aria-describedby="trim-len"></label>
+    <button type="button" class="btn small" id="set-start">{{ icon("scissors") }}{{ _("Start here") }}</button>
+    <label>{{ _("End") }} <input type="text" id="end-text" inputmode="decimal" autocomplete="off" value="0:00.0" aria-describedby="trim-len"></label>
+    <button type="button" class="btn small" id="set-end">{{ icon("scissors") }}{{ _("End here") }}</button>
+  </div>
+  <input type="hidden" name="start" id="f-start" value="0">
+  <input type="hidden" name="end" id="f-end" value="0">
+  <p class="hint" id="trim-len" role="status"></p>
+  <div class="btnrow"><button type="button" class="btn small" id="preview">{{ icon("play") }}{{ _("Play the cut") }}</button></div>
+  <label class="check"><input type="checkbox" name="replace" value="1"> {{ _("Replace the original with the cut (the original is deleted)") }}</label>
+  <div class="actions">
+    <button class="btn primary" type="submit" id="save">{{ icon("scissors") }}{{ _("Cut") }}</button>
+    <a class="btn" href="/items/{{ item.id }}">{{ _("Cancel") }}</a>
+  </div>
+</form>
+<script nonce="{{ request.state.nonce }}">
+(function () {
+  var form = document.getElementById("trim-form"), tp = document.getElementById("tp"), sel = document.getElementById("sel"), pos = document.getElementById("pos"),
+      track = document.getElementById("track"), st = document.getElementById("start-text"), en = document.getElementById("end-text"),
+      fs = document.getElementById("f-start"), fe = document.getElementById("f-end"), len = document.getElementById("trim-len"), save = document.getElementById("save");
+  var total = parseFloat(form.dataset.duration) || 0, start = 0, end = 0, stopAt = null;
+  var words = { length: {{ _("Length of the cut: {t}")|tojson }}, bad: {{ _("The end must come after the start")|tojson }} };
+  function fmt(t) { var m = Math.floor(t / 60), s = t - m * 60; return m + ":" + (s < 10 ? "0" : "") + s.toFixed(1); }
+  function parse(text) {
+    var p = String(text).trim().replace(",", ".").split(":").map(parseFloat);
+    if (!p.length || p.some(isNaN)) return NaN;
+    return p.reduce(function (a, v) { return a * 60 + v; }, 0);
+  }
+  function clamp(v) { return Math.min(Math.max(v, 0), total || v); }
+  function render() {
+    fs.value = start.toFixed(3); fe.value = end.toFixed(3); st.value = fmt(start); en.value = fmt(end);
+    var ok = end - start >= 0.2;
+    save.disabled = !ok;
+    len.textContent = ok ? words.length.replace("{t}", fmt(end - start)) : words.bad;
+    if (total) { sel.style.left = start / total * 100 + "%"; sel.style.width = Math.max(0, end - start) / total * 100 + "%"; }
+  }
+  function ready() { total = total || tp.duration || 0; if (!end) end = total; render(); }
+  tp.addEventListener("loadedmetadata", ready); if (tp.readyState >= 1) ready();
+  tp.addEventListener("timeupdate", function () {
+    if (total) pos.style.left = tp.currentTime / total * 100 + "%";
+    if (stopAt !== null && tp.currentTime >= stopAt) { tp.pause(); stopAt = null; }
+  });
+  document.getElementById("set-start").addEventListener("click", function () { start = clamp(tp.currentTime); if (end <= start) end = Math.min(total || start + 1, start + 1); render(); });
+  document.getElementById("set-end").addEventListener("click", function () { end = clamp(tp.currentTime); render(); });
+  st.addEventListener("change", function () { var v = parse(st.value); if (!isNaN(v)) start = clamp(v); render(); });
+  en.addEventListener("change", function () { var v = parse(en.value); if (!isNaN(v)) end = clamp(v); render(); });
+  track.addEventListener("pointerdown", function (e) { var r = track.getBoundingClientRect(); tp.currentTime = clamp((e.clientX - r.left) / r.width * total); });
+  document.getElementById("preview").addEventListener("click", function () { tp.currentTime = start; stopAt = end; tp.play(); });
+  form.addEventListener("submit", function (e) { if (end - start < 0.2) { e.preventDefault(); } });
+  render();
+})();
+</script>
+{% endblock %}

@@ -15,6 +15,7 @@
   {% endif %}
   {% if album and metadata_lookup %}<a class="btn small" href="/albums/{{ item.id }}/lookup?run=1" data-popup="{{ _('Look up details online') }}" data-busy="{{ _('Searching MusicBrainz…') }}">{{ icon("search") }}{{ _("Look up details online") }}</a>{% endif %}
   {% if item.kind == "movie" and metadata_lookup %}<a class="btn small" href="/movies/{{ item.id }}/lookup?run=1" data-popup="{{ _('Look up on IMDb') }}" data-busy="{{ _('Searching for the movie…') }}">{{ icon("search") }}{{ _("Look up on IMDb") }}</a>{% endif %}
+  {% if item.kind in ("video", "audio") %}<a class="btn small" href="/items/{{ item.id }}/trim" data-popup="{{ _('Cut') }}">{{ icon("scissors") }}{{ _("Cut") }}</a>{% endif %}
   {% if item.kind != "audio" %}<a class="btn small" href="/items/{{ item.id }}/card" data-popup="{{ _('Card image') }}">{{ icon("crop") }}{{ _("Card image") }}</a>{% endif %}
   <a class="btn small" href="#share">{{ icon("share") }}{{ _("Share") }}</a>
   {% endif %}

@@ -373,6 +373,8 @@ td.clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cardedit-main { display: grid; gap: 12px; min-width: 0; }
 .snap { display: grid; gap: 12px; padding: 12px; }
 .snap video { width: 100%; max-height: 40vh; border-radius: 12px; background: #000; }
+.snapview { position: relative; }
+.seekframe { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - 40px); object-fit: contain; background: #000; border-radius: 12px 12px 0 0; pointer-events: none; }
 .snapbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .nudge { display: inline-flex; gap: 6px; } .snapbar .small b { color: var(--tx); font-weight: 500; }
 .stage { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; border: 2px solid var(--ln); border-radius: 16px; overflow: hidden; background: #000; touch-action: none; line-height: 0; user-select: none; }
@@ -837,3 +839,12 @@ p, li, .muted { text-wrap: pretty; }
 .howto pre { margin: 8px 0 2px; padding: 10px 12px; overflow: auto; background: var(--bg); border: 2px solid var(--ln); border-radius: 12px; font-size: 12.5px; line-height: 17px; }
 .sendto { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
 .sendto > .muted { margin-right: 4px; }
+
+/* cutting a clip */
+.trimedit video, .trimedit audio { width: 100%; max-height: 50vh; border-radius: 12px; background: #000; }
+.trimedit audio { background: transparent; }
+.trimtrack { position: relative; height: 18px; margin: 14px 0 8px; border-radius: 9px; background: var(--ln2); cursor: pointer; touch-action: none; }
+.trimsel { position: absolute; top: 0; bottom: 0; border-radius: 9px; background: var(--ac); opacity: .85; }
+.trimpos { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--tx); }
+.trimrow { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; }
+.trimrow label { display: grid; gap: 4px; } .trimrow input { width: 7.5em; }

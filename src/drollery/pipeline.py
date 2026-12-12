@@ -614,7 +614,12 @@ def job_rebuild_search(job: dict) -> None:
     log.info("search index rebuilt for %d items", len(ids))
 
 
-HANDLERS = {"fetch": job_fetch, "transcribe": job_transcribe, "describe": job_describe, "transcribe_track": job_transcribe_track,
+def job_trim(job: dict) -> None:
+    from . import trim
+    trim.run(job)
+
+
+HANDLERS = {"trim": job_trim, "fetch": job_fetch, "transcribe": job_transcribe, "describe": job_describe, "transcribe_track": job_transcribe_track,
             "check_video_sizes": job_check_video_sizes, "rebuild_search": job_rebuild_search, "convert": job_convert}
 
 

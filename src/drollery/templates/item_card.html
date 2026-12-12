@@ -24,7 +24,10 @@
   <div class="cardedit-main">
     {% if kind == "video" %}
     <div class="snap panel">
-      <video id="player" src="/media/{{ item.id }}" controls playsinline preload="metadata" muted></video>
+      <div class="snapview">
+        <video id="player" src="/media/{{ item.id }}" controls playsinline preload="metadata" muted></video>
+        <img id="seekframe" class="seekframe" alt="" hidden draggable="false">
+      </div>
       <div class="snapbar">
         <div class="nudge" role="group" aria-label="{{ _('Fine steps') }}">
           <button type="button" class="btn small" data-step="-1">−1 s</button>
@@ -148,6 +151,23 @@
     document.querySelectorAll("[data-step]").forEach(function (b) {
       b.addEventListener("click", function () { player.pause(); player.currentTime = clamp(player.currentTime + parseFloat(b.dataset.step), 0, player.duration || 1e9); });
     });
+    // Some browsers keep showing the frame before a jump until the video is played. So once the player rests, the server
+    // renders the exact frame and shows it over the player (the same still the crop is cut from).
+    var seekImg = document.getElementById("seekframe"), seekTimer = null;
+    function showSeek() {
+      clearTimeout(seekTimer);
+      if (!player.paused) return;
+      seekTimer = setTimeout(function () {
+        seekImg.src = "/items/" + id + "/frame?v=" + form.dataset.v + "&t=" + Math.max(0, player.currentTime).toFixed(2);
+        seekImg.hidden = false;
+      }, 200);
+    }
+    seekImg.addEventListener("load", function () { seekImg.style.opacity = ""; });
+    seekImg.addEventListener("error", function () { seekImg.hidden = true; });
+    player.addEventListener("seeking", function () { seekImg.style.opacity = "0.5"; });
+    player.addEventListener("seeked", showSeek);
+    player.addEventListener("pause", showSeek);
+    player.addEventListener("play", function () { clearTimeout(seekTimer); seekImg.hidden = true; });
     player.addEventListener("loadedmetadata", function () { var t = parseFloat(ft.value) || 0; if (t) player.currentTime = Math.min(t, player.duration || t); });
   }
 })();
