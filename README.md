@@ -6,7 +6,7 @@ without any account at a big company.
 
 > *drollery* (n.): the comic doodles medieval scribes drew in the margins of manuscripts, arguably the first memes.
 
-[Get started](#get-started) | [A quick tour](#a-quick-tour) | [How do I...?](#how-do-i) | [Looking after your library](#looking-after-your-library) | [Troubleshooting](#troubleshooting) | [Privacy](#privacy) | [For developers](#for-developers)
+[Get started](#get-started) | [A quick tour](#a-quick-tour) | [How do I...?](#how-do-i) | [Browser extension and Android app](#browser-extension-and-android-app) | [Looking after your library](#looking-after-your-library) | [Troubleshooting](#troubleshooting) | [Privacy](#privacy) | [For developers](#for-developers)
 
 ## What you can do with it
 
@@ -17,6 +17,10 @@ without any account at a big company.
 - **Play sounds like a soundboard:** every sound is a big round button in a colour of its own; press it and it plays.
 - **Fill in the details for you:** look an album up on MusicBrainz or a movie on IMDb and take over the title, cast,
   genres, poster and more, in German or English.
+- **Cut a clip down:** a clip or sound is often longer than it needs to be. Cut it to the part that matters, as a new item or in
+  place of the original.
+- **Use it from your phone and your browser:** the [Android app](#drollery-for-android) and the
+  [Drollery Clipper](#drollery-clipper-browser-extension) save things into your library from anywhere.
 - **Share with a link:** one item, a whole album or a single track, for an hour or forever, and take it back any time.
 - **Let others in:** add accounts for family or friends, as editors or as viewers who can only look and play.
 - **Tidy up:** a duplicate finder spots the same picture or clip saved twice.
@@ -91,7 +95,7 @@ the background), **Settings**, the **palette** button (light, dark or automatic,
 **globe** (English or Deutsch).
 
 **An item's page** shows the picture, player or soundboard button on the left, with a row of buttons under it:
-*Download, Look up, Card image, Share, Background jobs* and *Delete*. On the right are its title, your tags, its
+*Download, Look up, Cut, Card image, Share, Background jobs* and *Delete*. On the right are its title, your tags, its
 **Details** (type, size, length, and for albums and movies everything the lookup found) and one box where you edit the
 title, description, **people** and tags.
 
@@ -121,12 +125,12 @@ twice.
 > server can reach, links to `localhost`, `192.168.x.x` and similar addresses are blocked. You can allow chosen hosts, see
 > [Fetching links](docs/configuration.md#fetching-links).
 
-### Save from your browser
+### Save from your browser or your phone
 
-[**Drollery Clipper**](https://github.com/ScriptKnight-de/drollery-clipper) is a browser extension for Chrome (and other
-Chromium browsers) and Firefox. It saves pictures, GIFs, videos and sounds from any web page, a link, a screenshot or
-selected text straight into your library, with title, tags and people. Make a key for it under **Settings > API keys**;
-downloads are on its [releases page](https://github.com/ScriptKnight-de/drollery-clipper/releases).
+Two companion apps save into your library from anywhere: the [**Drollery Clipper**](#drollery-clipper-browser-extension)
+for your browser and [**Drollery for Android**](#drollery-for-android). Both use a key you make under **Settings > API
+keys** (one per device, so a lost phone can be cut off alone). See [Browser extension and Android
+app](#browser-extension-and-android-app).
 
 ### Find things
 
@@ -197,6 +201,15 @@ People** points out likely duplicates. None of this can be undone; a backup is t
 If an AI model is set up, it also suggests tags. **Your tags and the AI's stay apart:** you can keep or remove the AI's
 with one click, and what you wrote is never overwritten.
 
+### Cut a clip down
+
+Open a clip or a sound and press **Cut**. Play it, press **Start here** and **End here** where the part you want begins and
+ends (or type the times, such as `1:12.5`), press **Play the cut** to check it, and press **Cut**. The cut is made in the
+background and appears in the library as a new item with the same title (plus "(cut)"), description, tags and people. Your
+original is never changed, unless you tick **Replace the original with the cut**: the original is then deleted when the cut is
+done, and the soundboards it was on get the cut instead. A video is encoded again so the cut is exact, which takes a short while;
+follow it under **Jobs**. Movies, albums and pictures cannot be cut.
+
 ### Choose a card picture
 
 **Card image** lets you decide what the card shows. For a clip or movie, scrub to the exact moment and crop a square
@@ -230,6 +243,57 @@ You can connect a model that **transcribes** speech (so what is said in a clip b
 **Settings > AI models**. Any OpenAI-compatible service works (Ollama on your own machine, for example), and the project
 includes an optional **Whisper** container for transcription. Setup is in [docs/configuration.md](docs/configuration.md).
 Movies are never transcribed or named automatically, because they run for hours.
+
+## Browser extension and Android app
+
+Drollery is a website, and these two apps bring things to it. Both talk straight to your own server with a key and nothing
+else: no account with anyone, no other service in between. Make a key for each under **Settings > API keys** and pick its kind
+(*Browser extension* or *Android app*). What an app may do follows the role of the key's owner: with a viewer's key you can
+browse but not save.
+
+### Drollery Clipper (browser extension)
+
+For **Chrome** (and Edge, Brave and other Chromium browsers) and **Firefox**. It clips from any web page:
+
+- **Images, GIFs, video and sound** from the page: pick one of the thumbnails it finds.
+- **A link**: Drollery downloads the video, image or gallery behind the page address itself.
+- **YouTube**: a right-click on a video or its thumbnail saves the video, and a whole playlist can be saved, each video as a
+  download of its own.
+- **A screenshot**: the visible part, an area you drag, or the full page from top to bottom.
+- **Selected text**: saved as a card picture, with the text and its source in the description.
+
+Add a title, description, tags and people before saving; tags and people are suggested from your library while you type. It
+speaks English and German.
+
+Download it from the releases page on [GitHub](https://github.com/ScriptKnight-de/drollery-clipper/releases) or
+[Forgejo](https://forgejo.scriptknight.de/scriptknight/drollery-clipper/releases) (the `.crx` for Chrome, Edge and Brave, the
+`.xpi` for Firefox), then open its options and enter your server's address and the key. Install steps for each browser are in
+its [README](https://github.com/ScriptKnight-de/drollery-clipper#readme). It needs Drollery 0.10 or newer.
+
+### Drollery for Android
+
+The app for your phone (Android 8 or newer). It does what the website does, built for the phone:
+
+- **Share into Drollery** from any app: a web page (the app shows the pictures, videos and sounds on it so you can pick), a
+  link, pictures, videos, sounds or selected text. Or clip from inside the app: paste, choose files or take a photo. Several
+  audio files can be saved as an **album or audiobook**, a video as a **movie, parody or synchro**, with the online search of
+  the details afterwards.
+- **Browse and play:** search and filter, GIFs that move, sounds that play with one tap, pictures and videos fullscreen,
+  albums and audiobooks track after track. Sound goes on with the screen off, with controls on the lock screen and on your
+  headset. **Soundboards** work as on the web.
+- **Tidy up:** press and hold a card to pick several, then tag them, add people, start the AI steps or delete them (with undo).
+  Tags are typed as labels with suggestions; people can be created and edited with every field and a picture.
+- **Cut** a clip or sound, choose the **card image**, start tagging, transcribing or the **online search** of an album or
+  movie, **send the file itself** to a messenger or make a **share link** (also for a single song), and revoke open links.
+- **Make it yours:** light, dark or like the phone, the three styles, ten highlight colours, three card sizes, and the language
+  (as the phone, English or Deutsch).
+
+Download the APK from the releases page on [GitHub](https://github.com/ScriptKnight-de/drollery-android/releases) or
+[Forgejo](https://forgejo.scriptknight.de/scriptknight/drollery-android/releases) and install it; an update installs over the
+old version and keeps your settings. Then enter your server's address (it must use `https://`; plain `http://` is accepted only
+for a server in your own network) and the key. A password manager such as Bitwarden can fill both. Some features need a newer
+server than others; the app's [README](https://github.com/ScriptKnight-de/drollery-android#readme) has the list, and the app says
+so when the server is too old for something you try.
 
 ## Looking after your library
 
@@ -432,12 +496,12 @@ Found a problem? Please report it privately, see [SECURITY.md](SECURITY.md).
 
 ## For developers
 
-- [HTTP API](docs/api.md): upload, search and share from your own tools, with per-device keys.
+- [HTTP API](docs/api.md): upload, search, tag, cut, share and more from your own tools, with per-device keys. The Android app and the Clipper use it.
 - [Configuration](docs/configuration.md): every setting, the Docker `.env` file and the AI providers.
 - [Development](docs/development.md): run it from source, how it is built, tests and translating.
 - [Contributing](CONTRIBUTING.md), [Changelog](CHANGELOG.md) and the [third-party notices](THIRD_PARTY_NOTICES.md).
 
-**Roadmap:** an Android app (a share-sheet target that posts to the API), collections, importing an existing folder and semantic (embedding) search.
+**Roadmap:** collections, importing an existing folder and semantic (embedding) search.
 
 ## License
 
