@@ -1163,6 +1163,7 @@ MESSAGES = {
     "This clip is being cut already": "Dieser Clip wird gerade schon geschnitten",
     "Cut": "Schneiden",
     "Choose the part to keep. The cut is made in the background and added as a new item with the same title, tags and people. Your original file is never changed": "Wähle den Teil, der bleiben soll. Der Schnitt entsteht im Hintergrund und wird als neues Element mit gleichem Titel, Tags und Personen hinzugefügt. Deine Originaldatei bleibt unverändert",
+    "Local commands are switched off. To allow them, set allow_command_models = true in config.toml and restart": "Lokale Befehle sind ausgeschaltet. Um sie zu erlauben, setze allow_command_models = true in config.toml und starte neu",
     "Start": "Anfang",
     "Start here": "Hier beginnen",
     "End": "Ende",

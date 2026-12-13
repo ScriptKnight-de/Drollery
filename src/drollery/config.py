@@ -22,6 +22,7 @@ class Provider(BaseModel):
     langs: str = "eng"
     send_image: bool = True
     api_key: str = ""      # filled from the database for UI-defined models; never read from config.toml
+    ui_defined: bool = False   # made in the web interface (set by aisettings.to_provider)
 
     @property
     def enabled(self) -> bool:
@@ -41,6 +42,7 @@ class Settings(BaseModel):
     fetch_max_files: int = 4
     allow_private_fetch: bool = False  # False: a link is only fetched when it points at a public address (see netguard.py); True: fetch from anywhere
     backup_dir: str = ""               # where the automatic backups go; empty = the folder "backups" in the data folder. Point it at another disk or a mounted share for real protection
+    allow_command_models: bool = False  # may a model added in the web interface run a program? (those in this file always may)
     fetch_allow_hosts: list[str] = []  # hosts, addresses or networks that may be fetched although they are private, e.g. ["nas.lan", "10.0.0.0/24"]
     transcribe: Provider = Provider()
     describe: Provider = Provider()

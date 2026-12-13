@@ -44,6 +44,7 @@ docker compose restart drollery
 
 | Setting | Default | Meaning |
 |---|---|---|
+| `allow_command_models` | `false` | may a model added under Settings > AI models be a **Local command**, a program Drollery runs? Commands written in `config.toml` itself always run |
 | `max_upload_mb` | 10240 | largest single file you can upload (pictures, clips, sounds), and the largest file a link download may fetch. A video from a link that is bigger than this is not saved: the job fails and says so |
 | `max_movie_mb` | 16384 | largest single movie file |
 | `max_album_mb` | 2048 | all tracks of one album together, and the unpacked size of a ZIP |

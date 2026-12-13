@@ -632,6 +632,8 @@ def _validate_model(data: dict, model_id: int | None) -> str:
             return t("The base URL must start with http:// or https://")
         if not data["model"].strip():
             return t("Enter the model name the server should use")
+    if data["type"] == "command" and not get_settings().allow_command_models:
+        return t(aisettings.COMMANDS_OFF)
     if data["type"] == "command" and "{input}" not in data["command"]:
         return t("The command must contain {input}, which is replaced by the file path")
     return ""

@@ -16,6 +16,7 @@ from . import accounts
 from .i18n import N_, t
 from .config import Provider, get_settings
 
+COMMANDS_OFF = N_("Local commands are switched off. To allow them, set allow_command_models = true in config.toml and restart")
 CAPS = ("transcribe", "describe")
 CAP_LABEL = {"transcribe": N_("Transcription"), "describe": N_("Naming and tagging")}
 CAP_HELP = {
@@ -38,7 +39,7 @@ PRESETS = [
 def to_provider(row: dict) -> Provider:
     return Provider(type=row["type"], base_url=row["base_url"], model=row["model"], api_key=row["api_key"],
                     command=row["command"], langs=row["langs"] or "eng", language=row["language"], prompt=row["prompt"],
-                    timeout=row["timeout"], send_image=bool(row["send_image"]))
+                    timeout=row["timeout"], send_image=bool(row["send_image"]), ui_defined=True)
 
 
 def assignment(cap: str) -> str | None:
@@ -108,6 +109,8 @@ def test_model(data: dict) -> tuple[bool, str, list[str]]:
             note = " " + t("The model “{model}” is not in that list.", model=wanted)
         return True, t("Connected. {n} model(s) available.", n=len(ids)) + note, ids[:200]
     if kind == "command":
+        if not get_settings().allow_command_models:
+            return False, t(COMMANDS_OFF), []
         try:
             program = shlex.split(data.get("command") or "")[0]
         except (ValueError, IndexError):

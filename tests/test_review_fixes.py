@@ -4,7 +4,8 @@ import time
 
 import pytest
 
-from drollery import access, accounts, security
+from drollery import access, accounts, providers, security
+from drollery.config import Provider
 
 from conftest import PASSWORD
 from test_api_tasks import png
@@ -71,3 +72,14 @@ def test_the_api_says_422_to_a_body_that_is_not_an_object(client, body):
     for method, url in (("POST", f"/api/v1/items/{item}/shares"), ("POST", f"/api/v1/items/{item}/trim"), ("POST", "/api/v1/ingest"),
                         ("PATCH", f"/api/v1/items/{item}"), ("PUT", f"/api/v1/items/{item}/card")):
         assert client.request(method, url, content=body).status_code == 422, url
+
+
+# ------------------------------------------------------------ command models
+
+def test_a_command_model_needs_the_opt_in_also_when_it_is_already_stored(client, tmp_path):
+    form = {"name": "cmd", "type": "command", "command": "echo {input}"}
+    r = client.post("/settings/ai/models", data=form)
+    assert r.status_code == 422 and "allow_command_models" in r.text and accounts.list_models() == []
+    with pytest.raises(providers.ProviderError, match="switched off"):
+        providers.transcribe(Provider(type="command", command="echo {input}", ui_defined=True), tmp_path / "a.mp3")
+    assert providers.transcribe(Provider(type="command", command="echo {input}"), tmp_path / "a.mp3")      # from config.toml

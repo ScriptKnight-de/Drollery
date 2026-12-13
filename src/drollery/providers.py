@@ -14,7 +14,7 @@ from pathlib import Path
 
 import httpx
 
-from .config import Provider
+from .config import Provider, get_settings
 
 DEFAULT_PROMPT = """You are cataloguing a meme / funny clip library so it can be found later by full-text search.
 Respond with JSON only, no markdown:
@@ -95,6 +95,8 @@ def _transcribe_openai(cfg: Provider, audio: Path) -> str:
 
 
 def _transcribe_command(cfg: Provider, audio: Path) -> str:
+    if cfg.ui_defined and not get_settings().allow_command_models:      # checked where it runs: a stored or restored model is no way round
+        raise ProviderError("local commands are switched off: set allow_command_models = true in config.toml")
     return _command(cfg.command, audio)
 
 

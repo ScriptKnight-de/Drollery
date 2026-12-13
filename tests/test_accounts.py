@@ -2,6 +2,7 @@ from conftest import totp_now
 import re
 
 from conftest import PASSWORD
+from drollery.config import get_settings
 from drollery import accounts, aisettings, db, pipeline, providers, security
 from test_app import png
 
@@ -274,7 +275,8 @@ def test_model_crud_never_leaks_the_api_key(client):
     assert accounts.get_model(model["id"])["api_key"] == ""
 
 
-def test_model_validation(client):
+def test_model_validation(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "allow_command_models", True)
     assert client.post("/settings/ai/models", data={**MODEL, "name": ""}).status_code == 422
     assert client.post("/settings/ai/models", data={**MODEL, "base_url": "ftp://nope"}).status_code == 422
     assert client.post("/settings/ai/models", data={**MODEL, "type": "command", "command": "whisper -f"}).status_code == 422
@@ -302,7 +304,8 @@ def test_assignment_drives_the_pipeline_without_a_restart(client):
     assert aisettings.provider("describe").enabled is False
 
 
-def test_a_model_cannot_be_assigned_to_a_job_it_cannot_do(client):
+def test_a_model_cannot_be_assigned_to_a_job_it_cannot_do(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "allow_command_models", True)
     client.post("/settings/ai/models", data=MODEL)                              # an OpenAI chat model
     mid = str(accounts.list_models()[0]["id"])
     client.post("/settings/ai/models", data={**MODEL, "name": "Local cmd", "type": "command", "command": "echo {input}"})
@@ -362,6 +365,7 @@ def test_connection_test(client, monkeypatch):
 
     bad = client.post("/settings/ai/test", data={"type": "openai", "base_url": "nope", "model": "m"})
     assert "http://" in bad.text and "bad" in bad.text
+    monkeypatch.setattr(get_settings(), "allow_command_models", True)
     missing = client.post("/settings/ai/test", data={"type": "command", "command": "definitely-not-installed {input}"})
     assert "not found" in missing.text
 

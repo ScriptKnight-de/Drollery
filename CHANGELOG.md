@@ -10,6 +10,7 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 - API: changing a soundboard can say what it was changed from (`expected`); if the board holds something else by now, nothing is changed and the answer is 409. Made for the Android app, so a change made elsewhere is no longer overwritten.
 
 ### Changed
+- **Local command AI models added in the web interface are off** until `allow_command_models = true` is set in `config.toml`. If you use one, add that line after updating. Commands written in `config.toml` itself are not affected.
 - Passwords are hashed with a higher cost; an account is upgraded at its next sign-in.
 - With an https public address set, signing in over plain http at that same host name no longer works (the cookie is Secure). Other addresses, such as the server's local one, are not affected.
 

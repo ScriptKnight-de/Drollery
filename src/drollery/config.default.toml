@@ -14,6 +14,7 @@ fetch_max_files = 4       # max files kept from a single page/gallery URL
 allow_private_fetch = false   # false = "add a link" refuses addresses on private/local networks (localhost, 192.168.x.x, 10.x.x.x, 169.254.169.254 ...)
 backup_dir = ""             # where the automatic backups go; empty = the "backups" folder in the data volume. A folder on another disk (or a mounted share) protects against losing the volume
 fetch_allow_hosts = []        # let just these through although they are private, e.g. ["nas.lan", "10.0.0.0/24"]
+allow_command_models = false    # true = a "Local command" AI model may be added in the web interface (it runs a program)
 
 # --- AI providers ---------------------------------------------------------
 # Every provider is optional. type = "none" disables it (the default), so a
@@ -24,6 +25,9 @@ fetch_allow_hosts = []        # let just these through although they are private
 #             llama.cpp server, LocalAI, faster-whisper-server, OpenAI, OpenRouter, ...
 #   "command" run a local program; "{input}" is replaced by the file path and the
 #             program must print the result to stdout (e.g. whisper.cpp)
+#
+# A "command" written in this file always runs. Adding one in the web interface is off unless
+# allow_command_models = true (see above): whoever gets into an admin account could otherwise run programs.
 
 # Speech-to-text for audio and video clips.
 [transcribe]
