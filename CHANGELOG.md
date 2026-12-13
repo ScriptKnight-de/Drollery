@@ -10,6 +10,7 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 - API: changing a soundboard can say what it was changed from (`expected`); if the board holds something else by now, nothing is changed and the answer is 409. Made for the Android app, so a change made elsewhere is no longer overwritten.
 - Jobs: a queued job, and a running download, conversion or cut, can be cancelled on the Jobs page.
 - A pasted or autofilled six-digit sign-in code is sent at once.
+- README: a table of the cookies and browser storage in use; the example privacy notice covers retention, AI and more rights.
 
 ### Changed
 - **Local command AI models added in the web interface are off** until `allow_command_models = true` is set in `config.toml`. If you use one, add that line after updating. Commands written in `config.toml` itself are not affected.

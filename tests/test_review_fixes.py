@@ -167,6 +167,16 @@ def test_the_settings_tabs_are_grouped(client):
     assert page.count('class="tabgroup"') == 3
 
 
+def test_the_example_privacy_notice_and_the_cookie_table_are_complete(client):
+    page = client.get("/settings/privacy").text
+    for word in ("Speicherdauer", "KI:", "Datenübertragbarkeit", "Aufsichtsbehörde"):
+        assert word in page
+    readme = (ROOT / "README.md").read_text()
+    for name in ("drollery_session", "drollery_pending", "drollery_lang", "drollery_flash", "drollery_undo", "drollery_embed",
+                 "drollery.theme", "drollery.accent", "drollery.style", "drollery.scroll", "drollery.resume"):
+        assert name in readme, name
+
+
 def test_a_job_stopped_by_a_shutdown_is_queued_again_at_the_next_start(client, monkeypatch):
     pause_workers(monkeypatch)
     monkeypatch.setitem(pipeline.HANDLERS, "fetch", lambda job: pipeline._run_tool([sys.executable, "-c", "import time; time.sleep(30)"], 60))

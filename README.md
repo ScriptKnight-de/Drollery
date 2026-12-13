@@ -463,6 +463,21 @@ Everything stays in your data folder (`/data`). Nothing is sent to the project o
 | Backups you make or let Drollery make | your safety copy | the newest few, older automatic ones are deleted |
 | The container's web server log | not Drollery's, but Docker's: it holds the **IP address** of every request, **including visitors of a share link** | the project's Compose file keeps at most three files of 10 MB; with `docker run`, until the container is replaced. See `docker logs` and your log settings |
 
+### Cookies and browser storage
+
+All of it is needed for something you asked for, none of it tracks anyone, and none of it is sent to another site. A visitor
+of a share link gets none of the cookies unless they choose a language.
+
+| Name | Kind | What for | How long |
+|---|---|---|---|
+| `drollery_session` | cookie | keeps you signed in | 30 days |
+| `drollery_pending` | cookie | between password and two-factor code | 5 minutes |
+| `drollery_lang` | cookie | the language you chose | 1 year |
+| `drollery_flash`, `drollery_undo` | cookie | the message after an action and its Undo button | 1 minute |
+| `drollery_embed` | cookie | a page is shown inside a popup | while the popup is open |
+| `drollery.theme`, `drollery.accent`, `drollery.style` | local storage | the look you chose | until you clear it |
+| `drollery.scroll`, `drollery.resume:…` | session storage | your place on a page and in a clip when it reloads | until the tab is closed |
+
 If you publish share links to other people, you are the one who decides what happens to their data. Under **Settings >
 Privacy notice** you can write a notice (who you are, why the log holds their address, their rights). It is then shown at
 `/privacy` and linked at the bottom of every page, like the Impressum.
