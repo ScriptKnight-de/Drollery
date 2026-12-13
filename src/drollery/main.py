@@ -33,7 +33,7 @@ from .routes_settings import router as settings_router
 from .routes_tags import router as tags_router
 from .routes_tasks import api as tasks_api_router
 from .i18n import t, tn
-from .web import BASE, PAGE, flash_redirect, jpeg_response, public_item as _public, render, security_headers
+from .web import BASE, PAGE, flash_redirect, jpeg_response, public_item as _public, mark_cookies_secure, render, security_headers
 
 log = logging.getLogger("drollery")
 
@@ -175,6 +175,7 @@ async def protective_headers(request: Request, call_next):
     """A fresh nonce for every request (templates put it on their own inline scripts), and the security headers on the answer."""
     request.state.nonce = secrets.token_urlsafe(16)
     response = await call_next(request)
+    mark_cookies_secure(request, response)
     response.headers.setdefault("X-Robots-Tag", "noindex, nofollow")       # a private library: nothing here is meant for a search engine
     for name, value in security_headers(request.state.nonce).items():
         response.headers.setdefault(name, value)

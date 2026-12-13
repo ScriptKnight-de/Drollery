@@ -13,10 +13,25 @@ Copy `.env.example` to `.env` and fill in what you use. Every line is optional.
 | `DROLLERY_BIND` | the host address the port is published on (default `0.0.0.0`, all interfaces; use `127.0.0.1` when a reverse proxy on the same machine is the only way in) |
 | `DROLLERY_IMAGE` | the image `docker compose up -d` pulls (default `ghcr.io/scriptknight-de/drollery:latest`); pin a release such as `ghcr.io/scriptknight-de/drollery:0.30.1`. `docker compose up -d --build` builds from the folder instead |
 | `DROLLERY_SETUP_CODE` | choose your own first-run setup code instead of the generated one |
-| `DROLLERY_COOKIE_SECURE` | set to `1` when the site is served over HTTPS, so cookies are marked Secure |
+| `DROLLERY_COOKIE_SECURE` | set to `1` when the site is served over HTTPS, so cookies are marked Secure. Not needed when a trusted proxy says so, or when you browse the https address set as public address |
+| `FORWARDED_ALLOW_IPS` | behind a reverse proxy: the address or network the proxy connects from, see [Behind a reverse proxy](#behind-a-reverse-proxy) |
 | `DROLLERY_PUBLIC_URL` | the address used in share links when you share beyond your home network, e.g. `https://memes.example.org` (can also be set under **Settings > Shares**) |
 | `COMPOSE_PROFILES` | set to `whisper` to start the optional speech-to-text container |
 | `WHISPER_MODEL`, `WHISPER_CPUS`, `WHISPER_MEM_LIMIT` | which Whisper model to use and how much of the machine it may take |
+
+## Behind a reverse proxy
+
+Drollery limits wrong sign-ins and unknown share links per visitor address, and marks its cookies Secure when the visit
+came over https. A proxy hides both unless Drollery trusts what it says (`X-Forwarded-For` and `X-Forwarded-Proto`, which
+the proxy has to send, together with the original `Host`):
+
+```bash
+FORWARDED_ALLOW_IPS=172.16.0.0/12   # a proxy on the same machine or in a Docker network
+DROLLERY_BIND=127.0.0.1             # only for a proxy on the same machine: nobody else can reach the port
+```
+
+For a proxy on another machine, put that machine's address. Name only the proxy: whoever is trusted here can claim to be
+any visitor, so never use `*` while the port is open to the network.
 
 ## `config.toml`
 

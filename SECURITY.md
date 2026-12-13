@@ -44,7 +44,8 @@ limits on uploads and fetches, and any way of making the server fetch a private 
 
 ## Hardening checklist for a public deployment
 
-1. Put it behind a reverse proxy with HTTPS and set `DROLLERY_COOKIE_SECURE=1` and `DROLLERY_PUBLIC_URL`.
+1. Put it behind a reverse proxy with HTTPS, set `DROLLERY_COOKIE_SECURE=1` and `DROLLERY_PUBLIC_URL`, and name the proxy in
+   `FORWARDED_ALLOW_IPS` (see [Behind a reverse proxy](docs/configuration.md#behind-a-reverse-proxy)).
 2. Choose your own setup code (`DROLLERY_SETUP_CODE`) or keep the generated one private, and create the admin right away.
 3. Turn on two-factor authentication (*Settings > Security*).
 4. Keep the data volume and its backups private.

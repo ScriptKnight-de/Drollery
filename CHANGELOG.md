@@ -9,6 +9,13 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 - API: uploading a file can bring its title, description, tags and people along (`POST /api/v1/items`), and albums and movies take their people, so a client whose answer gets lost has not lost them.
 - API: changing a soundboard can say what it was changed from (`expected`); if the board holds something else by now, nothing is changed and the answer is 409. Made for the Android app, so a change made elsewhere is no longer overwritten.
 
+### Changed
+- With an https public address set, signing in over plain http at that same host name no longer works (the cookie is Secure). Other addresses, such as the server's local one, are not affected.
+
+### Fixed
+- Behind a reverse proxy: how to set `FORWARDED_ALLOW_IPS`, so that one visitor's wrong passwords no longer lock out everyone. Needs uvicorn 0.31.
+- Cookies are marked Secure when you browse the https public address, even if the proxy is not named.
+
 ## [0.30.1] - 2026-12-12
 
 ### Changed

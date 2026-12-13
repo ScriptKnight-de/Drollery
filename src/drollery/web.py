@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import json
+import os
 import random
 import re
 import tempfile
 from pathlib import Path
-from urllib.parse import quote, unquote
+from urllib.parse import quote, unquote, urlparse
 
 from fastapi import Request
 from fastapi.responses import FileResponse, RedirectResponse
@@ -38,6 +39,24 @@ def security_headers(nonce: str) -> dict[str, str]:
     return {"Content-Security-Policy": csp, "X-Frame-Options": "SAMEORIGIN", "X-Content-Type-Options": "nosniff",
             "Referrer-Policy": "same-origin", "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
             "Cross-Origin-Opener-Policy": "same-origin"}
+
+
+def secure_request(request: Request) -> bool:
+    """Should cookies be marked Secure (sent over https only)? Yes when the owner says so (DROLLERY_COOKIE_SECURE), when the
+    request came over https (directly, or through a trusted proxy), or when it was made to the host of an https public address:
+    then a proxy ends TLS in front of us. Any other address, such as http://nas:8080 at home, keeps working without it."""
+    if get_settings().cookie_secure or request.url.scheme == "https":
+        return True
+    public = urlparse(os.environ.get("DROLLERY_PUBLIC_URL", "").strip() or accounts.get_setting("public_url") or "")
+    return public.scheme == "https" and public.netloc.lower() == request.headers.get("host", "").lower()
+
+
+def mark_cookies_secure(request: Request, response) -> None:
+    """Add Secure to every cookie this answer sets, in one place, so that none is forgotten."""
+    if not any(k == b"set-cookie" for k, _ in response.raw_headers) or not secure_request(request):
+        return
+    response.raw_headers[:] = [(k, v + b"; Secure") if k == b"set-cookie" and b"; secure" not in v.lower() else (k, v)
+                               for k, v in response.raw_headers]
 
 
 IMAGE_HEADERS = {"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"}

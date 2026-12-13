@@ -6,7 +6,7 @@
   if (!dlg || !dlg.showModal) return;
   var frame = document.getElementById("pp-frame"), title = document.getElementById("pp-title");
 
-  function mark(on) { document.cookie = "drollery_embed=" + (on ? "1" : "") + "; path=/; SameSite=Lax" + (on ? "" : "; max-age=0"); }
+  function mark(on) { document.cookie = "drollery_embed=" + (on ? "1" : "") + "; path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "") + (on ? "" : "; max-age=0"); }
   mark(false);
   var nativeLightDismiss = "closedBy" in HTMLDialogElement.prototype;      // the dialog has closedby="any"; older browsers need the script for the backdrop
 

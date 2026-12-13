@@ -9,7 +9,6 @@ from fastapi.responses import RedirectResponse
 
 from . import accounts, i18n, restore, security, shares
 from .i18n import t, tn
-from .config import get_settings
 from .deps import PENDING_COOKIE, SESSION_COOKIE, client_ip
 from .web import flash_redirect, render
 
@@ -18,13 +17,9 @@ USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,32}$")
 DUMMY_HASH = security.hash_password("not-a-real-password")   # so unknown usernames cost the same as wrong passwords
 
 
-def _secure(request: Request) -> bool:
-    return get_settings().cookie_secure or request.url.scheme == "https"
-
-
 def _set_session(resp, request: Request, user_id: int) -> None:
     token = accounts.create_session(user_id, "session", request.headers.get("user-agent", ""), client_ip(request))
-    resp.set_cookie(SESSION_COOKIE, token, httponly=True, samesite="lax", secure=_secure(request), max_age=accounts.SESSION_TTL)
+    resp.set_cookie(SESSION_COOKIE, token, httponly=True, samesite="lax", max_age=accounts.SESSION_TTL)
     lang = (accounts.get_user(user_id) or {}).get("language", "")
     if lang:                                                  # carry the account's language to this browser
         resp.set_cookie(i18n.COOKIE, lang, max_age=365 * 86400, samesite="lax")
@@ -141,7 +136,7 @@ def login(request: Request, username: str = Form(""), password: str = Form("")):
     if user["totp_enabled"]:
         token = accounts.create_session(user["id"], "pending", request.headers.get("user-agent", ""), ip)
         resp = RedirectResponse("/login/2fa", status_code=303)
-        resp.set_cookie(PENDING_COOKIE, token, httponly=True, samesite="lax", secure=_secure(request), max_age=accounts.PENDING_TTL)
+        resp.set_cookie(PENDING_COOKIE, token, httponly=True, samesite="lax", max_age=accounts.PENDING_TTL)
         return resp
     resp = RedirectResponse("/", status_code=303)
     _set_session(resp, request, user["id"])

@@ -480,6 +480,8 @@ project's.
 
 - **Use HTTPS** if the site leaves your home network (a reverse proxy is fine), and set `DROLLERY_COOKIE_SECURE=1`.
   Otherwise passwords and keys travel unencrypted.
+  Name the proxy in `FORWARDED_ALLOW_IPS` too, or one visitor's wrong passwords lock out everyone
+  ([Behind a reverse proxy](docs/configuration.md#behind-a-reverse-proxy)).
 - Passwords are hashed with scrypt, sign-in attempts are rate-limited (5 wrong passwords for one name, 30 from one address, then 15 minutes of waiting), and you can turn on **two-factor authentication**
   with backup codes under **Settings > Security**.
 - Every page carries protective headers: a **content security policy** (only Drollery's own scripts run, nothing is loaded
