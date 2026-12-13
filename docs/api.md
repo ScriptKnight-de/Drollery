@@ -39,7 +39,7 @@ audiobook) or `movie`.
 | `DELETE` | `/api/v1/shares/{id}` | remove a share link |
 | `GET` `POST` | `/api/v1/boards` | list the soundboards (`{"boards":[{"id","name","sounds":count}]}`) / create one with `{"name"}` |
 | `GET` | `/api/v1/boards/{id}` | one soundboard with its sounds (as items) in their order |
-| `PATCH` | `/api/v1/boards/{id}` | `{"name"}` renames; `{"sounds":[item ids]}` says exactly which sounds are on it, in order |
+| `PATCH` | `/api/v1/boards/{id}` | `{"name"}` renames; `{"sounds":[item ids]}` says exactly which sounds are on it, in order; add `"expected":[item ids]` (what you changed it from) and it answers 409 instead when the board holds something else by now |
 | `DELETE` | `/api/v1/boards/{id}` | delete a soundboard (the sounds stay) |
 | `POST` | `/api/v1/items/bulk` | one action for up to 500 items: `{"ids":[..],"action":"tag_add"\|"tag_remove"\|"person_add"\|"person_remove"\|"ai"\|"delete","tags":[..],"people":[person ids],"step":"transcribe"\|"describe"}`; answers `{"done","gone","undo"}` |
 | `POST` | `/api/v1/undo/{undo}` | bring back what a bulk delete removed (for one minute) |

@@ -5,6 +5,9 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+### Added
+- API: changing a soundboard can say what it was changed from (`expected`); if the board holds something else by now, nothing is changed and the answer is 409. Made for the Android app, so a change made elsewhere is no longer overwritten.
+
 ## [0.30.1] - 2026-12-12
 
 ### Changed

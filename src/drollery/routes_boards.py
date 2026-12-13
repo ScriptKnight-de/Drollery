@@ -158,10 +158,14 @@ def api_board(board_id: int):
 
 @api.patch("/boards/{board_id}")
 async def api_change_board(board_id: int, request: Request):
-    """`name` renames. `sounds` (a list of item ids) says exactly which sounds are on the board, in order."""
+    """`name` renames. `sounds` (a list of item ids) says exactly which sounds are on the board, in order. With `expected`
+    (the ids the change was made from) nothing happens and the answer is 409 when the board holds something else by now."""
     body = await _body(request)
     with db.tx() as c:
+        c.execute("BEGIN IMMEDIATE")                   # nobody else writes between the comparison and the change
         _board(c, board_id)
+        if isinstance(body.get("expected"), list) and body["expected"] != boards.ids_of(c, board_id):
+            raise HTTPException(409, "the soundboard has changed meanwhile")
         if boards.clean_name(str(body.get("name") or "")):
             boards.rename(c, board_id, str(body["name"]))
         if isinstance(body.get("sounds"), list):

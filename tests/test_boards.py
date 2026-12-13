@@ -141,3 +141,14 @@ def test_a_viewers_key_can_only_read_the_boards(client, sounds):
     assert bare.get(f"/api/v1/boards/{board}", headers=auth).status_code == 200
     assert bare.patch(f"/api/v1/boards/{board}", headers=auth, json={"sounds": []}).status_code == 403
     assert bare.delete(f"/api/v1/boards/{board}", headers=auth).status_code == 403
+
+
+def test_a_change_made_from_an_old_list_is_refused(client, sounds):
+    a, b, c_ = sounds
+    board = client.post("/api/v1/boards", json={"name": "Office"}).json()["id"]
+    assert client.patch(f"/api/v1/boards/{board}", json={"sounds": [a], "expected": []}).status_code == 200
+    late = client.patch(f"/api/v1/boards/{board}", json={"sounds": [b], "expected": [], "name": "Late"})
+    assert late.status_code == 409 and order(board) == [a]
+    assert client.get(f"/api/v1/boards/{board}").json()["name"] == "Office"          # nothing of it happened
+    assert client.patch(f"/api/v1/boards/{board}", json={"sounds": [a, c_], "expected": [a]}).status_code == 200
+    assert client.patch(f"/api/v1/boards/{board}", json={"sounds": [c_]}).status_code == 200 and order(board) == [c_]
