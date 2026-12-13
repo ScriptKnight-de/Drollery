@@ -331,12 +331,27 @@ def api_get(item_id: int):
 
 
 @app.post("/api/v1/items", dependencies=[Depends(api_auth)], status_code=201)
-async def api_upload(file: UploadFile = File(...)):
+async def api_upload(file: UploadFile = File(...), title: str = Form(""), description: str = Form(""), tags: str = Form(""),
+                     person_ids: str = Form("", alias="people")):
+    """One file. Title, description, tags and people (ids, comma separated) may come with it, so that a client whose
+    answer gets lost has not lost them too; they are used only for a file that is new here."""
     try:
         item_id, created = await _save_upload(file)
     except media.MediaError as e:
         raise HTTPException(415, str(e)) from None
-    return JSONResponse({"id": item_id, "created": created}, status_code=201 if created else 200)
+    if created:
+        with db.tx() as c:
+            if title.strip():
+                c.execute("UPDATE items SET title=?, title_locked=1 WHERE id=?", (title.strip()[:120], item_id))
+            if description.strip():
+                c.execute("UPDATE items SET description=? WHERE id=?", (description.strip()[:2000], item_id))
+            words = tags.replace(",", " ").split()      # like the tags of PATCH: a "#" inside a name stays
+            if words:
+                db.set_user_tags(c, item_id, words)
+            db.reindex(c, item_id)
+            people.link_all(c, item_id, bulk.ids_of(person_ids))
+    told = {"described": True} if created and (title or description or tags or person_ids) else {}
+    return JSONResponse({"id": item_id, "created": created, **told}, status_code=201 if created else 200)
 
 
 @app.post("/api/v1/ingest", dependencies=[Depends(api_auth)], status_code=202)

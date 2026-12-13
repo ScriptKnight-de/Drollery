@@ -103,3 +103,15 @@ def test_an_item_that_was_already_there_keeps_its_title_and_gains_the_tags(clien
         item = db.get_item(c, i) if hasattr(db, "get_item") else dict(c.execute("SELECT * FROM items WHERE id=?", (i,)).fetchone())
         tags = sorted(r["tag"] for r in c.execute("SELECT tag FROM tags WHERE item_id=? AND source='user'", (i,)))
     assert item["title"] == "Mine" and item["description"] == "keep" and tags == ["new", "old"]
+
+
+def test_an_upload_brings_its_details_along_only_for_a_new_file(client):
+    who = person(client, "Ann Example")
+    fields = {"title": "Mine", "description": "told", "tags": "cats sofa", "people": f"{who},9999"}
+    first = client.post("/api/v1/items", files={"file": ("p.png", png(7), "image/png")}, data=fields).json()
+    assert first["created"] and first["described"]
+    item = client.get(f"/api/v1/items/{first['id']}").json()
+    assert (item["title"], item["description"], sorted(item["tags"])) == ("Mine", "told", ["cats", "sofa"])
+    assert [p["id"] for p in item["people"]] == [who]
+    again = client.post("/api/v1/items", files={"file": ("p.png", png(7), "image/png")}, data={"title": "Other"}).json()
+    assert not again["created"] and "described" not in again and client.get(f"/api/v1/items/{first['id']}").json()["title"] == "Mine"

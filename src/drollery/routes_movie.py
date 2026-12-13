@@ -6,7 +6,7 @@ import asyncio
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 
-from . import db, i18n, imdb, media, movies
+from . import bulk, db, i18n, imdb, media, movies, people
 from .config import get_settings
 from .deps import api_auth, web_auth
 from .i18n import N_, t
@@ -72,7 +72,7 @@ async def create(request: Request, file: UploadFile | None = File(default=None),
 
 @api.post("/movies", status_code=201)
 async def api_create_movie(file: UploadFile = File(...), title: str = Form(""), original_title: str = Form(""), subtype: str = Form("movie"),
-                           description: str = Form(""), tags: str = Form("")):
+                           description: str = Form(""), tags: str = Form(""), person_ids: str = Form("", alias="people")):
     """Add one video file as a movie (subtype "movie", "parody" or "synchro"). Answers {"id", "created"}. Look it up online afterwards
     with /api/v1/items/{id}/lookup."""
     from .main import _save_upload
@@ -90,7 +90,9 @@ async def api_create_movie(file: UploadFile = File(...), title: str = Form(""), 
             if parse_tags(tags):
                 db.set_user_tags(c, item_id, parse_tags(tags))
             db.reindex(c, item_id)
-    return JSONResponse({"id": item_id, "created": created}, status_code=201 if created else 200)
+            people.link_all(c, item_id, bulk.ids_of(person_ids))
+    told = {"described": True} if created and person_ids else {}
+    return JSONResponse({"id": item_id, "created": created, **told}, status_code=201 if created else 200)
 
 
 # ---------------------------------------------------------- IMDb lookup

@@ -125,6 +125,16 @@ def test_a_movie_is_added_as_one_video_with_its_facts(client, clip_bytes):
     assert "<video" in page and "<dt>Type</dt><dd>Parody</dd>" in page and "<dt>Original film</dt><dd>Space Quest</dd>" in page
 
 
+def test_a_movie_made_by_the_api_brings_its_people(client, clip_bytes):
+    who = client.post("/api/v1/people", json={"name": "Ann Example"}).json()["id"]
+    send = lambda: client.post("/api/v1/movies", files={"file": ("my-film.mp4", clip_bytes, "video/mp4")}, data={"people": str(who)}).json()  # noqa: E731
+    first = send()
+    assert first["created"] and first["described"]
+    assert [p["id"] for p in client.get(f"/api/v1/items/{first['id']}").json()["people"]] == [who]
+    again = send()
+    assert not again["created"] and "described" not in again
+
+
 def test_the_title_comes_from_the_file_name_and_odd_subtypes_become_movie(client, clip_bytes):
     add(client, clip_bytes, subtype="nonsense")
     with db.tx() as c:

@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, Response
 
-from . import aisettings, albums, db, metadata, pipeline
+from . import aisettings, albums, bulk, db, metadata, people, pipeline
 from .albums import AlbumError, Upload
 from .config import get_settings
 from .deps import api_auth, web_auth
@@ -308,13 +308,16 @@ def api_tracks(item_id: int):
 
 @api.post("/albums", status_code=201)
 async def api_create(files: list[UploadFile] = File(default=[]), cover: list[UploadFile] = File(default=[]), title: str = Form(""),
-                     artist: str = Form(""), subtype: str = Form("album"), description: str = Form(""), tags: str = Form("")):
+                     artist: str = Form(""), subtype: str = Form("album"), description: str = Form(""), tags: str = Form(""), person_ids: str = Form("", alias="people")):
     """Create an album from audio files and/or ZIPs (multipart: `files`, optional `cover`)."""
     try:
         item_id, created = await _make(files, cover, title, artist, subtype, description, tags)
     except AlbumError as e:
         raise HTTPException(422, str(e)) from None
     with db.tx() as c:
+        if created:
+            people.link_all(c, item_id, bulk.ids_of(person_ids))
         item = db.get_item(c, item_id)
         tr = albums.tracks_of(c, item_id)
-    return {"id": item_id, "created": created, "title": item["title"], "tracks": len(tr), "duration": item["duration"]}
+    told = {"described": True} if created and person_ids else {}
+    return {"id": item_id, "created": created, **told, "title": item["title"], "tracks": len(tr), "duration": item["duration"]}

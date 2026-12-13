@@ -260,6 +260,16 @@ def test_the_api_creates_an_album(client, mp3s):
     assert bad.status_code == 422
 
 
+def test_an_album_made_by_the_api_brings_its_people(client, mp3s):
+    who = client.post("/api/v1/people", json={"name": "Ann Example"}).json()["id"]
+    files = [("files", (p.name, p.read_bytes(), "audio/mpeg")) for p in (mp3s["one"], mp3s["two"])]
+    first = client.post("/api/v1/albums", files=files, data={"people": str(who)}).json()
+    assert first["created"] and first["described"]
+    assert [p["id"] for p in client.get(f"/api/v1/items/{first['id']}").json()["people"]] == [who]
+    again = client.post("/api/v1/albums", files=files, data={"people": str(who)}).json()
+    assert not again["created"] and "described" not in again
+
+
 def test_helpers_for_titles_and_ordering():
     assert albums.title_from_name("01 - Opening Fanfare.mp3") == "Opening Fanfare"
     assert albums.title_from_name("Track 04_the_end.mp3") == "the end" and albums.title_from_name("07.mp3") == "07"

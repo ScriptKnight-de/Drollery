@@ -151,6 +151,13 @@ def link(c, item_id: int, person_id: int) -> bool:
     return cur.rowcount > 0
 
 
+def link_all(c, item_id: int, person_ids: list[int]) -> None:
+    """Put these people on an item; ids that do not exist are ignored."""
+    for person_id in person_ids:
+        if c.execute("SELECT 1 FROM people WHERE id=?", (person_id,)).fetchone():
+            link(c, item_id, person_id)
+
+
 def unlink(c, item_id: int, person_id: int) -> None:
     c.execute("DELETE FROM item_people WHERE item_id=? AND person_id=?", (item_id, person_id))
     c.execute("UPDATE items SET updated_at=? WHERE id=?", (time.time(), item_id))

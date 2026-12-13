@@ -27,8 +27,8 @@ audiobook) or `movie`.
 | `GET` | `/api/v1/me` | check a key |
 | `GET` | `/api/v1/items?q=&kind=&tag=&tag_source=&limit=&offset=` | search / list. Items carry `tags` (yours) and `ai_tags`; `tag_source` is `user` or `ai` |
 | `GET` | `/api/v1/items/{id}` | one item, with the `people` on it (each with `picture_url`) |
-| `POST` | `/api/v1/items` | upload one file (`multipart`, field `file`) |
-| `POST` | `/api/v1/albums` | create an album (`multipart`: `files` = audio files and/or ZIPs, optional `cover`, `title`, `artist`, `subtype` = `album`\|`audiobook`, `description`, `tags`) |
+| `POST` | `/api/v1/items` | upload one file (`multipart`, field `file`); `title`, `description`, `tags` and `people` (ids, comma separated) may come with it and are used when the file is new; answers `{"id","created"}`, plus `"described": true` when such fields came with it |
+| `POST` | `/api/v1/albums` | create an album (`multipart`: `files` = audio files and/or ZIPs, optional `cover`, `title`, `artist`, `subtype` = `album`\|`audiobook`, `description`, `tags`, `people`; the answer has `"described": true` when `people` came with a new album) |
 | `GET` | `/api/v1/albums/{id}/tracks` | the tracks of an album or audiobook in playing order: `{"artist", "subtype", "tracks": [{"id","position","title","duration","mime","size","url"}]}` |
 | `POST` | `/api/v1/ingest` | `{"url": "https://..."}` queues a download; optionally with `title`, `description`, `tags` and `people` (ids), which are applied to the item that arrives (an item that was already in the library keeps its title and description and gains the tags and people). Links to private or local addresses are refused with `422` (see [configuration](configuration.md#fetching-links)) |
 | `PATCH` | `/api/v1/items/{id}` | `{"title","description","tags","people"}`; `people` is a list of person ids and sets exactly those people (ids that do not exist are ignored); a field you leave out is not changed |
@@ -46,7 +46,7 @@ audiobook) or `movie`.
 | `POST` | `/api/v1/people` | create a person: `{"name","first_name","surname","birthday":"YYYY-MM-DD","gender":"female"\|"male"\|"nonbinary"\|"other","link","picture_url"}` (one of the names is needed; `picture_url` is fetched by the server) |
 | `POST` | `/api/v1/people/{id}/picture` | set a person's picture from an uploaded image (multipart field `file`) |
 | `GET` `PATCH` | `/api/v1/people/{id}` | read a person with all fields / change any of `name`, `first_name`, `surname`, `birthday`, `gender`, `link` (fields left out stay), `picture_url` (fetched) and `remove_picture: true` |
-| `POST` | `/api/v1/movies` | add one video file as a movie: multipart `file`, `title`, `original_title`, `subtype` (`movie`, `parody`, `synchro`), `description`, `tags`; answers `{"id","created"}` |
+| `POST` | `/api/v1/movies` | add one video file as a movie: multipart `file`, `title`, `original_title`, `subtype` (`movie`, `parody`, `synchro`), `description`, `tags`, `people`; answers `{"id","created"}`, plus `"described": true` when `people` came with a new movie |
 | `GET` `PUT` `DELETE` | `/api/v1/items/{id}/card` | the card image: `GET` says where it comes from (`t`, `x`, `y`, `s` as fractions, `custom`, `duration`); `PUT {"t","x","y","s"}` cuts the square; `DELETE` goes back to automatic |
 | `GET` | `/api/v1/items/{id}/frame?t=` | the still the square is cut from: a picture as it is, a video's frame at `t` seconds, an album's cover |
 | `POST` | `/api/v1/items/{id}/card/picture` | use an uploaded picture (multipart `file`) as the card image, or as an album's cover |
