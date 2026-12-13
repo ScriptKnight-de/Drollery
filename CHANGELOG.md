@@ -8,6 +8,7 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 ### Added
 - API: uploading a file can bring its title, description, tags and people along (`POST /api/v1/items`), and albums and movies take their people, so a client whose answer gets lost has not lost them.
 - API: changing a soundboard can say what it was changed from (`expected`); if the board holds something else by now, nothing is changed and the answer is 409. Made for the Android app, so a change made elsewhere is no longer overwritten.
+- Jobs: a queued job, and a running download, conversion or cut, can be cancelled on the Jobs page.
 
 ### Changed
 - **Local command AI models added in the web interface are off** until `allow_command_models = true` is set in `config.toml`. If you use one, add that line after updating. Commands written in `config.toml` itself are not affected.

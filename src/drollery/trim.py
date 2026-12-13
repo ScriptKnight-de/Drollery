@@ -82,6 +82,7 @@ def run(job: dict) -> None:
         if r.returncode != 0 or not out.exists() or out.stat().st_size == 0:
             raise TrimError((r.stderr or "").strip()[-800:] or f"ffmpeg ended with code {r.returncode}")
         stem = Path(item["original_name"] or item["title"]).stem or "clip"
+        pipeline._check_cancelled()                  # the last moment: after this the cut is added (and may replace the original)
         new_id, created = pipeline.import_file(out, f"{stem} (cut){ext}", source_url=item["source_url"] or "", title=title, tags=list(item["tags"]))
     if not created:
         raise TrimError("this cut is already in the library")

@@ -110,7 +110,9 @@ async def lifespan(app: FastAPI):
     scheduler = asyncio.create_task(_backup_scheduler(stop))
     yield
     stop.set()
+    pipeline.stop_tools()
     await asyncio.gather(supervisor, scheduler, return_exceptions=True)
+    pipeline.resume_tools()                                # every job has ended (the tests start the app many times in one process)
 
 
 # the interactive API docs are off: they would list every endpoint to anyone who can reach the port (the API is documented in the README)
@@ -692,7 +694,7 @@ def jobs_page(request: Request):
             with db.tx() as c:
                 tr = c.execute("SELECT title FROM tracks WHERE id=?", (json.loads(r["payload"]).get("track_id", 0),)).fetchone()
             r["label"] = f"{r['label']} · {tr['title']}" if tr else r["label"]
-    return render(request, "jobs.html", jobs=rows)
+    return render(request, "jobs.html", jobs=rows, cancellable=pipeline.CANCELLABLE)
 
 
 @app.get("/jobs/{job_id}/status", dependencies=[Depends(web_auth)])
@@ -717,6 +719,13 @@ def jobs_delete_failed():
     """Clear every failed job from the list (nothing is retried and no item is touched)."""
     n = db.delete_failed_jobs()
     return flash_redirect("/jobs", t("Deleted {n} failed job(s)", n=n) if n else t("There were no failed jobs"))
+
+
+@app.post("/jobs/{job_id}/cancel", dependencies=[Depends(web_auth)])
+def job_cancel(job_id: int):
+    if pipeline.cancel_job(job_id):
+        return flash_redirect("/jobs", t("Job cancelled"))
+    return flash_redirect("/jobs", t("That job can't be cancelled any more"), "error")
 
 
 @app.post("/jobs/{job_id}/delete", dependencies=[Depends(web_auth)])

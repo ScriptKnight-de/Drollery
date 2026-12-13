@@ -4,9 +4,11 @@ import hashlib
 import itertools
 import json
 import logging
+import os
 import mimetypes
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
 import threading
@@ -18,6 +20,7 @@ import httpx
 
 from . import accounts, aisettings, cookies, db, media, netguard, people, providers
 from .config import get_settings
+from .i18n import N_
 
 log = logging.getLogger("drollery")
 
@@ -310,6 +313,7 @@ def _save_direct(r: httpx.Response, td: Path) -> list[Path]:
     size = 0
     with dest.open("wb") as f:
         for chunk in itertools.chain([first], chunks):
+            _check_cancelled()                            # a direct download runs no program that could be stopped
             size += len(chunk)
             if size > limit:
                 raise providers.ProviderError("file exceeds max_upload_mb")
@@ -326,17 +330,102 @@ def _set_progress(job_id: int, percent: float | None) -> None:
         c.execute("UPDATE jobs SET progress=? WHERE id=?", (percent, job_id))
 
 
+# -------------------------------------------------------------- cancelling
+
+CANCELLABLE = ("fetch", "convert", "trim")       # running jobs that can be stopped: the long ones. A queued job of any kind can be
+CANCELLED = N_("Cancelled")
+_cancel_lock = threading.Lock()
+_cancelled: set[int] = set()                      # running jobs the person asked to stop
+_tools: dict[int, subprocess.Popen] = {}          # the program each job is running right now
+_stopping = threading.Event()                     # Drollery is shutting down: stopped jobs run again at the next start
+
+
+class Cancelled(providers.ProviderError):
+    final = True
+
+
+def _check_cancelled() -> None:
+    """Stop here when the job was cancelled, or Drollery is shutting down (whatever the stopped program left behind is no result)."""
+    if _stopping.is_set():
+        raise Stopping("Drollery is shutting down")
+    if getattr(_running, "job_id", None) in _cancelled:
+        raise Cancelled(CANCELLED)
+
+
+class Stopping(providers.ProviderError):
+    pass
+
+
+def _kill(proc: subprocess.Popen) -> None:
+    """End a program and what it started itself (yt-dlp runs ffmpeg and deno): it leads a process group of its own."""
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+def _start(cmd: list[str], **kwargs) -> subprocess.Popen:
+    """Start a program for the job of this thread, so that cancelling the job can stop it."""
+    job_id = getattr(_running, "job_id", None)
+    with _cancel_lock:
+        _check_cancelled()
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
+                                start_new_session=True, **kwargs)
+        if job_id:
+            _tools[job_id] = proc
+    return proc
+
+
+def cancel_job(job_id: int) -> bool:
+    """Stop a queued job, or a running download, conversion or cut. It ends up as failed ("Cancelled"), so it can be retried
+    or removed like any other. False when there is nothing that can be stopped."""
+    with _cancel_lock:
+        with db.tx() as c:
+            if c.execute("UPDATE jobs SET status='failed', error=?, updated_at=? WHERE id=? AND status='queued'",
+                         (CANCELLED, time.time(), job_id)).rowcount:
+                return True
+            row = c.execute("SELECT type, status FROM jobs WHERE id=?", (job_id,)).fetchone()
+        if row is None or row["status"] != "running" or row["type"] not in CANCELLABLE:
+            return False
+        _cancelled.add(job_id)
+        if job_id in _tools and _tools[job_id].poll() is None:
+            _kill(_tools[job_id])
+    return True
+
+
+def stop_tools() -> None:
+    """At shutdown: the programs have process groups of their own, so they do not get the signal that stops Drollery."""
+    with _cancel_lock:
+        _stopping.set()
+        for proc in _tools.values():
+            if proc.poll() is None:
+                _kill(proc)
+
+
+def resume_tools() -> None:
+    """After the last job has ended at shutdown, so that nothing is left over in this process."""
+    _stopping.clear()
+
+
 def _run_tool(cmd: list[str], timeout: int) -> subprocess.CompletedProcess:
     job_id = getattr(_running, "job_id", None)
+    proc = _start(cmd)
     if not job_id or cmd[0] != "yt-dlp":
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        try:
+            out, err = proc.communicate(timeout=timeout)
+        except BaseException:
+            _kill(proc)
+            proc.communicate()
+            _check_cancelled()
+            raise
+        _check_cancelled()
+        return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
     # yt-dlp for a fetch job: its output is read while it runs, so the percentage reaches the progress bar on the library page
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace")
     errors: list[str] = []
     reader = threading.Thread(target=lambda: errors.append(proc.stderr.read()), daemon=True)
     reader.start()
     timed_out = []
-    timer = threading.Timer(timeout, lambda: (timed_out.append(1), proc.kill()))
+    timer = threading.Timer(timeout, lambda: (timed_out.append(1), _kill(proc)))
     timer.start()
     out, shown = [], -1
     try:
@@ -351,6 +440,7 @@ def _run_tool(cmd: list[str], timeout: int) -> subprocess.CompletedProcess:
     finally:
         timer.cancel()
         reader.join(timeout=5)
+    _check_cancelled()
     if timed_out:
         raise subprocess.TimeoutExpired(cmd, timeout)
     return subprocess.CompletedProcess(cmd, proc.returncode, "".join(out), "".join(errors))
@@ -401,7 +491,7 @@ def job_convert(job: dict) -> None:
         cmd = ["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(src), "-map", "0:v:0", "-map", "0:a?", "-sn", "-dn",
                "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
                "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-movflags", "+faststart", "-progress", "pipe:1", "-nostats", str(out)]
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace")
+        proc = _start(cmd)
         errors: list[str] = []
         reader = threading.Thread(target=lambda: errors.append(proc.stderr.read()), daemon=True)
         reader.start()
@@ -415,6 +505,7 @@ def job_convert(job: dict) -> None:
                     _set_progress(job["id"], pct)
         proc.wait()
         reader.join(timeout=5)
+        _check_cancelled()
         if proc.returncode != 0 or not out.exists():
             raise ConvertError(("".join(errors).strip()[-800:]) or f"ffmpeg ended with code {proc.returncode}")
         dest = web_path(item)
@@ -446,14 +537,11 @@ def _refuse_audio_left_over(files: list[Path], meta: dict[Path, dict], stderr: s
 
 
 def job_fetch(job: dict) -> None:
-    _running.job_id = job.get("id")
     try:
         _fetch(job)
     except subprocess.TimeoutExpired:
         raise FetchError(f"the download took longer than fetch_timeout ({get_settings().fetch_timeout} s) and was stopped. "
                          "Raise fetch_timeout in config.toml for a big file or a slow site") from None
-    finally:
-        _running.job_id = None
 
 
 class FetchError(providers.ProviderError):
@@ -535,12 +623,14 @@ def _fetch(job: dict) -> None:
                     raise FetchError(
                         f"nothing downloadable found{hint}. yt-dlp: {err1 or '-'} | gallery-dl: {r.stderr.strip()[-1500:] or '-'}")
         imported, skipped = 0, []
+        _check_cancelled()                            # nothing is added to the library after a cancel
         for f in files[: s.fetch_max_files]:
             try:
                 media.guess(f.name)
             except media.MediaError:
                 skipped.append(f.name)
                 continue
+            _check_cancelled()
             d = meta.get(f, {})
             who = " ".join(str(x) for x in (d.get("uploader"), d.get("channel")) if x)
             desc = (d.get("description") or "")[:500]
@@ -626,13 +716,24 @@ HANDLERS = {"trim": job_trim, "fetch": job_fetch, "transcribe": job_transcribe, 
 def run_job(job: dict) -> None:
     s = get_settings()
     handler = HANDLERS.get(job["type"])
+    _running.job_id = job.get("id")
     try:
         if handler is None:
             raise providers.ProviderError(f"unknown job type {job['type']!r}")
         handler(job)
         db.finish_job(job["id"], None, s.job_max_attempts, job["attempts"])
     except Exception as e:  # noqa: BLE001 - a job must never crash the worker
+        if job["id"] in _cancelled:                  # whatever the stopped step raised, the reason is the cancel
+            db.finish_job(job["id"], CANCELLED, s.job_max_attempts, s.job_max_attempts)
+            return
+        if _stopping.is_set():                       # it stays "running" and is queued again at the next start
+            return
         log.warning("job %s (%s) failed: %s", job["id"], job["type"], e)
         db.finish_job(job["id"], f"{type(e).__name__}: {e}", s.job_max_attempts,
                       s.job_max_attempts if getattr(e, "final", False) else job["attempts"],
                       pause=300 if getattr(e, "transient", False) else 30)      # a busy service needs minutes, not seconds
+    finally:
+        _running.job_id = None
+        with _cancel_lock:                           # after the outcome is saved, so that no cancel is left over for a retry
+            _cancelled.discard(job["id"])
+            _tools.pop(job["id"], None)

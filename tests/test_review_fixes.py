@@ -1,13 +1,15 @@
 """Fixes after the second checklist review: proxies and secure cookies, API bodies, one-time codes, command models, cancelling
 jobs, clean-up while running, and what a viewer may ask for."""
+import sys
+import threading
 import time
 
 import pytest
 
-from drollery import access, accounts, providers, security
+from drollery import access, accounts, db, pipeline, providers, security
 from drollery.config import Provider
 
-from conftest import PASSWORD
+from conftest import PASSWORD, pause_workers
 from test_api_tasks import png
 
 
@@ -83,3 +85,79 @@ def test_a_command_model_needs_the_opt_in_also_when_it_is_already_stored(client,
     with pytest.raises(providers.ProviderError, match="switched off"):
         providers.transcribe(Provider(type="command", command="echo {input}", ui_defined=True), tmp_path / "a.mp3")
     assert providers.transcribe(Provider(type="command", command="echo {input}"), tmp_path / "a.mp3")      # from config.toml
+
+
+# ------------------------------------------------------------ cancelling
+
+def _job(type_, payload="{}"):
+    with db.tx() as c:
+        return db.enqueue(c, type_, None, payload)
+
+
+def _row(job_id):
+    with db.tx() as c:
+        return dict(c.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone())
+
+
+def test_a_queued_job_can_be_cancelled_and_retried(client, monkeypatch):
+    pause_workers(monkeypatch)
+    job = _job("describe")
+    assert f"/jobs/{job}/cancel" in client.get("/jobs").text
+    assert "Job cancelled" in client.post(f"/jobs/{job}/cancel").text
+    assert (_row(job)["status"], _row(job)["error"]) == ("failed", "Cancelled")
+    assert db.retry_job(job) and _row(job)["status"] == "queued"
+
+
+def test_cancelling_a_running_job_ends_its_program_and_the_ones_that_started(client, monkeypatch, tmp_path):
+    pause_workers(monkeypatch)
+    alive = tmp_path / "child-finished"
+    child = f"import time, pathlib; time.sleep(3); pathlib.Path({str(alive)!r}).write_text('x')"
+    parent = f"import subprocess, sys; subprocess.run([sys.executable, '-c', {child!r}])"
+    monkeypatch.setitem(pipeline.HANDLERS, "fetch", lambda job: pipeline._run_tool([sys.executable, "-c", parent], 60))
+    job = _job("fetch")
+    claimed = db.claim_job()
+    worker = threading.Thread(target=pipeline.run_job, args=(claimed,))
+    worker.start()
+    for _ in range(200):
+        if job in pipeline._tools:
+            break
+        time.sleep(0.02)
+    time.sleep(0.5)
+    started = time.time()
+    assert pipeline.cancel_job(job)
+    worker.join(timeout=10)
+    assert not worker.is_alive() and time.time() - started < 2
+    assert (_row(job)["status"], _row(job)["error"]) == ("failed", "Cancelled")
+    time.sleep(3.5)
+    assert not alive.exists() and job not in pipeline._cancelled and job not in pipeline._tools
+
+
+def test_a_finished_or_uncancellable_job_is_left_alone(client, monkeypatch):
+    pause_workers(monkeypatch)
+    job = _job("describe")
+    db.claim_job()
+    assert not pipeline.cancel_job(job) and _row(job)["status"] == "running"
+    db.finish_job(job, None, 3, 1)
+    assert not pipeline.cancel_job(job) and _row(job)["status"] == "done"
+
+
+# ------------------------------------------------------------ small things
+
+def test_a_job_stopped_by_a_shutdown_is_queued_again_at_the_next_start(client, monkeypatch):
+    pause_workers(monkeypatch)
+    monkeypatch.setitem(pipeline.HANDLERS, "fetch", lambda job: pipeline._run_tool([sys.executable, "-c", "import time; time.sleep(30)"], 60))
+    job = _job("fetch")
+    worker = threading.Thread(target=pipeline.run_job, args=(db.claim_job(),))
+    worker.start()
+    for _ in range(200):
+        if job in pipeline._tools:
+            break
+        time.sleep(0.02)
+    try:
+        pipeline.stop_tools()
+        worker.join(timeout=10)
+        assert not worker.is_alive() and _row(job)["status"] == "running"
+        db.init()
+        assert _row(job)["status"] == "queued"
+    finally:
+        pipeline.resume_tools()

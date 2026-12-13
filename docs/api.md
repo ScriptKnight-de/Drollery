@@ -54,7 +54,7 @@ audiobook) or `movie`.
 | `POST` | `/api/v1/items/{id}/process` | start the AI steps by hand: `{"step":"transcribe"}`, `{"step":"describe"}` (tags and description) or `{}`; answers `{"queued":[..],"busy"}` |
 | `GET` `POST` | `/api/v1/items/{id}/lookup` | albums and movies: `GET ?q=` lists matching releases or titles (`ref`, `title`, `by`, `year`, `note`); `POST {"ref","take":[..]}` takes over what is listed (title, details, cover, artist, tracks for albums; title, plot, details, poster for movies) |
 | `GET` | `/api/v1/jobs` | the state of the background queue |
-| `POST` | `/api/v1/jobs/{id}/retry` | run one failed job again (`409` if it isn't failed) |
+| `POST` | `/api/v1/jobs/{id}/retry` | run one failed job again (`409` if it isn't failed). A job cancelled in the web interface counts as failed |
 | `GET` | `/media/{id}`, `/thumb/{id}` | the file and its thumbnail. An album has `url: null`; use `/albums/{id}/track/{track}`, `/albums/{id}/cover` and `/albums/{id}/download` |
 
 Titles, tags and descriptions are your own text and are returned exactly as stored; error messages and the API itself
