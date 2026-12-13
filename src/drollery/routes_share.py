@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 
 from . import accounts, albums, db, movies, pipeline, shares
-from .deps import api_auth, client_ip, item_or_404, web_auth
+from .deps import api_auth, client_ip, item_or_404, json_body, web_auth
 from .i18n import t, tn
 from .web import flash_redirect, render, zip_response
 
@@ -288,7 +288,7 @@ def api_list_shares(request: Request, item_id: int):
 async def api_create_share(request: Request, item_id: int):
     """Body: {"expires_in": seconds or null for a permanent link, "label": "optional", "track_id": for an album: one track, else the whole album}."""
     item = item_or_404(item_id)
-    body = await request.json() if request.headers.get("content-length", "0") != "0" else {}
+    body = await json_body(request) if await request.body() else {}
     expires_in = body.get("expires_in")
     if expires_in is not None:
         if not isinstance(expires_in, int) or isinstance(expires_in, bool) or not shares.MIN_SECONDS <= expires_in <= shares.MAX_SECONDS:

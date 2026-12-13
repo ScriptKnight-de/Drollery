@@ -19,7 +19,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import __version__, accounts, albums, autobackup, boards, bulk, trim as trimming, db, i18n, library, media, movies, netguard, people, pipeline, shares, trash
 from .config import get_settings
-from .deps import LoginRequired, SetupRequired, api_auth, item_or_404, web_auth
+from .deps import LoginRequired, SetupRequired, api_auth, item_or_404, json_body, web_auth
 from .upload_redirect import UploadRedirects
 from .routes_auth import router as auth_router
 from .routes_boards import api as boards_api_router, router as boards_router
@@ -357,7 +357,7 @@ async def api_upload(file: UploadFile = File(...), title: str = Form(""), descri
 
 @app.post("/api/v1/ingest", dependencies=[Depends(api_auth)], status_code=202)
 async def api_ingest(request: Request):
-    body = await request.json()
+    body = await json_body(request)
     url = str(body.get("url", "")).strip()
     if not url.startswith(("http://", "https://")):
         raise HTTPException(422, "url must start with http:// or https://")
@@ -414,7 +414,7 @@ def api_people(q: str = "", limit: int = 12):
 
 @app.patch("/api/v1/items/{item_id}", dependencies=[Depends(api_auth)])
 async def api_patch(item_id: int, request: Request):
-    body = await request.json()
+    body = await json_body(request)
     item_or_404(item_id)
     with db.tx() as c:
         if "title" in body:
@@ -422,6 +422,8 @@ async def api_patch(item_id: int, request: Request):
         if "description" in body:
             c.execute("UPDATE items SET description=? WHERE id=?", (str(body["description"])[:2000], item_id))
         if "tags" in body:
+            if not isinstance(body["tags"], list):
+                raise HTTPException(422, "tags must be a list")
             db.set_user_tags(c, item_id, [str(t) for t in body["tags"]])
         if isinstance(body.get("people"), list):                  # exactly these people, by id (ids that do not exist are ignored)
             want = [p for p in body["people"] if isinstance(p, int) and not isinstance(p, bool)]
@@ -645,7 +647,7 @@ async def api_trim(item_id: int, request: Request):
     (plus "(cut)"), description, tags and people. With replace the original is deleted when the cut is made (it can still be brought
     back for a minute, in the web app). Answers {"job_id"}; the job's `payload` carries `result`, the new item's id, when it is done."""
     item = item_or_404(item_id)
-    body = await request.json()
+    body = await json_body(request)
     try:
         start, end = float(body["start"]), float(body["end"])
     except (KeyError, TypeError, ValueError):

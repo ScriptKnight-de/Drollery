@@ -19,6 +19,17 @@ def item_or_404(item_id: int) -> dict:
     return item
 
 
+async def json_body(request: Request) -> dict:
+    """The body of an API call, which has to be a JSON object; anything else is the caller's mistake (422), not a crash."""
+    try:
+        body = await request.json()
+    except ValueError:
+        raise HTTPException(422, "send a JSON object") from None
+    if not isinstance(body, dict):
+        raise HTTPException(422, "send a JSON object")
+    return body
+
+
 class LoginRequired(Exception):
     pass
 

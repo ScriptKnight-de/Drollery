@@ -13,7 +13,7 @@ from urllib.parse import quote
 
 from .i18n import t
 
-SCRYPT_N, SCRYPT_R, SCRYPT_P = 2 ** 14, 8, 1
+SCRYPT_N, SCRYPT_R, SCRYPT_P = 2 ** 14, 8, 5     # one of OWASP's scrypt settings: little memory (16 MB), five passes
 MIN_PASSWORD = 10
 
 
@@ -27,6 +27,11 @@ def hash_password(password: str) -> str:
     salt = os.urandom(16)
     dk = hashlib.scrypt(password.encode(), salt=salt, n=SCRYPT_N, r=SCRYPT_R, p=SCRYPT_P, dklen=32)
     return f"scrypt${SCRYPT_N}${SCRYPT_R}${SCRYPT_P}${_b64(salt)}${_b64(dk)}"
+
+
+def needs_rehash(stored: str) -> bool:
+    """Was this hash made with other settings than today's? Then it is redone at the next sign-in, while the password is at hand."""
+    return stored.split("$")[:4] != ["scrypt", str(SCRYPT_N), str(SCRYPT_R), str(SCRYPT_P)]
 
 
 def verify_password(password: str, stored: str) -> bool:

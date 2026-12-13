@@ -133,6 +133,8 @@ def login(request: Request, username: str = Form(""), password: str = Form("")):
         security.ip_throttle.fail(ip)
         return render(request, "login.html", status_code=401, form={"username": username}, error=t("Wrong username or password"))
     security.login_throttle.reset(key)
+    if security.needs_rehash(user["password_hash"]):
+        accounts.set_password(user["id"], password)
     if user["totp_enabled"]:
         token = accounts.create_session(user["id"], "pending", request.headers.get("user-agent", ""), ip)
         resp = RedirectResponse("/login/2fa", status_code=303)

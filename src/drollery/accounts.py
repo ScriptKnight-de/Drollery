@@ -267,9 +267,10 @@ def regenerate_backup_codes(user_id: int) -> list[str]:
     return codes
 
 
-def note_totp_step(user_id: int, step: int) -> None:
+def note_totp_step(user_id: int, step: int) -> bool:
+    """Use up a time step. False when it is used already, so of two requests with the same code only one gets in."""
     with db.tx() as c:
-        c.execute("UPDATE users SET totp_last_step=? WHERE id=? AND totp_last_step<?", (step, user_id, step))
+        return c.execute("UPDATE users SET totp_last_step=? WHERE id=? AND totp_last_step<?", (step, user_id, step)).rowcount > 0
 
 
 def use_backup_code(user_id: int, code: str) -> bool:
@@ -280,8 +281,9 @@ def use_backup_code(user_id: int, code: str) -> bool:
         if h not in codes:
             return False
         codes.remove(h)
-        c.execute("UPDATE users SET backup_codes=? WHERE id=?", (json.dumps(codes), user_id))
-    return True
+        # only if the list is still the one we read: a second request with the same code changes nothing
+        return c.execute("UPDATE users SET backup_codes=? WHERE id=? AND backup_codes=?",
+                         (json.dumps(codes), user_id, row["backup_codes"])).rowcount > 0
 
 
 def backup_codes_left(user: dict) -> int:
@@ -292,8 +294,7 @@ def check_second_factor(user: dict, code: str) -> bool:
     """Accept a current authenticator code (once) or an unused backup code."""
     step = security.totp_verify(user["totp_secret"], code, user["totp_last_step"])
     if step is not None:
-        note_totp_step(user["id"], step)
-        return True
+        return note_totp_step(user["id"], step)
     return use_backup_code(user["id"], code)
 
 

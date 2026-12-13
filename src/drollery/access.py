@@ -22,7 +22,7 @@ EDITOR_SETTINGS = ("shares", "tags", "duplicates")                 # everyone wh
 ADMIN_ONLY = ("/settings/shares/public-url", "/settings/shares/limits")   # server-wide choices on a page editors may see
 # pages that only make sense for someone who changes things (some of them ask other websites)
 EDIT_PAGES = re.compile(r"^(/albums/new|/movies/new|/people/new|/people/\d+/merge|/items/\d+/(card|frame)"
-                        r"|/(albums|movies)/\d+/lookup(/.*)?|/api/v1/items/\d+/shares)/?$")
+                        r"|/(albums|movies)/\d+/lookup(/.*)?|/api/v1/items/\d+/(shares|lookup))/?$")
 
 
 def can_edit(role: str) -> bool:

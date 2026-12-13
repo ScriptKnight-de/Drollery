@@ -12,7 +12,7 @@ from fastapi.responses import Response
 
 from . import albums, db, media, pipeline
 from .config import get_settings
-from .deps import api_auth, item_or_404, web_auth
+from .deps import api_auth, item_or_404, json_body, web_auth
 from . import i18n
 from .i18n import N_
 from .web import flash_redirect, jpeg_response, render
@@ -205,7 +205,7 @@ def api_card(item_id: int):
 async def api_set_card(item_id: int, request: Request):
     """{"t": seconds (video only), "x", "y", "s"}: cut the square and make it the card image."""
     item = _item(item_id)
-    body = await request.json()
+    body = await json_body(request)
     try:
         t, x, y, s = (float(body.get(k, d)) for k, d in (("t", 0.0), ("x", None), ("y", None), ("s", None)))
     except (TypeError, ValueError):

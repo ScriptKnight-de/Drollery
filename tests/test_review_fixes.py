@@ -1,9 +1,13 @@
 """Fixes after the second checklist review: proxies and secure cookies, API bodies, one-time codes, command models, cancelling
 jobs, clean-up while running, and what a viewer may ask for."""
+import time
 
-from drollery import accounts, security
+import pytest
+
+from drollery import access, accounts, security
 
 from conftest import PASSWORD
+from test_api_tasks import png
 
 
 # ------------------------------------------------------------ reverse proxy
@@ -33,3 +37,37 @@ def test_cookies_are_secure_on_the_https_public_address_and_nowhere_else(client)
     assert _cookies(chosen) and all("; secure" in c for c in _cookies(chosen))      # also cookies set without the request at hand
     at_home = client.post("/login", data=login, headers={"host": "nas:8080"}, follow_redirects=False)
     assert _cookies(at_home) and not any("; secure" in c for c in _cookies(at_home))      # http at home still signs in
+
+
+# ------------------------------------------------------------ accounts
+
+def test_an_old_password_hash_is_redone_at_sign_in(client, monkeypatch):
+    user = accounts.get_user_by_name("admin")
+    monkeypatch.setattr(security, "SCRYPT_P", 5)
+    assert security.needs_rehash(user["password_hash"])
+    client.post("/login", data={"username": "admin", "password": PASSWORD})
+    new = accounts.get_user_by_name("admin")["password_hash"]
+    assert new.split("$")[1:4] == ["16384", "8", "5"] and security.verify_password(PASSWORD, new)
+
+
+def test_a_one_time_code_counts_once_also_for_two_requests_at_once(client):
+    uid = accounts.get_user_by_name("admin")["id"]
+    secret = security.new_totp_secret()
+    codes = accounts.enable_2fa(uid, secret, 0)
+    seen_by_both = accounts.get_user(uid)                       # both requests read the account before either wrote
+    code = security._hotp(secret, int(time.time() // 30))
+    assert accounts.check_second_factor(seen_by_both, code) and not accounts.check_second_factor(seen_by_both, code)
+    assert accounts.use_backup_code(uid, codes[0]) and not accounts.use_backup_code(uid, codes[0])
+
+
+def test_a_viewer_cannot_start_an_online_lookup():
+    assert not access.allowed("viewer", "GET", "/api/v1/items/3/lookup")
+    assert access.allowed("editor", "GET", "/api/v1/items/3/lookup")
+
+
+@pytest.mark.parametrize("body", ["[1]", "{x", "7"])
+def test_the_api_says_422_to_a_body_that_is_not_an_object(client, body):
+    item = client.post("/api/v1/items", files={"file": ("a.png", png(5), "image/png")}).json()["id"]
+    for method, url in (("POST", f"/api/v1/items/{item}/shares"), ("POST", f"/api/v1/items/{item}/trim"), ("POST", "/api/v1/ingest"),
+                        ("PATCH", f"/api/v1/items/{item}"), ("PUT", f"/api/v1/items/{item}/card")):
+        assert client.request(method, url, content=body).status_code == 422, url

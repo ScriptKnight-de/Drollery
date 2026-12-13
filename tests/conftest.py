@@ -9,6 +9,7 @@ def _boot(tmp_path, monkeypatch):
     monkeypatch.setenv("DROLLERY_DATA", str(tmp_path))
     monkeypatch.delenv("DROLLERY_SETUP_CODE", raising=False)
     from drollery import config, security, shares
+    monkeypatch.setattr(security, "SCRYPT_P", 1)      # the tests sign in hundreds of times; the real cost has a test of its own
     config.get_settings.cache_clear()
     security.login_throttle.reset()
     security.ip_throttle.reset()
