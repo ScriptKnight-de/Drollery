@@ -57,14 +57,13 @@ volumes:
 
 The image is published with these tags: `latest` (the newest version on the main branch), a release number such as
 `0.31.0` (that exact release), and `0.31` (the newest `0.31.x`). To stay on one release, use its number, for example
-`ghcr.io/scriptknight-de/drollery:0.31.0`. The same image is also in the Forgejo registry as
-`forgejo.scriptknight.de/scriptknight/drollery`.
+`ghcr.io/scriptknight-de/drollery:0.31.0`.
 
 **Or use the project's Compose file**, which also gives you the optional Whisper container and the `.env` file. It pulls
 the same ready-made image:
 
 ```bash
-git clone https://forgejo.scriptknight.de/scriptknight/drollery.git
+git clone https://github.com/ScriptKnight-de/drollery.git
 cd drollery
 docker compose up -d               # add --build to build the image from this folder instead
 docker compose logs drollery       # shows your one-time setup code
@@ -265,8 +264,7 @@ For **Chrome** (and Edge, Brave and other Chromium browsers) and **Firefox**. It
 Add a title, description, tags and people before saving; tags and people are suggested from your library while you type. It
 speaks English and German.
 
-Download it from the releases page on [GitHub](https://github.com/ScriptKnight-de/drollery-clipper/releases) or
-[Forgejo](https://forgejo.scriptknight.de/scriptknight/drollery-clipper/releases) (the `.crx` for Chrome, Edge and Brave, the
+Download it from the releases page on [GitHub](https://github.com/ScriptKnight-de/drollery-clipper/releases) (the `.crx` for Chrome, Edge and Brave, the
 `.xpi` for Firefox), then open its options and enter your server's address and the key. Install steps for each browser are in
 its [README](https://github.com/ScriptKnight-de/drollery-clipper#readme). It needs Drollery 0.10 or newer.
 
@@ -288,8 +286,7 @@ The app for your phone (Android 8 or newer). It does what the website does, buil
 - **Make it yours:** light, dark or like the phone, the three styles, ten highlight colours, three card sizes, and the language
   (as the phone, English or Deutsch).
 
-Download the APK from the releases page on [GitHub](https://github.com/ScriptKnight-de/drollery-android/releases) or
-[Forgejo](https://forgejo.scriptknight.de/scriptknight/drollery-android/releases) and install it; an update installs over the
+Download the APK from the releases page on [GitHub](https://github.com/ScriptKnight-de/drollery-android/releases) and install it; an update installs over the
 old version and keeps your settings. Then enter your server's address (it must use `https://`; plain `http://` is accepted only
 for a server in your own network) and the key. A password manager such as Bitwarden can fill both. Some features need a newer
 server than others; the app's [README](https://github.com/ScriptKnight-de/drollery-android#readme) has the list, and the app says

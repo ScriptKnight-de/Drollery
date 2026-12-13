@@ -87,7 +87,7 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 ## [0.25.2] - 2026-12-11
 
 ### Changed
-- Documentation: screenshots of a demo library, a README that covers several users and links Drollery Clipper, and plain punctuation so that Forgejo no longer warns about ambiguous characters. The program itself is unchanged.
+- Documentation: screenshots of a demo library, a README that covers several users and links Drollery Clipper, and plain punctuation so that code viewers no longer warn about ambiguous characters. The program itself is unchanged.
 
 ## [0.25.1] - 2026-12-11
 
@@ -661,7 +661,7 @@ First public release.
 
 ### Distribution
 - A ready-made Docker image for `linux/amd64` and `linux/arm64` is built by CI and published to
-  `ghcr.io/scriptknight-de/drollery` (and the Forgejo registry): `latest`, the version (`0.1.0`) and the minor (`0.1`).
+  `ghcr.io/scriptknight-de/drollery`: `latest`, the version (`0.1.0`) and the minor (`0.1`).
 
 ### Hardening
 - Links to private, loopback and link-local addresses are not fetched by default (checked when a link is added, when the

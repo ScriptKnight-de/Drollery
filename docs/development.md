@@ -3,7 +3,7 @@
 ## Run it from source
 
 ```bash
-git clone https://forgejo.scriptknight.de/scriptknight/drollery.git && cd drollery
+git clone https://github.com/ScriptKnight-de/drollery.git && cd drollery
 uv venv && uv pip install -e '.[dev]'      # Python 3.11 or newer; ffmpeg must be on the PATH
 .venv/bin/pytest                           # the whole suite takes about a minute and a half
 DROLLERY_DATA=./data .venv/bin/uvicorn drollery.main:app --reload
@@ -52,11 +52,10 @@ A provider type is one function plus one line in the registry dict at the bottom
 
 1. **Tests** on every push to `main` and on every `v*` tag. The runner installs `ffmpeg`, and the job **fails if any test is
    skipped**, because the suite skips whatever needs ffmpeg when it is missing and would otherwise look green.
-2. **Builds and publishes the image** for `linux/amd64` and `linux/arm64` (so a Raspberry Pi can run it) to the Forgejo
-   registry (`forgejo.scriptknight.de/scriptknight/drollery`) and to GitHub Container Registry
-   (`ghcr.io/scriptknight-de/drollery`). A push to `main` gives `latest` and `sha-<commit>`; a tag `v1.2.3` gives `1.2.3`
+2. **Builds and publishes the image** for `linux/amd64` and `linux/arm64` (so a Raspberry Pi can run it) to GitHub
+   Container Registry (`ghcr.io/scriptknight-de/drollery`) and to the private registry of the CI server. A push to `main` gives `latest` and `sha-<commit>`; a tag `v1.2.3` gives `1.2.3`
    and `1.2`.
-3. **Publishes a release** on Forgejo and GitHub for a `v*` tag, with that version's section of `CHANGELOG.md` as the notes
+3. **Publishes a release** on GitHub (and on the CI server) for a `v*` tag, with that version's section of `CHANGELOG.md` as the notes
    (the GitHub step is skipped if that repository does not exist).
 
 Every Monday (and on demand: *Actions > build-image > Run workflow > rebuild*) it **rebuilds the newest release tag from
@@ -65,12 +64,13 @@ on a HIGH or CRITICAL vulnerability that already has a fix.
 
 ### One-time setup
 
-Add these secrets under *Settings > Actions > Secrets* of the repository (the same four the other projects use):
+Add the variable `REGISTRY` (the hostname of the CI server and its registry) under *Settings > Actions > Variables*, and
+these secrets under *Settings > Actions > Secrets* of the repository (the same four the other projects use):
 
 | Secret | What |
 |---|---|
-| `REGISTRY_USER` | the Forgejo user that owns the package (`scriptknight`) |
-| `REGISTRY_TOKEN` | a Forgejo access token with `write:package` and `write:repository` (releases) |
+| `REGISTRY_USER` | the user on the CI server that owns the package (`scriptknight`) |
+| `REGISTRY_TOKEN` | an access token of the CI server with `write:package` and `write:repository` (releases) |
 | `GH_USER` | the GitHub user that owns the repository (`ScriptKnight-de`) |
 | `GH_TOKEN` | a GitHub **classic** personal access token with `write:packages` and `repo` (GHCR does not take fine-grained tokens) |
 

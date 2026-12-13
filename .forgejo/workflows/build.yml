@@ -1,14 +1,17 @@
 # Tests the project, then builds the Docker image (linux/amd64 + linux/arm64, so it runs on a Raspberry Pi too) and
-# publishes it to the Forgejo registry and to GitHub Container Registry. On v* tags it also publishes a release on
-# Forgejo and GitHub, with the matching section of CHANGELOG.md as its notes.
+# publishes it to GitHub Container Registry and to the CI server's own registry. On v* tags it also publishes a release
+# on GitHub and on the CI server, with the matching section of CHANGELOG.md as its notes.
 #
 # Weekly (and on demand with rebuild=true) it rebuilds the newest release tag from scratch so the base image and the
 # Debian packages (ffmpeg!) are current; this re-publishes its version tags and then scans the result with Trivy (fails
 # on HIGH or CRITICAL vulnerabilities that have a fix).
 #
+# Required repository variable (Settings > Actions > Variables):
+#   REGISTRY        hostname of the CI server and its registry
+#
 # Required repository secrets (Settings > Actions > Secrets):
-#   REGISTRY_USER   Forgejo username that owns the package (scriptknight)
-#   REGISTRY_TOKEN  Forgejo access token with write:package and write:repository (releases)
+#   REGISTRY_USER   CI server username that owns the package (scriptknight)
+#   REGISTRY_TOKEN  CI server access token with write:package and write:repository (releases)
 #   GH_USER         GitHub username that owns the repo (ScriptKnight-de)
 #   GH_TOKEN        GitHub classic personal access token with scopes: write:packages, repo
 #                   (GHCR does not accept fine-grained tokens)
@@ -32,8 +35,8 @@ on:
         default: false
 
 env:
-  REGISTRY: forgejo.scriptknight.de
-  IMAGE: forgejo.scriptknight.de/scriptknight/drollery
+  REGISTRY: ${{ vars.REGISTRY }}
+  IMAGE: ${{ vars.REGISTRY }}/scriptknight/drollery
   GHCR_IMAGE: ghcr.io/scriptknight-de/drollery
   GH_REPO: ScriptKnight-de/drollery
 
@@ -114,7 +117,7 @@ jobs:
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
 
-      - name: Log in to Forgejo registry
+      - name: Log in to the CI server's registry
         uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
@@ -135,7 +138,7 @@ jobs:
           images: |
             ${{ env.IMAGE }}
             ${{ env.GHCR_IMAGE }}
-          # Link the GHCR package to the public GitHub repo (it would otherwise get the Forgejo URL)
+          # Link the GHCR package to the public GitHub repo (it would otherwise get the CI server's URL)
           labels: |
             org.opencontainers.image.source=https://github.com/${{ env.GH_REPO }}
             org.opencontainers.image.url=https://github.com/${{ env.GH_REPO }}
@@ -212,18 +215,18 @@ jobs:
           print(text)
           PY
 
-      - name: Publish Forgejo release
+      - name: Publish the CI server's release
         env:
           T: ${{ secrets.REGISTRY_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          api=https://forgejo.scriptknight.de/api/v1/repos/scriptknight/drollery
+          api=https://$REGISTRY/api/v1/repos/scriptknight/drollery
           if [ "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: token $T" "$api/releases/tags/$TAG")" = 200 ]; then
-            echo "Forgejo release $TAG already exists, skipping"; exit 0
+            echo "Release $TAG on the CI server already exists, skipping"; exit 0
           fi
           python3 -c 'import json;d=json.load(open("release.json"));d.pop("target_commitish",None);print(json.dumps(d))' > f.json
           curl -fsS -X POST -H "Authorization: token $T" -H "Content-Type: application/json" -d @f.json "$api/releases" >/dev/null
-          echo "Forgejo release $TAG created"
+          echo "Release $TAG created on the CI server"
 
       - name: Publish GitHub release
         env:

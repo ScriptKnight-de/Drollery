@@ -63,7 +63,7 @@ def test_the_tests_really_run_with_ffmpeg_and_a_skipped_test_fails_the_job():
 def test_the_image_is_built_for_amd64_and_arm64_and_published_to_both_registries():
     text, job = workflow(), job_text("image")
     assert "platforms: linux/amd64,linux/arm64" in job and "push: true" in job
-    assert "IMAGE: forgejo.scriptknight.de/scriptknight/drollery" in text
+    assert "IMAGE: ${{ vars.REGISTRY }}/scriptknight/drollery" in text
     assert "GHCR_IMAGE: ghcr.io/scriptknight-de/drollery" in text and "GH_REPO: ScriptKnight-de/drollery" in text
     assert "registry: ${{ env.REGISTRY }}" in job and "registry: ghcr.io" in job
     assert "DOCKER_HOST: tcp://dind:2375" in job                                            # the runner reaches docker through dind
@@ -136,7 +136,7 @@ def test_the_readme_tells_people_to_pull_the_image_the_workflow_publishes():
     ghcr = re.search(r"^  GHCR_IMAGE: (\S+)$", workflow(), re.M).group(1)
     version = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(), re.M).group(1)
     assert "docker run -d --name drollery" in readme and f"{ghcr}:latest" in readme and f"{ghcr}:{version}" in readme   # the example names the current release
-    assert f"`{version[:version.rfind('.')]}`" in readme and "forgejo.scriptknight.de/scriptknight/drollery" in readme    # and the tags are explained
+    assert f"`{version[:version.rfind('.')]}`" in readme and "forgejo" not in readme.lower()    # and the tags are explained; no private host
     docker = (ROOT / "Dockerfile").read_text()
     port = re.search(r"^EXPOSE (\d+)", docker, re.M).group(1)
     volume = re.search(r"^VOLUME (\S+)", docker, re.M).group(1)

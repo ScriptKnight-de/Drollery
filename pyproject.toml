@@ -33,9 +33,9 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://forgejo.scriptknight.de/scriptknight/drollery"
-Issues = "https://forgejo.scriptknight.de/scriptknight/drollery/issues"
-Changelog = "https://forgejo.scriptknight.de/scriptknight/drollery/src/branch/main/CHANGELOG.md"
+Repository = "https://github.com/ScriptKnight-de/drollery"
+Issues = "https://github.com/ScriptKnight-de/drollery/issues"
+Changelog = "https://github.com/ScriptKnight-de/drollery/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
