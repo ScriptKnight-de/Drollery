@@ -69,13 +69,17 @@ async def _supervise(stop: asyncio.Event) -> None:
 
 
 async def _backup_scheduler(stop: asyncio.Event) -> None:
-    """Once a minute: is an automatic backup due? (They are off until switched on under Settings > Backup.)"""
+    """Once a minute: clean up what has expired, and make an automatic backup when one is due (off until switched on under Settings > Backup)."""
     try:
         await asyncio.wait_for(stop.wait(), timeout=60)            # not while the app is still starting up
         return
     except asyncio.TimeoutError:
         pass
     while not stop.is_set():
+        try:
+            await asyncio.to_thread(db.purge_expired)
+        except Exception:  # noqa: BLE001 - the scheduler must not die
+            log.exception("the clean-up failed")
         try:
             await asyncio.to_thread(autobackup.tick)
         except Exception:  # noqa: BLE001 - the scheduler must not die

@@ -143,6 +143,16 @@ def test_a_finished_or_uncancellable_job_is_left_alone(client, monkeypatch):
 
 # ------------------------------------------------------------ small things
 
+def test_expired_sign_ins_are_removed_while_running(client):
+    uid = accounts.get_user_by_name("admin")["id"]
+    token = accounts.create_session(uid)
+    with db.tx() as c:
+        c.execute("UPDATE sessions SET expires_at=1 WHERE token_hash=?", (security.token_hash(token),))
+    db.purge_expired()
+    with db.tx() as c:
+        assert not c.execute("SELECT 1 FROM sessions WHERE token_hash=?", (security.token_hash(token),)).fetchone()
+
+
 def test_a_job_stopped_by_a_shutdown_is_queued_again_at_the_next_start(client, monkeypatch):
     pause_workers(monkeypatch)
     monkeypatch.setitem(pipeline.HANDLERS, "fetch", lambda job: pipeline._run_tool([sys.executable, "-c", "import time; time.sleep(30)"], 60))

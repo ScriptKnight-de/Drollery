@@ -8,6 +8,12 @@ services:
     build:
       context: .
     restart: unless-stopped
+    # The log holds visitors' IP addresses (share links too): keep at most three files of 10 MB instead of everything for ever
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     # Nothing in Drollery needs extra privileges: no Linux capabilities, and no way to gain any later.
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

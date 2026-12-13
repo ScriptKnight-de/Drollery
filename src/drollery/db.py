@@ -307,8 +307,18 @@ def init() -> None:
                 reindex(c, item_id)
         # jobs left 'running' by a crash/restart go back to the queue
         c.execute("UPDATE jobs SET status='queued' WHERE status='running'")
-        c.execute("DELETE FROM sessions WHERE expires_at < ?", (time.time(),))
-        c.execute("DELETE FROM jobs WHERE status='done' AND updated_at < ?", (time.time() - JOB_KEEP_DAYS * 86400,))     # the list of finished work is not kept for ever
+        _purge(c)
+
+
+def _purge(c: sqlite3.Connection) -> None:
+    c.execute("DELETE FROM sessions WHERE expires_at < ?", (time.time(),))
+    c.execute("DELETE FROM jobs WHERE status='done' AND updated_at < ?", (time.time() - JOB_KEEP_DAYS * 86400,))     # the list of finished work is not kept for ever
+
+
+def purge_expired() -> None:
+    """Drop what has outlived its keeping time: ended sign-ins and old finished jobs. Runs at start and then regularly."""
+    with tx() as c:
+        _purge(c)
 
 
 # ---------------------------------------------------------------- items

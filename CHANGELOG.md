@@ -14,6 +14,7 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 - **Local command AI models added in the web interface are off** until `allow_command_models = true` is set in `config.toml`. If you use one, add that line after updating. Commands written in `config.toml` itself are not affected.
 - Passwords are hashed with a higher cost; an account is upgraded at its next sign-in.
 - With an https public address set, signing in over plain http at that same host name no longer works (the cookie is Secure). Other addresses, such as the server's local one, are not affected.
+- Ended sign-ins and old finished jobs are removed while Drollery runs, not only at its start. The Compose file caps the container log at three files of 10 MB.
 
 ### Fixed
 - Behind a reverse proxy: how to set `FORWARDED_ALLOW_IPS`, so that one visitor's wrong passwords no longer lock out everyone. Needs uvicorn 0.31.
