@@ -48,6 +48,10 @@ concurrency:
 
 jobs:
   test:
+    # A release commit on main is skipped (image and release need this job): the run for its v* tag does all of it.
+    # Push the tag together with the commit. Block scalar because the text contains ": ".
+    if: >-
+      ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'chore: release')) }}
     runs-on: docker
     steps:
       - uses: actions/checkout@v4
