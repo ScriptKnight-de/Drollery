@@ -38,7 +38,7 @@ Issues = "https://github.com/ScriptKnight-de/drollery/issues"
 Changelog = "https://github.com/ScriptKnight-de/drollery/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "pytest-xdist>=3"]
 
 [build-system]
 requires = ["setuptools>=68"]

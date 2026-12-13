@@ -79,7 +79,7 @@ jobs:
           python3 -m venv .venv
           . .venv/bin/activate
           pip install -q -e ".[dev]"
-          pytest -q -rs 2>&1 | tee pytest.log
+          pytest -q -rs -n auto 2>&1 | tee pytest.log
           # A skipped test means a tool was missing and part of the project went untested: that must not look green.
           if grep -qE "[0-9]+ skipped" pytest.log; then
             echo "::error::some tests were skipped (is ffmpeg installed?)"

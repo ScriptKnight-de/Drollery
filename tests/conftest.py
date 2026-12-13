@@ -60,6 +60,7 @@ def client(tmp_path, monkeypatch):
     if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
         pytest.skip("ffmpeg/ffprobe required")
     _boot(tmp_path, monkeypatch)
+    pause_workers(monkeypatch)     # tests claim queued jobs themselves; a background worker must not get there first
     from fastapi.testclient import TestClient
     from drollery import accounts
     from drollery.main import app
