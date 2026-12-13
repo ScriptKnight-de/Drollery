@@ -1,8 +1,10 @@
 """Fixes after the second checklist review: proxies and secure cookies, API bodies, one-time codes, command models, cancelling
 jobs, clean-up while running, and what a viewer may ask for."""
+import json
 import sys
 import threading
 import time
+from pathlib import Path
 
 import pytest
 
@@ -11,6 +13,8 @@ from drollery.config import Provider
 
 from conftest import PASSWORD, pause_workers
 from test_api_tasks import png
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 # ------------------------------------------------------------ reverse proxy
@@ -153,6 +157,16 @@ def test_expired_sign_ins_are_removed_while_running(client):
         assert not c.execute("SELECT 1 FROM sessions WHERE token_hash=?", (security.token_hash(token),)).fetchone()
 
 
+def test_the_code_fields_load_the_script_that_sends_a_pasted_code(client):
+    assert "/static/otp.js" in client.get("/settings/security").text
+    assert "requestSubmit" in (ROOT / "src" / "drollery" / "static" / "otp.js").read_text()
+
+
+def test_the_settings_tabs_are_grouped(client):
+    page = client.get("/settings/profile").text
+    assert page.count('class="tabgroup"') == 3
+
+
 def test_a_job_stopped_by_a_shutdown_is_queued_again_at_the_next_start(client, monkeypatch):
     pause_workers(monkeypatch)
     monkeypatch.setitem(pipeline.HANDLERS, "fetch", lambda job: pipeline._run_tool([sys.executable, "-c", "import time; time.sleep(30)"], 60))
@@ -171,3 +185,11 @@ def test_a_job_stopped_by_a_shutdown_is_queued_again_at_the_next_start(client, m
         assert _row(job)["status"] == "queued"
     finally:
         pipeline.resume_tools()
+
+
+def test_a_share_page_sets_no_cookie(client):
+    item = client.post("/api/v1/items", files={"file": ("a.png", png(6), "image/png")}).json()["id"]
+    url = client.post(f"/api/v1/items/{item}/shares", json={}).json()["url"]
+    client.cookies.clear()
+    r = client.get(url[url.index("/s/"):])
+    assert r.status_code == 200 and "set-cookie" not in r.headers

@@ -126,8 +126,9 @@ app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 
 @app.get("/robots.txt", include_in_schema=False)
 def robots_txt():
-    """Crawlers are asked to stay away from everything: this is a private library (share pages also say noindex themselves)."""
-    return PlainTextResponse("User-agent: *\nDisallow: /\n")
+    """Crawlers are asked to stay away: this is a private library. Share links are the exception, because some messengers and
+    sites (X among them) only draw a preview when they may fetch the page. Those pages still say noindex."""
+    return PlainTextResponse("User-agent: *\nAllow: /s/\nDisallow: /\n")
 
 
 @app.get("/favicon.ico", include_in_schema=False)

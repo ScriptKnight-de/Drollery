@@ -1168,6 +1168,8 @@ MESSAGES = {
     "That job can't be cancelled any more": "Dieser Auftrag kann nicht mehr abgebrochen werden",
     "Cancelled": "Abgebrochen",
     "Cancel job {id}": "Auftrag {id} abbrechen",
+    "Account": "Konto",
+    "Server": "Server",
     "Start": "Anfang",
     "Start here": "Hier beginnen",
     "End": "Ende",

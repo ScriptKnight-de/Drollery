@@ -9,9 +9,10 @@ ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "src" / "drollery" / "static"
 
 
-def test_robots_txt_asks_every_crawler_to_stay_away(anon):
+def test_robots_txt_keeps_crawlers_out_of_everything_but_share_links(anon):
     r = anon.get("/robots.txt")
-    assert r.status_code == 200 and "Disallow: /" in r.text and r.headers["content-type"].startswith("text/plain")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/plain")
+    assert r.text == "User-agent: *\nAllow: /s/\nDisallow: /\n"
 
 
 def test_every_answer_says_noindex(client, anon):
