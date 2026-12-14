@@ -53,8 +53,11 @@ audiobook) or `movie`.
 | `POST` | `/api/v1/items/{id}/trim` | cut a clip or sound down to the part between `start` and `end` (seconds): `{"start","end","replace":false}`; the cut is made in the background (`{"job_id"}`) as a new item that keeps the title plus "(cut)", the description, tags and people; with `replace` the original is deleted when the cut is done and its soundboard entries move to the cut |
 | `POST` | `/api/v1/items/{id}/process` | start the AI steps by hand: `{"step":"transcribe"}`, `{"step":"describe"}` (tags and description) or `{}`; answers `{"queued":[..],"busy"}` |
 | `GET` `POST` | `/api/v1/items/{id}/lookup` | albums and movies: `GET ?q=` lists matching releases or titles (`ref`, `title`, `by`, `year`, `note`); `POST {"ref","take":[..]}` takes over what is listed (title, details, cover, artist, tracks for albums; title, plot, details, poster for movies) |
-| `GET` | `/api/v1/jobs` | the state of the background queue |
-| `POST` | `/api/v1/jobs/{id}/retry` | run one failed job again (`409` if it isn't failed). A job cancelled in the web interface counts as failed |
+| `GET` | `/api/v1/jobs` | the state of the background queue, newest first (`?limit=`, 200 at most). Each job has a `label` (the link or the item's title) and `cancellable`; `can_edit` says whether this key may act on jobs |
+| `POST` | `/api/v1/jobs/{id}/retry` | run one failed job again (`409` if it isn't failed). A cancelled job counts as failed |
+| `POST` | `/api/v1/jobs/{id}/cancel` | stop a queued job, or a running download, conversion or cut (`409` otherwise) |
+| `DELETE` | `/api/v1/jobs/{id}` | remove one failed job from the list (`409` if it isn't failed) |
+| `POST` | `/api/v1/jobs/retry-failed`, `/api/v1/jobs/delete-failed` | the same for every failed job; answers `{"retried":n}` or `{"deleted":n}` |
 | `GET` | `/media/{id}`, `/thumb/{id}` | the file and its thumbnail. An album has `url: null`; use `/albums/{id}/track/{track}`, `/albums/{id}/cover` and `/albums/{id}/download` |
 
 Titles, tags and descriptions are your own text and are returned exactly as stored; error messages and the API itself

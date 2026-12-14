@@ -51,6 +51,10 @@ def test_a_viewers_api_key_is_read_only(client):
     bare, auth = TestClient(app), {"Authorization": f"Bearer {token}"}
     assert bare.get(f"/api/v1/items/{item}", headers=auth).status_code == 200
     assert bare.delete(f"/api/v1/items/{item}", headers=auth).status_code == 403
+    assert bare.get("/api/v1/jobs", headers=auth).json()["can_edit"] is False
+    for path in ("/api/v1/jobs/retry-failed", "/api/v1/jobs/delete-failed", "/api/v1/jobs/1/cancel"):
+        assert bare.post(path, headers=auth).status_code == 403, path
+    assert bare.delete("/api/v1/jobs/1", headers=auth).status_code == 403
 
 
 def test_an_editor_changes_items_but_not_the_server(client):

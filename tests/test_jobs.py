@@ -496,3 +496,36 @@ def test_jobs_show_when_they_were_added_started_and_finished(client):
     assert "Started 2" in page and "Finished 2" not in page
     db.finish_job(job_id, None, 3, 1)
     assert "Finished 2" in client.get("/jobs").text
+
+
+def test_api_job_list_names_what_each_job_is_for(client):
+    item_id, described = make_failed_job(client, 1)
+    _, fetch = make_failed_job(client, 2, kind="fetch")
+    body = client.get("/api/v1/jobs").json()
+    jobs = {j["id"]: j for j in body["jobs"]}
+    assert body["can_edit"] is True
+    assert jobs[described]["label"] == client.get(f"/api/v1/items/{item_id}").json()["title"]
+    assert jobs[fetch]["label"] == "http://example.invalid/x.png" and jobs[fetch]["cancellable"] is False
+    assert "item_title" not in jobs[described]
+
+
+def test_api_cancel_and_delete_one_job(client):
+    with db.tx() as c:
+        c.execute("INSERT INTO jobs(type,item_id,payload,status,created_at,updated_at,run_after) VALUES ('describe',NULL,'{}','queued',?,?,4e9)", (time.time(), time.time()))
+        jid = c.execute("SELECT MAX(id) FROM jobs").fetchone()[0]
+    assert client.delete(f"/api/v1/jobs/{jid}").status_code == 409                  # only failed jobs can be removed
+    assert client.post(f"/api/v1/jobs/{jid}/cancel").json() == {"job_id": jid, "status": "failed"}
+    assert row(jid)["error"] == pipeline.CANCELLED
+    assert client.post(f"/api/v1/jobs/{jid}/cancel").status_code == 409
+    assert client.delete(f"/api/v1/jobs/{jid}").status_code == 204
+    assert client.delete(f"/api/v1/jobs/{jid}").status_code == 404
+    assert client.post("/api/v1/jobs/999999/cancel").status_code == 404
+
+
+def test_api_retry_and_delete_all_failed_jobs(client):
+    _, a = make_failed_job(client, 1)
+    assert client.post("/api/v1/jobs/retry-failed").json() == {"retried": 1}
+    with db.tx() as c:
+        c.execute("UPDATE jobs SET status='failed' WHERE id=?", (a,))
+    assert client.post("/api/v1/jobs/delete-failed").json()["deleted"] >= 1
+    assert a not in [j["id"] for j in client.get("/api/v1/jobs").json()["jobs"]]

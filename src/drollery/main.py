@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import __version__, accounts, albums, autobackup, boards, bulk, trim as trimming, db, i18n, library, media, movies, netguard, people, pipeline, shares, trash
+from . import __version__, access, accounts, albums, autobackup, boards, bulk, trim as trimming, db, i18n, library, media, movies, netguard, people, pipeline, shares, trash
 from .config import get_settings
 from .deps import LoginRequired, SetupRequired, api_auth, item_or_404, json_body, web_auth
 from .upload_redirect import UploadRedirects
@@ -464,11 +464,60 @@ def api_retry_job(job_id: int):
     return {"job_id": job_id, "status": "queued"}
 
 
-@app.get("/api/v1/jobs", dependencies=[Depends(api_auth)])
-def api_jobs(limit: int = 50):
+def _jobs(limit: int) -> list[dict]:
+    """The newest jobs, each with a `label` saying what it is for: the link being downloaded, or the item's title."""
     with db.tx() as c:
-        rows = c.execute("SELECT * FROM jobs ORDER BY id DESC LIMIT ?", (min(limit, 200),)).fetchall()
-    return {"jobs": [dict(r) for r in rows]}
+        rows = [dict(r) for r in c.execute(
+            "SELECT jobs.*, items.title AS item_title FROM jobs LEFT JOIN items ON items.id=jobs.item_id "
+            "ORDER BY jobs.id DESC LIMIT ?", (limit,))]
+        for r in rows:
+            r["label"] = json.loads(r["payload"]).get("url", "") if r["type"] == "fetch" else (r.pop("item_title") or "")
+            r.pop("item_title", None)
+            if r["type"] == "transcribe_track":                       # "Album title · Track title"
+                tr = c.execute("SELECT title FROM tracks WHERE id=?", (json.loads(r["payload"]).get("track_id", 0),)).fetchone()
+                r["label"] = f"{r['label']} · {tr['title']}" if tr else r["label"]
+    return rows
+
+
+@app.get("/api/v1/jobs", dependencies=[Depends(api_auth)])
+def api_jobs(request: Request, limit: int = 50):
+    rows = _jobs(max(0, min(limit, 200)))
+    for r in rows:
+        r["cancellable"] = r["status"] == "queued" or (r["status"] == "running" and r["type"] in pipeline.CANCELLABLE)
+    return {"jobs": rows, "can_edit": access.can_edit(request.state.user["role"])}
+
+
+@app.post("/api/v1/jobs/retry-failed", dependencies=[Depends(api_auth)])
+def api_retry_failed_jobs():
+    return {"retried": db.retry_failed_jobs()}
+
+
+@app.post("/api/v1/jobs/delete-failed", dependencies=[Depends(api_auth)])
+def api_delete_failed_jobs():
+    return {"deleted": db.delete_failed_jobs()}
+
+
+def _job_status(job_id: int) -> str:
+    with db.tx() as c:
+        row = c.execute("SELECT status FROM jobs WHERE id=?", (job_id,)).fetchone()
+    if row is None:
+        raise HTTPException(404, "job not found")
+    return row["status"]
+
+
+@app.post("/api/v1/jobs/{job_id}/cancel", dependencies=[Depends(api_auth)])
+def api_cancel_job(job_id: int):
+    status = _job_status(job_id)
+    if not pipeline.cancel_job(job_id):
+        raise HTTPException(409, f"this job can't be cancelled (it is {status})")
+    return {"job_id": job_id, "status": "failed"}
+
+
+@app.delete("/api/v1/jobs/{job_id}", dependencies=[Depends(api_auth)], status_code=204)
+def api_delete_job(job_id: int):
+    status = _job_status(job_id)
+    if not db.delete_failed_jobs(job_id):
+        raise HTTPException(409, f"only failed jobs can be deleted (this one is {status})")
 
 
 # --------------------------------------------------------------------- web
@@ -692,16 +741,7 @@ def item_convert_delete(item_id: int):
 
 @app.get("/jobs", dependencies=[Depends(web_auth)])
 def jobs_page(request: Request):
-    with db.tx() as c:
-        rows = [dict(r) for r in c.execute(
-            "SELECT jobs.*, items.title AS item_title FROM jobs LEFT JOIN items ON items.id=jobs.item_id "
-            "ORDER BY jobs.id DESC LIMIT 100")]
-    for r in rows:
-        r["label"] = json.loads(r["payload"]).get("url", "") if r["type"] == "fetch" else (r["item_title"] or "")
-        if r["type"] == "transcribe_track":                       # "Album title · Track title"
-            with db.tx() as c:
-                tr = c.execute("SELECT title FROM tracks WHERE id=?", (json.loads(r["payload"]).get("track_id", 0),)).fetchone()
-            r["label"] = f"{r['label']} · {tr['title']}" if tr else r["label"]
+    rows = _jobs(100)
     return render(request, "jobs.html", jobs=rows, cancellable=pipeline.CANCELLABLE)
 
 
