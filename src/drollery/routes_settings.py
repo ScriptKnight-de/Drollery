@@ -3,14 +3,14 @@ from __future__ import annotations
 
 import re
 import time
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import anyio.to_thread
 import segno
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 
-from . import access, autobackup, __version__, accounts, aisettings, backup, cookies, db, duplicates, i18n, imdb, pipeline, restore, security
+from . import access, autobackup, __version__, accounts, aisettings, backup, cookies, db, duplicates, i18n, imdb, pipeline, restore, security, timezones
 from .config import get_settings
 from .deps import web_auth
 from .i18n import t, tn
@@ -35,9 +35,20 @@ def index():
 
 # ---------------------------------------------------------------- profile
 
+def _zone_context() -> dict:
+    return {"zones": timezones.names(), "zone": timezones.chosen(), "server_zone": time.strftime("%Z") or "UTC",
+            "zone_now": timezones.now().strftime("%H:%M")}
+
+
+@router.post("/timezone")                  # admins only: every page and the backup schedule follow it (see access.py)
+def timezone_save(timezone: str = Form("")):
+    if not timezones.choose(timezone):
+        return flash_redirect("/settings/profile", t("That time zone does not exist"), "error")
+    return flash_redirect("/settings/profile", t("Time zone saved"))
+
 @router.get("/profile")
 def profile(request: Request):
-    return render(request, "settings_profile.html", tab="profile", me=_fresh(request), languages=i18n.languages())
+    return render(request, "settings_profile.html", tab="profile", me=_fresh(request), languages=i18n.languages(), **_zone_context())
 
 
 @router.post("/profile")
@@ -46,7 +57,7 @@ def profile_save(request: Request, email: str = Form(""), language: str = Form("
     request.state.user["language"] = language                 # the page that answers (even an error) already speaks it
     i18n.set_language(language or i18n.from_accept_language(request.headers.get("accept-language", "")))
     if email.strip() and ("@" not in email or " " in email.strip()):
-        return render(request, "settings_profile.html", status_code=422, tab="profile", languages=i18n.languages(),
+        return render(request, "settings_profile.html", status_code=422, tab="profile", languages=i18n.languages(), **_zone_context(),
                       me=_fresh(request) | {"email": email, "language": language}, error=t("That email address does not look right"))
     accounts.update_profile(_user(request)["id"], email)
     accounts.set_language(_user(request)["id"], language)
@@ -163,9 +174,9 @@ def about_page(request: Request):
 def _auto_context() -> dict:
     cfg, st = autobackup.config(), autobackup.status()
     return {"auto": cfg, "auto_status": st, "auto_list": autobackup.listing(), "auto_dir": str(autobackup.folder()),
-            "server_time": time.strftime("%H:%M"), "server_zone": time.strftime("%Z") or "UTC",
+            "zone_time": timezones.now().strftime("%H:%M"), "zone_name": timezones.abbreviation(),
             "auto_due": autobackup.is_due(),
-            "next_run": (autobackup.last_slot(datetime.now(), cfg["every"], cfg["hour"]) + timedelta(days=1 if cfg["every"] == "daily" else 7)).timestamp()}
+            "next_run": (autobackup.last_slot(timezones.now(), cfg["every"], cfg["hour"]) + timedelta(days=1 if cfg["every"] == "daily" else 7)).timestamp()}
 
 
 @router.get("/backup")

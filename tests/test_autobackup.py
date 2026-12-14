@@ -211,7 +211,7 @@ def test_the_page_offers_the_settings_the_list_and_the_actions(client):
     page = client.get("/settings/backup").text
     assert "Automatic backup" in page and str(get_settings().backups_dir) in page and "No automatic backup has been made yet" in page
     assert 'name="enabled"' in page and 'name="every"' in page and 'name="hour"' in page and 'name="kind"' in page and 'name="keep"' in page
-    assert "Server time, now" in page and "Back up now" in page
+    assert "Time zone of the app, now" in page and "Back up now" in page
     r = client.post("/settings/backup/auto", data={"enabled": "1", "every": "weekly", "hour": "5", "kind": "full", "keep": "4"})
     assert "Automatic backup saved" in r.text and autobackup.config() == {"enabled": True, "every": "weekly", "hour": 5, "kind": "full", "keep": 4}
     page = client.get("/settings/backup").text

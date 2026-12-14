@@ -83,6 +83,7 @@ These are fetched from PyPI or the operating system when you install or build it
 | python-multipart | uploads | Apache-2.0 |
 | httpx | outgoing requests | BSD-3-Clause |
 | segno | QR codes for two-factor setup | BSD-3-Clause |
+| tzdata | time zone names where the system has none | Apache-2.0 |
 | yt-dlp | downloading media from links | Unlicense |
 | gallery-dl | downloading image galleries from links | GPL-2.0-only |
 | FFmpeg (Debian package in the Docker image) | thumbnails, probing, audio splitting | LGPL/GPL, depending on the build |

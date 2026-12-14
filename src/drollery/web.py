@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from starlette.background import BackgroundTask
 
-from . import __version__, access, accounts, aisettings, i18n
+from . import __version__, access, accounts, aisettings, i18n, timezones
 from .config import get_settings
 
 BASE = Path(__file__).parent
@@ -67,10 +67,9 @@ PAGE = 40                       # tiles per page of the library (and of a person
 
 
 def _timestamp(value) -> str:
-    import time
     try:
-        return time.strftime("%Y-%m-%d %H:%M", time.localtime(int(value)))
-    except (TypeError, ValueError, OverflowError):
+        return timezones.at(int(value)).strftime("%Y-%m-%d %H:%M")
+    except (TypeError, ValueError, OverflowError, OSError):
         return "-"
 
 

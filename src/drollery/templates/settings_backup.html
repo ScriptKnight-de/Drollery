@@ -34,7 +34,7 @@
         <select name="every"><option value="daily" {{ "selected" if auto.every == "daily" }}>{{ _("Every day") }}</option><option value="weekly" {{ "selected" if auto.every == "weekly" }}>{{ _("Every week, on Sunday") }}</option></select></label>
       <label>{{ _("At") }}
         <select name="hour">{% for h in range(24) %}<option value="{{ h }}" {{ "selected" if auto.hour == h }}>{{ "%02d"|format(h) }}:00</option>{% endfor %}</select>
-        <span class="hint">{{ _("Server time, now {time} ({zone})", time=server_time, zone=server_zone) }}</span></label>
+        <span class="hint">{{ _("Time zone of the app, now {time} ({zone})", time=zone_time, zone=zone_name) }}</span></label>
     </div>
     <div class="duo">
       <label>{{ _("What to back up") }}

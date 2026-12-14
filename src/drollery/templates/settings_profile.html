@@ -13,4 +13,17 @@
   <label>{{ _("Email") }} <input type="email" name="email" value="{{ me.email }}" maxlength="200" autocomplete="email"><span class="hint">{{ _("Optional. Only shown here; Drollery never sends email") }}</span></label>
   <button class="btn primary" type="submit">{{ _("Save profile") }}</button>
 </form>
+{% if is_admin %}
+<form class="panel form narrow-form" method="post" action="/settings/timezone">
+  <h2>{{ _("Time zone") }}</h2>
+  <label>{{ _("Time zone") }}
+    <select name="timezone">
+      <option value="" {{ "selected" if not zone }}>{{ _("Server time ({zone})", zone=server_zone) }}</option>
+      {% for name in zones %}<option value="{{ name }}" {{ "selected" if zone == name }}>{{ name }}</option>{% endfor %}
+    </select>
+    <span class="hint">{{ _("For everyone: the times shown and the hour of the automatic backup. Now it is {time}", time=zone_now) }}</span>
+  </label>
+  <button class="btn primary" type="submit">{{ _("Save time zone") }}</button>
+</form>
+{% endif %}
 {% endblock %}

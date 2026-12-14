@@ -18,7 +18,7 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import accounts, backup
+from . import accounts, backup, timezones
 from .config import get_settings
 from .i18n import N_
 
@@ -141,7 +141,7 @@ def is_due(now: datetime | None = None) -> bool:
     cfg = config()
     if not cfg["enabled"]:
         return False
-    now = now or datetime.now()
+    now = now or timezones.now()
     st = status()
     slot = last_slot(now, cfg["every"], cfg["hour"]).timestamp()
     if st["last_ok"] is not None and st["last_ok"] >= slot:

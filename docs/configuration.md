@@ -33,6 +33,12 @@ DROLLERY_BIND=127.0.0.1             # only for a proxy on the same machine: nobo
 For a proxy on another machine, put that machine's address. Name only the proxy: whoever is trusted here can claim to be
 any visitor, so never use `*` while the port is open to the network.
 
+## Time zone
+
+Times are shown in the server's time, which in a container is UTC. An admin chooses another zone under **Settings >
+Profile**; it applies to everyone, and to the hour of the automatic backup. `TZ` in `.env` changes the server's own clock
+instead, and with it the dates in `metadata.json` and the year folders.
+
 ## `config.toml`
 
 On the first start Drollery copies its defaults to `config.toml` in the data volume. Edit that copy and restart:
