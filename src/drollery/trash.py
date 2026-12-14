@@ -30,6 +30,29 @@ def _root() -> Path:
     return get_settings().data_dir / "trash"
 
 
+def _content_root() -> Path:
+    """Where deleted files of the library wait: inside the library, which may be a disk of its own. Moving a large movie to the
+    data folder and back would copy all of it."""
+    return get_settings().library_dir / ".trash"
+
+
+def _kept(token: str, rel: str) -> Path:
+    """Where the file or folder `rel` (relative to the data folder) is held while it can still be undone."""
+    parts = Path(rel).parts
+    if parts and parts[0] == library.ROOT:
+        return _content_root().joinpath(token, *parts[1:])
+    return _root() / token / "files" / rel
+
+
+def _drop(token: str) -> None:
+    shutil.rmtree(_root() / token, ignore_errors=True)
+    shutil.rmtree(_content_root() / token, ignore_errors=True)
+    try:
+        _content_root().rmdir()                       # only succeeds when empty
+    except OSError:
+        pass
+
+
 def _files(item: dict) -> list[Path]:
     paths = [pipeline.web_path(item), pipeline.thumb_path(item), pipeline.card_path(item), pipeline.card_source_path(item)]
     if item.get("folder"):
@@ -61,20 +84,20 @@ def _purge_later(token: str) -> None:
 
 def purge_one(token: str) -> None:
     if _TOKEN.match(token):
-        shutil.rmtree(_root() / token, ignore_errors=True)
+        _drop(token)
 
 
 def purge_old(everything: bool = False) -> None:
     """Delete every batch that has outlived its undo time (with each new delete), or all of them (at start)."""
-    root = _root()
-    if not root.is_dir():
-        return
-    for folder in root.iterdir():
-        try:
-            if everything or time.time() - folder.stat().st_mtime > UNDO_SECONDS:
-                shutil.rmtree(folder, ignore_errors=True)
-        except OSError:
-            pass
+    for root in (_root(), _content_root()):
+        if not root.is_dir():
+            continue
+        for folder in list(root.iterdir()):
+            try:
+                if everything or time.time() - folder.stat().st_mtime > UNDO_SECONDS:
+                    _drop(folder.name)
+            except OSError:
+                pass
 
 
 def delete(items: list[dict]) -> str:
@@ -103,7 +126,7 @@ def delete(items: list[dict]) -> str:
                     rel = path.relative_to(data_dir)
                 except ValueError:
                     continue
-                target = folder / "files" / rel
+                target = _kept(token, str(rel))
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.move(str(path), str(target))
                 entry["files"].append(str(rel))
@@ -145,12 +168,12 @@ def restore(token: str) -> int:
             except Exception:                                                # the same file was added again, or the id is taken: leave this one out
                 continue
             for rel in entry["files"]:
-                source = folder / "files" / rel
+                source = _kept(token, rel)
                 target = data_dir / rel
                 if source.exists() and not target.exists():
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.move(str(source), str(target))
             library.sync(item["id"])
             back += 1
-        shutil.rmtree(folder, ignore_errors=True)
+        _drop(token)
     return back

@@ -33,7 +33,10 @@ services:
       DROLLERY_DATA: /data
       TMPDIR: /data/tmp
     volumes:
-      - drollery-data:/data
+      # Everything Drollery keeps: config.toml, the database, thumbnails and the library. DROLLERY_DATA_DIR in .env puts a
+      # folder of your own here instead of the Docker volume (create it first, owned by user 1000). To have only your files
+      # in a folder on this machine and leave the rest in the volume, see docker-compose.content.yml.
+      - ${DROLLERY_DATA_DIR:-drollery-data}:/data
     extra_hosts:
       - "host.docker.internal:host-gateway"   # reach an Ollama/whisper server running on the Docker host
 

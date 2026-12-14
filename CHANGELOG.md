@@ -6,10 +6,7 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 ## Unreleased
 
 - **Time zone:** admins choose the time zone under Settings > Profile. It applies to the times shown and to the hour of the automatic backup.
-- **Fixed:** on phones and tablets the footer links, the header labels (in German) and the buttons of the Jobs page made the page wider than the screen.
-
-## Unreleased
-
+- **Content apart from configuration:** `docker-compose.content.yml` keeps your files in a folder on the machine. `DROLLERY_DATA_DIR` replaces the data volume with a folder.
 - **Fixed:** on phones and tablets the footer links, the header labels (in German) and the buttons of the Jobs page made the page wider than the screen.
 
 ## [Unreleased]

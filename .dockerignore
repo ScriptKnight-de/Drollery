@@ -6,3 +6,5 @@ data
 __pycache__
 tests
 .venv
+content
+config

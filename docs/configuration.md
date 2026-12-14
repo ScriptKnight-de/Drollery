@@ -33,6 +33,43 @@ DROLLERY_BIND=127.0.0.1             # only for a proxy on the same machine: nobo
 For a proxy on another machine, put that machine's address. Name only the proxy: whoever is trusted here can claim to be
 any visitor, so never use `*` while the port is open to the network.
 
+## Content and configuration apart
+
+By default one Docker volume holds everything. `docker-compose.content.yml` puts your files (`library/`, with their
+`metadata.json`) in a folder on the machine, and leaves `config.toml`, the database, thumbnails and browser-friendly copies
+of videos in the volume. New items are first stored in the volume and then moved, so keep room there for your largest file.
+Restoring a backup unpacks all of it in the volume before the files move, so a restore needs room there for the whole
+backup.
+
+This needs Drollery newer than 0.31.0. Until that is released, build the image yourself: `docker compose up -d --build`.
+
+On a fresh install:
+
+```bash
+mkdir -p content && sudo chown 1000:1000 content          # Drollery runs as user 1000
+echo "COMPOSE_FILE=docker-compose.yml:docker-compose.content.yml" >> .env
+docker compose up -d --build
+```
+
+On an install that already holds files, copy them out **before** the new folder is mounted, which would otherwise hide
+them (make a backup first):
+
+```bash
+docker compose stop drollery
+mkdir -p content
+docker compose cp -a drollery:/data/library/. ./content/
+sudo chown -R 1000:1000 content
+echo "COMPOSE_FILE=docker-compose.yml:docker-compose.content.yml" >> .env
+docker compose up -d --build
+```
+
+Check that your items open. The old copy stays in the volume, hidden behind the folder, until you delete it.
+`DROLLERY_CONTENT_DIR` in `.env` names another folder, for example on a second disk. **Settings > Backup** covers both
+places; a copy of the volume alone does not include your files any more.
+
+`DROLLERY_DATA_DIR` in `.env` replaces the volume itself with a folder (also owned by user 1000). Setting it on an existing
+install starts with an empty library unless you copy the volume's contents into it first.
+
 ## Time zone
 
 Times are shown in the server's time, which in a container is UTC. An admin chooses another zone under **Settings >

@@ -66,7 +66,22 @@ def _move(source: Path, target: Path) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists():
         raise FileExistsError(f"{target} is already there")
-    shutil.move(str(source), str(target))
+    if source.stat().st_dev == target.parent.stat().st_dev:
+        shutil.move(str(source), str(target))
+        return
+    # The library can be a disk of its own (docker-compose.content.yml): then moving means copying. Copy under a temporary
+    # name first, so that an interrupted copy never sits where the finished one belongs.
+    part = target.with_name(f".{target.name}.part")
+    if part.is_dir():
+        shutil.rmtree(part)
+    if source.is_dir():
+        shutil.copytree(source, part)
+        os.replace(part, target)
+        shutil.rmtree(source)
+    else:
+        shutil.copy2(source, part)
+        os.replace(part, target)
+        source.unlink()
 
 
 def prune(folder: Path) -> None:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import json
 import logging
 import secrets
@@ -100,6 +101,8 @@ def _announce_setup() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     s = get_settings()
+    if not os.access(s.library_dir, os.W_OK):              # a host folder mounted for the library that Docker made as root
+        raise RuntimeError(f"Drollery cannot write to {s.library_dir}. It runs as user 1000: chown 1000:1000 the folder mounted there")
     db.init()
     trash.purge_old(everything=True)                       # a restart forgets the timers: nothing deleted stays around
     for old in s.tmp_dir.iterdir():

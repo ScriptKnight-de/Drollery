@@ -318,7 +318,9 @@ files that can be made again are kept in separate folders.
 
 **Where is everything?** In the Docker volume `drollery-data`, or `drollery_drollery-data` if you built it yourself (check
 the exact name with `docker volume ls`): the database, your files (`library/`), thumbnails, card pictures and `config.toml`. The volume keeps your data
-when you update or rebuild the container. In the commands below, use your volume's name if it differs.
+when you update or rebuild the container. In the commands below, use your volume's name if it differs. To keep your files in a
+folder on the machine, apart from the configuration and database, see
+[Content and configuration apart](docs/configuration.md#content-and-configuration-apart).
 
 **Back it up** (do this before big changes, and now and then):
 

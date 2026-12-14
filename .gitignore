@@ -8,3 +8,5 @@ dist/
 data/
 .env
 graphify-out/
+content/
+config/

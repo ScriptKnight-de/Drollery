@@ -48,7 +48,8 @@ def sizes() -> dict:
     s = get_settings()
     total = 0
     for name in CONTENT_DIRS:
-        for root, _dirs, files in os.walk(s.data_dir / name):
+        for root, dirs, files in os.walk(s.data_dir / name):
+            dirs[:] = [d for d in dirs if d != ".trash"]        # deleted items waiting for an undo
             for f in files:
                 try:
                     total += os.lstat(os.path.join(root, f)).st_size
@@ -89,7 +90,7 @@ def _add_tree(tar: tarfile.TarFile, base: Path, name: str) -> None:
         return
     tar.add(top, arcname=name, recursive=False)
     for root, dirs, files in os.walk(top):
-        dirs.sort()
+        dirs[:] = sorted(d for d in dirs if d != ".trash")      # deleted items waiting for an undo
         for entry in sorted(dirs) + sorted(files):
             path = Path(root) / entry
             if path.is_symlink():

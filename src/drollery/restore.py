@@ -153,7 +153,7 @@ def restore(fileobj, apply: bool = True) -> Summary:
                 raise RestoreError(N_("This library already has an account, so nothing is restored over it"))
             for name in CONTENT_DIRS:
                 folder = s.data_dir / name
-                if folder.exists() and any(folder.iterdir()):
+                if folder.exists() and any(p.name not in (".trash", "lost+found") for p in folder.iterdir()):   # a fresh disk has lost+found
                     raise RestoreError(N_("This data folder already holds files, so nothing is restored into it"))
         staging = s.data_dir / f".restore-{uuid.uuid4().hex[:12]}"
         staging.mkdir(parents=True)
@@ -167,6 +167,11 @@ def restore(fileobj, apply: bool = True) -> Summary:
                     return _summary(con, staging)
                 finally:
                     con.close()
+            content = staging / "library"            # may move to a disk of its own: is there room on that one?
+            if content.is_dir() and s.library_dir.is_dir() and s.library_dir.stat().st_dev != staging.stat().st_dev:
+                size = sum(p.stat().st_size for p in content.rglob("*") if p.is_file())
+                if size > shutil.disk_usage(s.library_dir).free - MARGIN:
+                    raise RestoreError(N_("There is not enough free disk space to unpack this backup"))
             # --- from here on things are put in place: the database first (one SQLite operation), then the folders
             source = sqlite3.connect(f"file:{staging / 'drollery.db'}?mode=ro", uri=True)
             try:
@@ -181,9 +186,10 @@ def restore(fileobj, apply: bool = True) -> Summary:
                 source.close()
             for name in CONTENT_DIRS:
                 staged, target = staging / name, s.data_dir / name
-                if staged.exists():
-                    shutil.rmtree(target, ignore_errors=True)          # the empty folder the server made
-                    os.replace(staged, target)
+                if staged.exists():                                    # its contents, not the folder: that may be a mount point
+                    target.mkdir(parents=True, exist_ok=True)
+                    for child in staged.iterdir():
+                        shutil.move(str(child), str(target / child.name))
             for name in CONTENT_DIRS:
                 (s.data_dir / name).mkdir(parents=True, exist_ok=True)
             if (staging / "config.toml").exists():

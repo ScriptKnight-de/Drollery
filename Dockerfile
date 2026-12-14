@@ -16,7 +16,7 @@ COPY pyproject.toml README.md ./
 COPY src ./src
 RUN pip install --no-cache-dir .
 
-RUN useradd -u 1000 -m drollery && mkdir /data && chown drollery /data
+RUN useradd -u 1000 -m drollery && mkdir -p /data/library && chown -R drollery /data
 USER drollery
 ENV DROLLERY_DATA=/data HOME=/data/.home XDG_CACHE_HOME=/data/.cache
 VOLUME /data
