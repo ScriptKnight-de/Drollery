@@ -8,27 +8,9 @@ without any account at a big company.
 
 [Get started](#get-started) | [A quick tour](#a-quick-tour) | [How do I...?](#how-do-i) | [Browser extension and Android app](#browser-extension-and-android-app) | [Looking after your library](#looking-after-your-library) | [Troubleshooting](#troubleshooting) | [Privacy](#privacy) | [For developers](#for-developers)
 
-![The library with pictures, clips, sounds and albums as cards](docs/screenshots/library-top.jpg)
-
-<table>
-<tr>
-<td align="center" width="50%"><img src="docs/screenshots/item-video.jpg" alt="The page of a video clip with player, buttons, tags and details"><br><sub>A clip with its tags and details</sub></td>
-<td align="center" width="50%"><img src="docs/screenshots/filter-sounds.jpg" alt="Sounds shown as big round buttons"><br><sub>Sounds play like a soundboard</sub></td>
-</tr>
-<tr>
-<td align="center" width="50%"><img src="docs/screenshots/theme-dark.jpg" alt="The library in dark mode"><br><sub>Dark mode</sub></td>
-<td align="center" width="50%"><img src="docs/screenshots/theme-pixel.jpg" alt="The library in the Pixel style"><br><sub>The Pixel style</sub></td>
-</tr>
-</table>
-<table>
-<tr>
-<td align="center" width="33%"><img src="docs/screenshots/mobile-library.jpg" alt="The library on a phone"><br><sub>On a phone</sub></td>
-<td align="center" width="33%"><img src="docs/screenshots/mobile-item.jpg" alt="An item on a phone"><br><sub>One item</sub></td>
-<td align="center" width="34%"><img src="docs/screenshots/share-panel.jpg" alt="The share panel with a link and the apps to send it to"><br><sub>Share with a link</sub></td>
-</tr>
-</table>
-
-All pictures show a made-up demo library. More of them: [all screenshots](docs/screenshots.md).
+<p align="center">
+  <a href="docs/screenshots/library-top.jpg"><img src="docs/screenshots/library-top.jpg" alt="The library with pictures, clips, sounds and albums as cards" width="600"></a>
+</p>
 
 ## What you can do with it
 
@@ -48,6 +30,16 @@ All pictures show a made-up demo library. More of them: [all screenshots](docs/s
 - **Tidy up:** a duplicate finder spots the same picture or clip saved twice.
 - **Stay in control:** no tracking, no ads, no cloud. AI help (naming, tagging, transcription) is optional and runs only
   where you point it.
+
+<p align="center">
+  <a href="docs/screenshots/filter-sounds.jpg"><img src="docs/screenshots/filter-sounds.jpg" alt="Sounds play like a soundboard" title="Sounds play like a soundboard" height="130"></a>
+  <a href="docs/screenshots/theme-dark.jpg"><img src="docs/screenshots/theme-dark.jpg" alt="Dark mode" title="Dark mode" height="130"></a>
+  <a href="docs/screenshots/theme-pixel.jpg"><img src="docs/screenshots/theme-pixel.jpg" alt="The Pixel style" title="The Pixel style" height="130"></a>
+  <a href="docs/screenshots/mobile-library.jpg"><img src="docs/screenshots/mobile-library.jpg" alt="The library on a phone" title="The library on a phone" height="130"></a>
+  <a href="docs/screenshots/mobile-item.jpg"><img src="docs/screenshots/mobile-item.jpg" alt="An item on a phone" title="An item on a phone" height="130"></a>
+  <a href="docs/screenshots/share-panel.jpg"><img src="docs/screenshots/share-panel.jpg" alt="Share with a link" title="Share with a link" height="130"></a>
+  <br><sub>Click a picture to enlarge it. All of them show a made-up demo library; more in <a href="docs/screenshots.md">all screenshots</a>.</sub>
+</p>
 
 ## Get started
 
