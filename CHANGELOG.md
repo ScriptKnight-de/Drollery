@@ -5,6 +5,8 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-14
+
 ### Added
 - **Time zone:** admins choose the time zone under Settings > Profile. It applies to the times shown and to the hour of the automatic backup.
 - **Content apart from configuration:** `docker-compose.content.yml` keeps your files in a folder on the machine. `DROLLERY_DATA_DIR` replaces the data volume with a folder.

@@ -11,7 +11,7 @@ Copy `.env.example` to `.env` and fill in what you use. Every line is optional.
 |---|---|
 | `DROLLERY_PORT` | the port the web interface is published on (default `8080`) |
 | `DROLLERY_BIND` | the host address the port is published on (default `0.0.0.0`, all interfaces; use `127.0.0.1` when a reverse proxy on the same machine is the only way in) |
-| `DROLLERY_IMAGE` | the image `docker compose up -d` pulls (default `ghcr.io/scriptknight-de/drollery:latest`); pin a release such as `ghcr.io/scriptknight-de/drollery:0.31.0`. `docker compose up -d --build` builds from the folder instead |
+| `DROLLERY_IMAGE` | the image `docker compose up -d` pulls (default `ghcr.io/scriptknight-de/drollery:latest`); pin a release such as `ghcr.io/scriptknight-de/drollery:0.32.0`. `docker compose up -d --build` builds from the folder instead |
 | `DROLLERY_SETUP_CODE` | choose your own first-run setup code instead of the generated one |
 | `DROLLERY_COOKIE_SECURE` | set to `1` when the site is served over HTTPS, so cookies are marked Secure. Not needed when a trusted proxy says so, or when you browse the https address set as public address |
 | `FORWARDED_ALLOW_IPS` | behind a reverse proxy: the address or network the proxy connects from, see [Behind a reverse proxy](#behind-a-reverse-proxy) |
@@ -41,14 +41,14 @@ of videos in the volume. New items are first stored in the volume and then moved
 Restoring a backup unpacks all of it in the volume before the files move, so a restore needs room there for the whole
 backup.
 
-This needs Drollery newer than 0.31.0. Until that is released, build the image yourself: `docker compose up -d --build`.
+This needs Drollery 0.32.0 or newer: run `docker compose pull` first if you have an older image.
 
 On a fresh install:
 
 ```bash
 mkdir -p content && sudo chown 1000:1000 content          # Drollery runs as user 1000
 echo "COMPOSE_FILE=docker-compose.yml:docker-compose.content.yml" >> .env
-docker compose up -d --build
+docker compose up -d
 ```
 
 On an install that already holds files, copy them out **before** the new folder is mounted, which would otherwise hide
@@ -60,7 +60,7 @@ mkdir -p content
 docker compose cp -a drollery:/data/library/. ./content/
 sudo chown -R 1000:1000 content
 echo "COMPOSE_FILE=docker-compose.yml:docker-compose.content.yml" >> .env
-docker compose up -d --build
+docker compose up -d
 ```
 
 Check that your items open. The old copy stays in the volume, hidden behind the folder, until you delete it.

@@ -4,7 +4,7 @@
 #   echo "COMPOSE_FILE=docker-compose.yml:docker-compose.content.yml" >> .env
 #   docker compose up -d
 #
-# Needs Drollery newer than 0.31.0: until that is released, start with `docker compose up -d --build`.
+# Needs Drollery 0.32.0 or newer: run `docker compose pull` first if you have an older image.
 #
 # Already using Drollery? Copy your files out FIRST, or they are hidden behind the new folder: see "Content and
 # configuration apart" in docs/configuration.md.
