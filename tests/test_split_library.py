@@ -68,6 +68,7 @@ def test_a_backup_restores_into_a_library_on_another_disk(tmp_path, monkeypatch,
     if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
         pytest.skip("ffmpeg/ffprobe required")
     data = make_backup(tmp_path, monkeypatch)
+    monkeypatch.setattr(restore, "MARGIN", 0)        # /dev/shm in a container is smaller than the margin kept free
     there = Path(tempfile.mkdtemp(dir="/dev/shm"))
     try:
         (tmp_path / "target").mkdir()
