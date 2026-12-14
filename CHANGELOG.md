@@ -5,6 +5,8 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-14
+
 ### Added
 - API: jobs can be cancelled and deleted, and all failed ones retried or cleared, so the Android app can offer what the Jobs page does. The job list names what each job is for.
 
