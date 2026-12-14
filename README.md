@@ -8,6 +8,28 @@ without any account at a big company.
 
 [Get started](#get-started) | [A quick tour](#a-quick-tour) | [How do I...?](#how-do-i) | [Browser extension and Android app](#browser-extension-and-android-app) | [Looking after your library](#looking-after-your-library) | [Troubleshooting](#troubleshooting) | [Privacy](#privacy) | [For developers](#for-developers)
 
+![The library with pictures, clips, sounds and albums as cards](docs/screenshots/library-top.jpg)
+
+<table>
+<tr>
+<td align="center" width="50%"><img src="docs/screenshots/item-video.jpg" alt="The page of a video clip with player, buttons, tags and details"><br><sub>A clip with its tags and details</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/filter-sounds.jpg" alt="Sounds shown as big round buttons"><br><sub>Sounds play like a soundboard</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="docs/screenshots/theme-dark.jpg" alt="The library in dark mode"><br><sub>Dark mode</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/theme-pixel.jpg" alt="The library in the Pixel style"><br><sub>The Pixel style</sub></td>
+</tr>
+</table>
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/screenshots/mobile-library.jpg" alt="The library on a phone"><br><sub>On a phone</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/mobile-item.jpg" alt="An item on a phone"><br><sub>One item</sub></td>
+<td align="center" width="34%"><img src="docs/screenshots/share-panel.jpg" alt="The share panel with a link and the apps to send it to"><br><sub>Share with a link</sub></td>
+</tr>
+</table>
+
+All pictures show a made-up demo library. More of them: [all screenshots](docs/screenshots.md).
+
 ## What you can do with it
 
 - **Collect anything funny:** pictures, GIFs, video clips, sound effects, whole music albums and audiobooks, and movies
