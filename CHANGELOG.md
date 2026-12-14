@@ -3,6 +3,10 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com), and the project
 uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions may still change behaviour).
 
+## Unreleased
+
+- **Fixed:** on phones and tablets the footer links, the header labels (in German) and the buttons of the Jobs page made the page wider than the screen.
+
 ## [Unreleased]
 
 ## [0.31.0] - 2026-12-13

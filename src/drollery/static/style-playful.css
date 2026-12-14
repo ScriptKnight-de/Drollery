@@ -41,6 +41,7 @@
 :root:not([data-style]) .top::after { top: 100%; margin-top: 3px; }
 :root:not([data-style]) .foot-bar { position: relative; height: 88px; padding-top: 28px; }
 :root:not([data-style]) .foot-bar::before { top: 3px; }
+@media (max-width: 760px) { :root:not([data-style]) .foot-bar { height: auto; min-height: 88px; padding-top: 30px; } }
 :root:not([data-style]) .brand:is(:hover, :focus-visible) .mark { animation: pl-wiggle .5s var(--pl-spring); }
 
 /* things with an outline and a hard coloured shadow, and corners that are not quite square */

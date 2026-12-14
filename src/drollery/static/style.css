@@ -237,6 +237,17 @@ kbd { color: var(--tx3); border: 2px solid var(--ln); border-radius: 6px; paddin
 .foot-bar b { font-weight: 500; color: var(--tx2); border-bottom: 1px dotted currentColor; }
 .foot-bar a:hover, .foot-bar a:focus-visible { color: var(--tx); text-decoration: none; }
 .foot-bar a:hover b { color: var(--ac-ink); border-bottom-style: solid; }
+/* the header shows icons only where the labels do not fit (German needs about 860 px); the labels stay for screen readers */
+@media (max-width: 880px) {
+  .nav-link { padding: 0 10px; gap: 0; }
+  .nav-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* on a phone the two footer links sit below each other and may wrap: kept in one line they are wider than the screen */
+@media (max-width: 760px) {
+  .foot-bar { flex-direction: column; height: auto; min-height: 60px; padding: 10px 16px; text-align: center; }
+  .foot-bar a { flex: 0 1 auto; max-width: 100%; column-gap: 8px; }
+  .foot-bar a + a { margin-left: 0; }
+}
 @media (prefers-reduced-motion: reduce) { .foot { transition: none; } }
 .ic.ic-brand { fill: currentColor; stroke: none; }
 .about .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
@@ -480,6 +491,8 @@ select:focus-visible { outline: none; border-color: var(--ac); }
 @media (max-width: 700px) { .assign { grid-template-columns: 1fr; gap: 4px; } }
 .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 td.actions { display: table-cell; width: 1%; white-space: nowrap; vertical-align: middle; }
+.page-head .acts { flex-wrap: wrap; }
+.page-head > h1 { min-width: 0; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }   /* one long German word fits a phone */
 .acts { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; } .acts form { margin: 0; } td.nw { white-space: nowrap; }
 .btn.small { height: 32px; border-radius: 10px; padding: 0 12px; font-size: 14px; }
 .badge { display: inline-block; padding: 0 8px; border-radius: 10px; background: color-mix(in srgb, var(--ac) 20%, transparent); color: var(--ac-ink); font-size: 12px; line-height: 20px; font-weight: 500; }
@@ -510,7 +523,7 @@ tr.subrow td { padding: 0 20px; border-bottom: 0; } tr.subrow:has(span:empty) { 
 
 @media (max-width: 600px) {
   main { padding: 16px; } .top-in { padding: 0 16px; }
-  .nav-link span { display: none; } .nav-link { padding: 0 10px; }
+  
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .field > kbd { display: none; }
   .sortpick, .sortpick select { width: 100%; }
