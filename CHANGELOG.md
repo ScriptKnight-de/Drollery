@@ -5,6 +5,8 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-15
+
 ### Added
 
 - A folder, or a whole album folder, can be dropped on the library. Other files in it are left out, and one picture becomes
