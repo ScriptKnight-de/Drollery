@@ -85,3 +85,17 @@ def test_a_backup_restores_into_a_library_on_another_disk(tmp_path, monkeypatch,
     finally:
         shutil.rmtree(there, ignore_errors=True)
         config.get_settings.cache_clear()
+
+
+def test_a_folder_that_cannot_be_written_to_is_named(tmp_path, monkeypatch):
+    import os
+
+    import pytest
+
+    from drollery import config
+
+    if os.getuid() == 0:
+        pytest.skip("root can write anywhere")
+    (tmp_path / "data").mkdir(mode=0o500)
+    with pytest.raises(RuntimeError, match="cannot write to .*data.*chown"):
+        config._prepare(tmp_path / "data")

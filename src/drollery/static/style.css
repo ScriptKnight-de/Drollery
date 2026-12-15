@@ -202,10 +202,12 @@ kbd { color: var(--tx3); border: 2px solid var(--ln); border-radius: 6px; paddin
 /* text that would sit straight on the stone wall gets a label plate of the page colour, so it stays readable on the texture */
 .back, .page-head > h1, .page-head > h2, .lead, .share > .hint, .stage + .hint { width: fit-content; padding: 4px 12px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 88%, transparent); }
 .detail { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: start; }
-/* the picture (or the track list) stays in view next to the long forms; a long list scrolls inside its own column */
+/* the picture stays in view next to the long forms. An album scrolls as one page (tracks and details together); only its player stays */
 @media (min-width: 801px) {
   .detail > :first-child { position: sticky; top: 76px; }
-  .detail.album > .tracks-col { max-height: calc(100vh - 92px); overflow-y: auto; overscroll-behavior: contain; }
+  .detail.album > .tracks-col { position: static; align-self: stretch; }
+  .detail.album .player { position: sticky; top: 76px; z-index: 2; padding: 4px 0 8px; background: var(--bg); border-radius: 20px; }
+  .detail.album .nowplaying { padding: 0 12px; }
 }
 .frame { background: var(--s1); border: 2px solid var(--ln); border-radius: 20px; padding: 12px; display: grid; place-items: center; box-shadow: 0 6px 0 var(--ln); }
 .frame img, .frame video { max-width: 100%; max-height: 72vh; border-radius: 8px; display: block; background: #000; }
@@ -268,7 +270,7 @@ kbd { color: var(--tx3); border: 2px solid var(--ln); border-radius: 6px; paddin
 .player audio { width: 100%; }
 /* the browser's own player, dressed like the other blocks: same surface, hairline and corners in every theme.
    (Chromium and Safari let the control panel be styled; Firefox draws its own, which follows color-scheme.) */
-audio { color-scheme: inherit; box-sizing: border-box; height: 54px; border: 2px solid var(--ln); border-radius: 20px; background: var(--s1); }
+audio { color-scheme: inherit; box-sizing: border-box; overflow: hidden; height: 54px; border: 2px solid var(--ln); border-radius: 20px; background: var(--s1); }
 audio::-webkit-media-controls-enclosure { border-radius: 18px; background-color: var(--s1); }
 audio::-webkit-media-controls-panel { background-color: var(--s1); }
 .nowplaying { margin: 0; font-size: 14px; line-height: 20px; color: var(--tx2); min-height: 20px; }

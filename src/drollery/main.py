@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import os
 import json
 import logging
 import secrets
@@ -41,10 +40,10 @@ log = logging.getLogger("drollery")
 
 # ----------------------------------------------------------------- worker
 
-async def _worker_loop(stop: asyncio.Event, slot: int, limit: list[int]) -> None:
-    """Slot n works while the number of allowed jobs (limit[0]) is above n; when it is lowered the slot ends after its job."""
+async def _worker_loop(stop: asyncio.Event, lane: str, slot: int, limit: list[int]) -> None:
+    """Slot n of a lane works while the number of allowed jobs (limit[0]) is above n; when it is lowered the slot ends after its job."""
     while not stop.is_set() and slot < limit[0]:
-        job = await asyncio.to_thread(db.claim_job)
+        job = await asyncio.to_thread(db.claim_job, lane)
         if job is None:
             try:
                 await asyncio.wait_for(stop.wait(), timeout=2)
@@ -55,13 +54,16 @@ async def _worker_loop(stop: asyncio.Event, slot: int, limit: list[int]) -> None
 
 
 async def _supervise(stop: asyncio.Event) -> None:
-    """Keeps as many worker loops alive as Settings allow (accounts.worker_limit). A changed setting applies within two seconds."""
+    """Keeps as many worker loops alive as Settings allow (accounts.worker_limit), in every lane of db.LANES: downloads and the
+    rest (transcribing, describing, thumbnails) run side by side instead of waiting for each other. A changed setting applies
+    within two seconds."""
     limit, workers = [1], {}
     while not stop.is_set():
         limit[0] = await asyncio.to_thread(accounts.worker_limit)
-        for slot in range(limit[0]):
-            if slot not in workers or workers[slot].done():
-                workers[slot] = asyncio.create_task(_worker_loop(stop, slot, limit))
+        for lane in db.LANES:
+            for slot in range(limit[0]):
+                if (lane, slot) not in workers or workers[lane, slot].done():
+                    workers[lane, slot] = asyncio.create_task(_worker_loop(stop, lane, slot, limit))
         try:
             await asyncio.wait_for(stop.wait(), timeout=2)
         except asyncio.TimeoutError:
@@ -101,8 +103,6 @@ def _announce_setup() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     s = get_settings()
-    if not os.access(s.library_dir, os.W_OK):              # a host folder mounted for the library that Docker made as root
-        raise RuntimeError(f"Drollery cannot write to {s.library_dir}. It runs as user 1000: chown 1000:1000 the folder mounted there")
     db.init()
     trash.purge_old(everything=True)                       # a restart forgets the timers: nothing deleted stays around
     for old in s.tmp_dir.iterdir():

@@ -11,6 +11,8 @@
     <button class="btn primary" type="button" id="uz-url-go">{{ _("Add") }}</button>
   </div>
 
+  <p class="note error" id="uz-dropnote" role="alert" hidden></p>
+
   <noscript>
     <form class="add" method="post" action="/add" enctype="multipart/form-data">
       <input type="file" name="files" multiple> <input type="url" name="url" placeholder="{{ _('Paste a link') }}"> <button class="btn primary" type="submit">{{ _("Add") }}</button>
@@ -73,6 +75,10 @@
   "mixed": _("These files cannot be added together. A movie is one video file; an album is audio files or a ZIP"),
   "unsupported": _("This kind of file cannot be added: {name}"),
   "toolarge": _("A file is larger than the limit of {max}"),
+  "skipped": _("Files in the folder that were left out: {n}"),
+  "empty": _("Nothing in that folder can be added"),
+  "unreadable": _("That folder could not be read"),
+  "nofiles": _("The browser did not hand over any files. Files on a network share often arrive as an address only: use “browse” in the drop zone, or mount the share as a folder first"),
 }|tojson }}</script>
 {% include "upload_ui.html" %}
 <script src="/static/uploader.js?v={{ asset_v }}" defer></script>

@@ -111,7 +111,7 @@ def test_the_engine_is_loaded_before_the_zone_that_uses_it(client):
 
 def test_the_reason_stays_visible_when_nothing_can_be_added():
     js = open("src/drollery/static/uploader.js").read()
-    assert 'note.textContent = limit ? fmt(text.toolarge' in js and ": why;" in js and "why = a.why;" in js          # the explanation is not wiped by the type step
+    assert 'note.textContent = limit ? fmt(text.toolarge' in js and ": why || left;" in js and "why = a.why;" in js          # the explanation is not wiped by the type step
 
 
 def test_while_uploading_the_panel_shrinks_to_the_summary_and_the_bar():

@@ -677,12 +677,17 @@ def delete_failed_jobs(job_id: int | None = None) -> int:
         return c.execute("DELETE FROM jobs WHERE id=? AND status='failed'", (job_id,)).rowcount
 
 
-def claim_job() -> dict | None:
+LANES = {"download": "type = 'fetch'", "work": "type != 'fetch'"}      # a slow download must not hold up transcribing, and the other way round
+
+
+def claim_job(lane: str = "") -> dict | None:
+    """Take the oldest job that may run. With a lane (see LANES) only a job of that lane; without one, any."""
     now = time.time()
+    only = f"AND {LANES[lane]} " if lane else ""
     with tx() as c:
         row = c.execute(
             "UPDATE jobs SET status='running', attempts=attempts+1, updated_at=?, started_at=? "
-            "WHERE id = (SELECT id FROM jobs WHERE status='queued' AND run_after<=? ORDER BY id LIMIT 1) "
+            f"WHERE id = (SELECT id FROM jobs WHERE status='queued' AND run_after<=? {only}ORDER BY id LIMIT 1) "
             "RETURNING *", (now, now, now)).fetchone()
     return dict(row) if row else None
 

@@ -268,3 +268,57 @@ def test_an_empty_answer_still_counts_as_done(client, tmp_path, monkeypatch):
     with db.tx() as c:
         assert albums.tracks_of(c, aid)[0]["transcribed_at"] and albums.transcription_state(c, aid)["done"] == 1
     assert "1 of 1 track transcribed" in client.get(f"/items/{aid}").text
+
+
+# ---------------------------------------------------------------- songs, interludes
+
+def test_a_line_written_again_and_again_is_kept_once():
+    assert providers._unloop("Hello there. you know. you know. you know. you know. you know.") == "Hello there. you know."
+    assert providers._unloop("no no no, it was 1000000 and I I said so so") == "no no no, it was 1000000 and I I said so so"
+
+
+def test_a_piece_taken_for_the_wrong_language_is_done_again_in_that_of_the_recording(monkeypatch):
+    def said(text, lang):
+        s = providers.Said(text)
+        s.language = lang
+        return s
+
+    seen = []
+
+    def fake(cfg, audio):
+        seen.append((audio, cfg.language))
+        if audio == "intro" and not cfg.language:
+            return said("xx", "ja")
+        return said(f"{audio} in words that are long enough", "de")
+
+    monkeypatch.setattr(providers, "transcribe", fake)
+    cfg = providers.Provider(type="openai", model="m")
+    out = providers.transcribe_parts(cfg, ["intro", "verse", "chorus"])
+    assert out.startswith("intro in words") and seen[-1] == ("intro", "de") and len(seen) == 4
+    seen.clear()
+    monkeypatch.setattr(providers, "transcribe", lambda c, a: seen.append(a) or said(f"{a} a whole passage of its own", "fr" if a == "quote" else "de"))
+    assert "quote a whole" in providers.transcribe_parts(cfg, ["quote", "verse", "chorus"]) and len(seen) == 3   # really another language
+    monkeypatch.setattr(providers, "transcribe", fake)
+    seen.clear()
+    providers.transcribe_parts(cfg.model_copy(update={"language": "en"}), ["intro", "verse"])      # a chosen language is never overruled
+    assert len(seen) == 2
+
+
+def test_a_server_without_verbose_json_is_asked_for_plain_json(monkeypatch, tmp_path):
+    asked = []
+
+    class Answer:
+        def __init__(self, code):
+            self.status_code = code
+
+        def json(self):
+            return {"text": "plain words"}
+
+    def post(url, **kw):
+        asked.append(kw["data"]["response_format"])
+        return Answer(400 if len(asked) == 1 else 200)
+
+    monkeypatch.setattr(providers.httpx, "post", post)
+    (tmp_path / "a.mp3").write_bytes(b"x")
+    cfg = providers.Provider(type="openai", base_url="http://whisper/v1", model="m")
+    assert providers.transcribe(cfg, tmp_path / "a.mp3") == "plain words" and asked == ["verbose_json", "json"]

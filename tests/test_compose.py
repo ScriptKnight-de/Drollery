@@ -135,3 +135,31 @@ def test_the_helper_is_still_a_one_shot_that_waits_for_a_healthy_server_and_only
     assert 'profiles: ["whisper"]' in section and 'restart: "no"' in section
     assert "service_healthy" in section and "image: ghcr.io/speaches-ai/speaches" in section
     assert re.search(r"^  whisper:\n(?:.*\n)*?    healthcheck:", COMPOSE, re.M)
+
+
+# ---------------------------------------------------------------- setup code, mounted folders, CPU caps
+
+def test_the_setup_code_can_be_set_for_the_container():
+    assert "DROLLERY_SETUP_CODE: ${DROLLERY_SETUP_CODE:-}" in COMPOSE
+
+
+def test_no_cpu_cap_unless_asked_for():
+    """Hosts without a CPU controller refuse to start a container that has one ("cpu.max: no such file or directory")."""
+    assert re.findall(r'cpus: "\$\{\w+:-(\w+)\}"', COMPOSE) == ["0", "0"]
+    assert "WHISPER_CPUS=\n" in (ROOT / ".env.example").read_text()
+
+
+def test_only_an_empty_mounted_folder_is_handed_to_the_drollery_user(tmp_path):
+    line = re.search(r'entrypoint: \["sh", "-c", "(for d in /data .*)"\]', COMPOSE).group(1)
+    script = line.replace('\\"', '"').replace("$$", "$")
+    empty, used, holder = tmp_path / "empty", tmp_path / "used", tmp_path / "holder"
+    for d in (empty, used, holder / "library"):
+        d.mkdir(parents=True)
+    (used / "song.mp3").write_text("x")
+    script = script.replace("/data /data/library", f"{empty} {used} {holder} {tmp_path / 'missing'}")
+    r = subprocess.run(["sh", "-c", 'chown() { echo "$2"; }\n' + script], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0 and r.stdout.split() == [str(empty), str(holder)]
+    refused = subprocess.run(["sh", "-c", 'chown() { return 1; }\n' + script], capture_output=True, text=True, timeout=30)
+    assert refused.returncode == 0                                                      # or Drollery would never start
+    content = (ROOT / "docker-compose.content.yml").read_text()
+    assert content.count("${DROLLERY_CONTENT_DIR:-./content}:/data/library") == 2        # the helper sees that folder too

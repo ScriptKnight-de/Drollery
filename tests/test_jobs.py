@@ -242,9 +242,9 @@ def test_the_supervisor_keeps_as_many_workers_busy_as_the_setting_allows(tmp_pat
     queue, ran, release, release_later = list(range(1, 9)), [], threading.Event(), threading.Event()
     lock = threading.Lock()
 
-    def claim():
+    def claim(lane=""):
         with lock:
-            return {"id": queue.pop(0)} if queue else None
+            return {"id": queue.pop(0)} if queue and lane != "download" else None       # the download lane has nothing to do here
     monkeypatch.setattr(db, "claim_job", claim)
     monkeypatch.setattr(pipeline, "run_job", lambda job: (ran.append(job["id"]), (release if job["id"] <= 3 else release_later).wait(10)))   # a job stays busy until released
 
@@ -529,3 +529,16 @@ def test_api_retry_and_delete_all_failed_jobs(client):
         c.execute("UPDATE jobs SET status='failed' WHERE id=?", (a,))
     assert client.post("/api/v1/jobs/delete-failed").json()["deleted"] >= 1
     assert a not in [j["id"] for j in client.get("/api/v1/jobs").json()["jobs"]]
+
+
+def test_a_download_and_other_jobs_do_not_wait_for_each_other(client):
+    """One slot each: a running download leaves the transcribing queue free, and a running transcription leaves downloads free."""
+    from drollery import db
+    with db.tx() as c:
+        for kind in ("fetch", "fetch", "transcribe", "describe"):
+            db.enqueue(c, kind, None)
+    first_download = db.claim_job("download")
+    first_work = db.claim_job("work")
+    assert first_download["type"] == "fetch" and first_work["type"] == "transcribe"      # not the second fetch, not "whatever is next"
+    assert db.claim_job("work")["type"] == "describe" and db.claim_job("work") is None
+    assert db.claim_job("download")["type"] == "fetch" and db.claim_job("download") is None

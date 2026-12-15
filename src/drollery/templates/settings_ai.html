@@ -95,7 +95,7 @@
 
 <section class="panel stack">
   <h2>{{ _("Background jobs") }}</h2>
-  <p class="muted">{{ _("How many background jobs (transcribing, describing, thumbnails) may run at the same time. More is faster on a strong machine, but a local model or a small server such as a Raspberry Pi works best with 1. Applies right away, running jobs finish first") }}</p>
+  <p class="muted">{{ _("How many background jobs (transcribing, describing, thumbnails) may run at the same time. Downloads have a lane of their own, so they never wait for the rest (and the other way round). More is faster on a strong machine, but a local model or a small server such as a Raspberry Pi works best with 1. Applies right away, running jobs finish first") }}</p>
   <form class="form" method="post" action="/settings/ai/concurrency">
     <label class="assign">
       <span><b>{{ _("Jobs at the same time") }}</b></span>

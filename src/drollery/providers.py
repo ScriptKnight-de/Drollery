@@ -83,15 +83,35 @@ def _command(template: str, input_path: Path, langs: str = "") -> str:
 
 # ------------------------------------------------------------ transcribe
 
+class Said(str):
+    """A transcript that remembers which language the server heard."""
+    language = ""
+
+
+def _unloop(text: str) -> str:
+    """Over music and long pauses Whisper can get stuck and write one line again and again: keep it once."""
+    return re.sub(r"(?<!\w)(\w[^\n]{1,80}?)(?:[\s,.!?;:…♪-]+\1(?!\w)){3,}", r"\1", text, flags=re.I)
+
+
 def _transcribe_openai(cfg: Provider, audio: Path) -> str:
-    data = {"model": cfg.model, "response_format": "json"}
+    data = {"model": cfg.model, "response_format": "verbose_json"}
     if cfg.language:
         data["language"] = cfg.language
-    with audio.open("rb") as f:
-        r = httpx.post(_url(cfg, "/audio/transcriptions"), headers=_headers(cfg), data=data,
-                       files={"file": (audio.name, f, "audio/mpeg")}, timeout=cfg.timeout)
+
+    def send() -> httpx.Response:
+        with audio.open("rb") as f:
+            return httpx.post(_url(cfg, "/audio/transcriptions"), headers=_headers(cfg), data=data,
+                              files={"file": (audio.name, f, "audio/mpeg")}, timeout=cfg.timeout)
+
+    r = send()
+    if r.status_code in (400, 422):              # a model that only answers with plain text
+        data["response_format"] = "json"
+        r = send()
     _check(r)
-    return (r.json().get("text") or "").strip()
+    answer = r.json()
+    said = Said(_unloop((answer.get("text") or "").strip()))
+    said.language = str(answer.get("language") or "")
+    return said
 
 
 def _transcribe_command(cfg: Provider, audio: Path) -> str:
@@ -108,6 +128,27 @@ def transcribe(cfg: Provider, audio: Path) -> str:
     if fn is None:
         raise ProviderError(f"unknown transcribe provider type {cfg.type!r}")
     return fn(cfg, audio)
+
+
+def transcribe_parts(cfg: Provider, parts: list[Path]) -> str:
+    """Transcribe the pieces of one recording and join them. The language is guessed from the start of each piece, so one
+    that opens with an instrumental stretch can come out in the wrong language: a piece that disagrees with most of the
+    recording AND has little text is done again in its language. A full piece in another language is taken as meant."""
+    said = [transcribe(cfg, p) for p in parts]
+    weight: dict[str, int] = {}
+    for s in said:
+        lang = getattr(s, "language", "")
+        if lang:
+            weight[lang] = weight.get(lang, 0) + len(s)
+    if not getattr(cfg, "language", "") and len(weight) > 1:
+        main = max(weight, key=weight.get)
+        if len(main) <= 3 and weight[main] > 0.6 * sum(weight.values()):      # a code the server takes back, and a clear majority
+            pinned = cfg.model_copy(update={"language": main})
+            usual = [len(s) for s in said if getattr(s, "language", "") == main]
+            little = 0.5 * sum(usual) / len(usual)
+            said = [s if getattr(s, "language", "") in ("", main) or len(s) >= little else transcribe(pinned, p)
+                    for s, p in zip(said, parts)]
+    return " ".join(str(s) for s in said if s)
 
 
 # -------------------------------------------------------------- describe

@@ -5,6 +5,30 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+### Added
+
+- A folder, or a whole album folder, can be dropped on the library. Other files in it are left out, and one picture becomes
+  the cover.
+- `DROLLERY_SETUP_CODE` is listed in `docker-compose.yml`, so it also reaches the container from a stack's own variables.
+
+### Changed
+
+- Downloads and the other background jobs (transcribing, describing, thumbnails) run side by side: a long download no longer
+  holds up the AI jobs, and the other way round. "Jobs at the same time" counts per kind.
+- Transcription, for songs and recordings with long interludes: a line written over and over is kept once, a piece that
+  opens with an interlude and was taken for the wrong language is done again, and long single clips are sent in pieces.
+- The CPU caps of the optional Whisper and Ollama containers are off by default (`WHISPER_CPUS`, `OLLAMA_CPUS` set one).
+
+### Fixed
+
+- Dragging files from a network share no longer makes the browser leave the page; it says what happened.
+- Choosing a card image: an older frame no longer lies over the video player.
+- The album player's play button starts the first track, its corners are round in Firefox too, and the album page scrolls
+  as one again, with the player staying in view.
+- A new, empty data or content folder is handed to user 1000 at start; otherwise the log names the folder that cannot be
+  written to.
+- Whisper no longer fails to start with "cpu.max: no such file or directory" on hosts that cannot limit CPU.
+
 ## [0.33.0] - 2026-12-14
 
 ### Added

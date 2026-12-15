@@ -174,9 +174,11 @@ def job_transcribe(job: dict) -> None:
     s = get_settings()
     item = _item(job["item_id"])
     with tempfile.TemporaryDirectory(dir=s.tmp_dir) as td:
+        cfg = aisettings.provider("transcribe")
         audio = Path(td) / "audio.mp3"
         media.extract_audio(media_path(item), audio)
-        text = providers.transcribe(aisettings.provider("transcribe"), audio)
+        long = (item["duration"] or 0) > _chunk_seconds(cfg)
+        text = providers.transcribe_parts(cfg, media.split_audio(audio, Path(td), _chunk_seconds(cfg)) if long else [audio])
     with db.tx() as c:
         c.execute("UPDATE items SET transcript=?, updated_at=? WHERE id=?", (text, time.time(), item["id"]))
         db.reindex(c, item["id"])
@@ -195,7 +197,7 @@ def _payload(job: dict) -> dict:
 
 def _chunk_seconds(cfg) -> int:
     """Length of the pieces a track is cut into: well inside the model's timeout, so a long track never times out."""
-    return int(max(60, min(300, cfg.timeout * 0.5)))
+    return int(max(60, min(300, getattr(cfg, "timeout", 300) * 0.5)))
 
 
 def job_transcribe_track(job: dict) -> None:
@@ -210,7 +212,7 @@ def job_transcribe_track(job: dict) -> None:
     cfg = aisettings.provider("transcribe")
     with tempfile.TemporaryDirectory(dir=s.tmp_dir) as td:
         parts = media.split_audio(albums.track_path(item, dict(row)), Path(td), _chunk_seconds(cfg))
-        text = " ".join(piece for piece in (providers.transcribe(cfg, p) for p in parts) if piece)
+        text = providers.transcribe_parts(cfg, parts)
     with db.tx() as c:
         c.execute("UPDATE tracks SET transcript=?, transcribed_at=? WHERE id=?", (text, time.time(), track_id))
         db.reindex_tracks(c, item["id"])

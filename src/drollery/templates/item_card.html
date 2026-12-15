@@ -151,23 +151,26 @@
     document.querySelectorAll("[data-step]").forEach(function (b) {
       b.addEventListener("click", function () { player.pause(); player.currentTime = clamp(player.currentTime + parseFloat(b.dataset.step), 0, player.duration || 1e9); });
     });
-    // Some browsers keep showing the frame before a jump until the video is played. So once the player rests, the server
-    // renders the exact frame and shows it over the player (the same still the crop is cut from).
-    var seekImg = document.getElementById("seekframe"), seekTimer = null;
+    // Some browsers keep showing the frame before a jump until the video is played. So after a jump while paused, the server
+    // renders that frame and shows it over the player (the same still the crop is cut from). It is only shown once it has
+    // arrived, never an earlier one; plain play and pause need none, the player's own picture is right then.
+    var seekImg = document.getElementById("seekframe"), seekTimer = null, wanted = "";
+    function hideSeek() { clearTimeout(seekTimer); wanted = ""; seekImg.hidden = true; }
     function showSeek() {
-      clearTimeout(seekTimer);
+      hideSeek();
       if (!player.paused) return;
       seekTimer = setTimeout(function () {
-        seekImg.src = "/items/" + id + "/frame?v=" + form.dataset.v + "&t=" + Math.max(0, player.currentTime).toFixed(2);
-        seekImg.hidden = false;
+        wanted = "/items/" + id + "/frame?v=" + form.dataset.v + "&t=" + Math.max(0, player.currentTime).toFixed(2);
+        seekImg.src = wanted;
       }, 200);
     }
-    seekImg.addEventListener("load", function () { seekImg.style.opacity = ""; });
-    seekImg.addEventListener("error", function () { seekImg.hidden = true; });
-    player.addEventListener("seeking", function () { seekImg.style.opacity = "0.5"; });
+    seekImg.addEventListener("load", function () {
+      if (wanted && seekImg.getAttribute("src") === wanted && player.paused && !player.seeking) seekImg.hidden = false;
+    });
+    seekImg.addEventListener("error", hideSeek);
+    player.addEventListener("seeking", hideSeek);
     player.addEventListener("seeked", showSeek);
-    player.addEventListener("pause", showSeek);
-    player.addEventListener("play", function () { clearTimeout(seekTimer); seekImg.hidden = true; });
+    player.addEventListener("play", hideSeek);
     player.addEventListener("loadedmetadata", function () { var t = parseFloat(ft.value) || 0; if (t) player.currentTime = Math.min(t, player.duration || t); });
   }
 })();

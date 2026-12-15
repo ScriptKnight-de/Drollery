@@ -22,7 +22,7 @@ def pause_workers(monkeypatch):
     import threading
     from drollery import db
     real = db.claim_job
-    monkeypatch.setattr(db, "claim_job", lambda: real() if threading.current_thread() is threading.main_thread() else None)
+    monkeypatch.setattr(db, "claim_job", lambda lane="": real(lane) if threading.current_thread() is threading.main_thread() else None)
 
 
 def create_user(username: str, password: str, email: str = "", role: str = "admin") -> int:

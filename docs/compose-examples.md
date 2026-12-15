@@ -8,7 +8,7 @@ See [What the simple versions leave out](#what-the-simple-versions-leave-out) be
 can reach.
 
 - [1. Drollery only](#1-drollery-only)
-- [2. Drollery with Ollama for tagging](#2-drollery-with-ollama-for-tagging-4-cores-4-gb)
+- [2. Drollery with Ollama for tagging](#2-drollery-with-ollama-for-tagging-4-gb)
 - [3. Drollery with Whisper for transcription](#3-drollery-with-whisper-for-transcription)
 - [4. Everything together](#4-everything-together)
 
@@ -30,9 +30,10 @@ volumes:
   drollery-data:
 ```
 
-## 2. Drollery with Ollama for tagging (4 cores, 4 GB)
+## 2. Drollery with Ollama for tagging (4 GB)
 
-Ollama runs the AI model that names and tags your items. It is capped at 4 CPU cores and 4 GB of memory, handles one request
+Ollama runs the AI model that names and tags your items. It is capped at 4 GB of memory (add `cpus: "4"` to
+cap the CPU too, if your host can do that), handles one request
 at a time, and unloads the model right after each request, so it takes no memory while nothing is being tagged.
 
 ```yaml
@@ -48,7 +49,6 @@ services:
   ollama:
     image: ollama/ollama:latest
     restart: unless-stopped
-    cpus: "4"
     mem_limit: 4g
     environment:
       OLLAMA_KEEP_ALIVE: "0"            # unload the model right after each request
@@ -73,7 +73,8 @@ Then open Settings > AI models, add a model with the preset "Ollama (local visio
 
 ## 3. Drollery with Whisper for transcription
 
-Whisper turns speech in sounds and clips into searchable text. It runs on the CPU, is capped at 4 cores and 3 GB, and
+Whisper turns speech in sounds and clips into searchable text. It runs on the CPU, is capped at 3 GB (add `cpus: "4"`
+to cap the CPU too), and
 unloads its model after 10 idle minutes.
 
 ```yaml
@@ -89,7 +90,6 @@ services:
   whisper:
     image: ghcr.io/speaches-ai/speaches:0.8.3-cpu
     restart: unless-stopped
-    cpus: "4"
     mem_limit: 3g
     environment:
       ENABLE_UI: "false"                # the API is all Drollery needs
@@ -121,7 +121,6 @@ services:
   ollama:
     image: ollama/ollama:latest
     restart: unless-stopped
-    cpus: "4"
     mem_limit: 4g
     environment:
       OLLAMA_KEEP_ALIVE: "0"
@@ -133,7 +132,6 @@ services:
   whisper:
     image: ghcr.io/speaches-ai/speaches:0.8.3-cpu
     restart: unless-stopped
-    cpus: "4"
     mem_limit: 3g
     environment:
       ENABLE_UI: "false"

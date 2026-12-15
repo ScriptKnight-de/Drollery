@@ -9,6 +9,9 @@
 # Already using Drollery? Copy your files out FIRST, or they are hidden behind the new folder: see "Content and
 # configuration apart" in docs/configuration.md.
 services:
+  drollery-permissions:
+    volumes:
+      - ${DROLLERY_CONTENT_DIR:-./content}:/data/library
   drollery:
     volumes:
       - ${DROLLERY_CONTENT_DIR:-./content}:/data/library

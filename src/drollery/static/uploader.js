@@ -11,7 +11,9 @@
       go = document.getElementById("uz-go"), progress = document.getElementById("uz-progress");
   var MB = 1048576, maxUpload = Number(root.dataset.maxUpload) * MB, maxMovie = Number(root.dataset.maxMovie) * MB;
   var AUDIO = /\.(mp3|m4a|m4b|aac|flac|ogg|oga|opus|wav)$/i, MOVIE_HINT = 300 * MB;
-  var files = [], link = "", chosen = "", why = "";
+  var files = [], link = "", chosen = "", why = "", left = "";
+  var JUNK = /^(thumbs\.db|desktop\.ini|__macosx)$/i, COVER = /^(cover|folder|front|album|albumart)$/i;
+  var dropNote = document.getElementById("uz-dropnote");
 
   function kindOf(f) {
     var t = f.type || "";
@@ -58,7 +60,7 @@
     });
     Array.prototype.forEach.call(types.querySelectorAll("input[name=uz-type]"), function (r) { r.checked = r.value === type; });
     var limit = type === "link" ? 0 : tooLarge();
-    note.textContent = limit ? fmt(text.toolarge || "{max}", { max: window.drolleryUpload.size(limit) }) : why;      // too big, else why nothing fits
+    note.textContent = limit ? fmt(text.toolarge || "{max}", { max: window.drolleryUpload.size(limit) }) : why || left;  // too big, why nothing fits, or what was left out
     note.hidden = !note.textContent;
     go.disabled = !type || !!limit;
   }
@@ -70,7 +72,8 @@
     if (first && first.focus) first.focus({ preventScroll: false });
   }
   function reset() {
-    files = []; link = ""; chosen = "";
+    files = []; link = ""; chosen = ""; left = "";
+    dropNote.hidden = true;
     form.hidden = true;
     zone.classList.remove("picked");
     progress.textContent = "";
@@ -78,10 +81,11 @@
     Array.prototype.forEach.call(form.querySelectorAll("[data-f]"), function (i) { if (i.type === "checkbox") i.checked = false; else i.value = ""; });
   }
 
-  function onFiles(list) {
+  function onFiles(list, leftOut) {
     list = Array.prototype.slice.call(list);
     if (!list.length) return;
-    files = list; link = "";
+    files = list; link = ""; left = leftOut || "";
+    dropNote.hidden = true;
     title.textContent = fmt(text.selected || "{n} · {size}", { n: files.length, size: window.drolleryUpload.size(sizeOf(files)) });
     var a = analyse();
     Array.prototype.forEach.call(types.querySelectorAll("label[data-type]"), function (l) {
@@ -103,7 +107,8 @@
   function onLink(value) {
     value = (value || "").trim();
     if (!/^https?:\/\/\S+$/i.test(value)) return;
-    files = []; link = value;
+    files = []; link = value; left = "";
+    dropNote.hidden = true;
     title.textContent = (text.link || "Link") + ": " + value;
     types.hidden = true;
     why = "";
@@ -121,17 +126,72 @@
   document.getElementById("uz-cancel").addEventListener("click", reset);
   types.addEventListener("change", function (e) { if (e.target.name === "uz-type") showType(e.target.value); });
 
+  function hasType(e, type) { return !!e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], type) >= 0; }
+  function hasFiles(e) { return hasType(e, "Files"); }
+  // Something dragged in from another program. Left alone, the browser would leave the page to open it: a file on a network
+  // share (smb://) arrives as an address only, not as a file. Text fields still take dropped text.
+  var inside = false;
+  document.addEventListener("dragstart", function () { inside = true; });
+  document.addEventListener("dragend", function () { inside = false; });
+  function fromOutside(e) {
+    if (inside || !e.dataTransfer) return false;
+    if (hasFiles(e)) return true;
+    var t = e.target.closest ? e.target : e.target.parentElement;
+    return !(t && t.closest("input, textarea, [contenteditable]"));
+  }
+  function refuse(message) { reset(); dropNote.textContent = message; dropNote.hidden = false; dropNote.scrollIntoView({ block: "nearest" }); }
+
+  // a dropped folder is only one empty "file" in the file list: what is in it has to be read entry by entry
+  function walk(entry, path, out) {
+    if (entry.name.charAt(0) === "." || JUNK.test(entry.name)) return Promise.resolve();
+    if (entry.isFile) return new Promise(function (ok, fail) { entry.file(function (f) { out.push({ file: f, path: path + f.name }); ok(); }, fail); });
+    var reader = entry.createReader();
+    return new Promise(function (ok, fail) {
+      (function more() {                                                    // Chromium hands a long folder out in pieces
+        reader.readEntries(function (found) {
+          if (!found.length) { ok(); return; }
+          Promise.all(found.map(function (e) { return walk(e, path + entry.name + "/", out); })).then(more, fail);
+        }, fail);
+      })();
+    });
+  }
+  // from a folder, take what Drollery can use; next to audio, one picture (the cover)
+  function fromFolder(found) {
+    found.sort(function (a, b) { return a.path.localeCompare(b.path, undefined, { numeric: true }); });
+    var usable = found.map(function (x) { return x.file; }).filter(function (f) { return kindOf(f) !== "other"; });
+    if (usable.some(function (f) { return kindOf(f) === "audio"; })) {
+      var pictures = usable.filter(function (f) { return kindOf(f) === "image"; });
+      var cover = pictures.filter(function (f) { return COVER.test(f.name.replace(/\.[^.]*$/, "")); })[0] || pictures[0];
+      usable = usable.filter(function (f) { return kindOf(f) !== "image" || f === cover; });
+    }
+    if (!usable.length) { refuse(text.empty || "Nothing in that folder can be added"); return; }
+    var skipped = found.length - usable.length;
+    onFiles(usable, skipped ? fmt(text.skipped || "{n}", { n: skipped }) : "");
+  }
+  function take(data) {
+    var entries = Array.prototype.map.call(data.items || [], function (i) { return i.kind === "file" && i.webkitGetAsEntry ? i.webkitGetAsEntry() : null; }).filter(Boolean);
+    if (entries.some(function (e) { return e.isDirectory; })) {             // the entries must be taken now, the drop data is gone afterwards
+      var found = [];
+      Promise.all(entries.map(function (e) { return walk(e, "", found); }))
+        .then(function () { fromFolder(found); }, function () { refuse(text.unreadable || "That folder could not be read"); });
+      return;
+    }
+    if (data.files && data.files.length) { onFiles(data.files); return; }
+    var address = (data.getData("text/uri-list") || data.getData("text/plain") || "").split(/[\r\n]+/).filter(function (l) { return l && l.charAt(0) !== "#"; })[0] || "";
+    if (/^https?:\/\/\S+$/i.test(address.trim())) { url.value = address.trim(); onLink(address); return; }
+    refuse(text.nofiles || "The browser did not get any files");
+  }
+
   var depth = 0;
   document.addEventListener("dragenter", function (e) { if (hasFiles(e)) { depth++; zone.classList.add("over"); } });
   document.addEventListener("dragleave", function (e) { if (hasFiles(e) && --depth <= 0) { depth = 0; zone.classList.remove("over"); } });
-  document.addEventListener("dragover", function (e) { if (hasFiles(e)) e.preventDefault(); });
+  document.addEventListener("dragover", function (e) { if (fromOutside(e)) e.preventDefault(); });
   document.addEventListener("drop", function (e) {
     depth = 0; zone.classList.remove("over");
-    if (!hasFiles(e) || window.drolleryUpload.isBusy()) return;
+    if (!fromOutside(e)) return;
     e.preventDefault();
-    onFiles(e.dataTransfer.files);
+    if (!window.drolleryUpload.isBusy()) take(e.dataTransfer);
   });
-  function hasFiles(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0; }
 
   document.addEventListener("paste", function (e) {
     var t = e.target, typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);

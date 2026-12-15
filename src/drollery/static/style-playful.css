@@ -45,7 +45,7 @@
 :root:not([data-style]) .brand:is(:hover, :focus-visible) .mark { animation: pl-wiggle .5s var(--pl-spring); }
 
 /* things with an outline and a hard coloured shadow, and corners that are not quite square */
-:root:not([data-style]) :is(.btn, .seg, .add .field, .panel, .pop, .modal, .side details, .stage, .previewcard, .person-card, .note, .tagfield) {
+:root:not([data-style]) :is(.btn, .seg, .add .field, .panel, .pop, .modal, .side details, .stage, .previewcard, .person-card, .note, .tagfield, .player audio) {
   border: 3px solid var(--pl-ink); border-radius: 18px 12px 20px 14px / 14px 20px 12px 18px; box-shadow: 4px 5px 0 var(--pl-shadow); }
 :root:not([data-style]) :is(input, textarea, select):not(.tag-entry) { border: 3px solid var(--pl-ink); border-radius: 14px 18px 12px 16px / 16px 12px 18px 14px; box-shadow: 3px 3px 0 var(--pl-shadow); }
 :root:not([data-style]) :is(input, textarea, select):not(.tag-entry):focus-visible { border-color: var(--ac); box-shadow: 3px 3px 0 var(--ac); }

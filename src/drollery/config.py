@@ -79,11 +79,24 @@ class Settings(BaseModel):
         return self.data_dir / "drollery.db"
 
 
+def _prepare(data_dir: Path) -> None:
+    """Make the folders and say plainly which one cannot be written to (usually a mounted folder that Docker made as root)."""
+    folders = [data_dir, *(data_dir / sub for sub in ("media", "library", "thumbs", "cards", "tmp"))]
+    try:
+        for folder in folders:
+            folder.mkdir(parents=True, exist_ok=True)
+        blocked = next((f for f in folders if not os.access(f, os.W_OK)), None)
+    except PermissionError as e:
+        blocked = Path(e.filename).parent
+    if blocked:
+        raise RuntimeError(f"Drollery cannot write to {blocked}. It runs as user {os.getuid()}: give that user the folder on the "
+                           f"host that is mounted there, e.g. sudo chown -R {os.getuid()}:{os.getgid()} <folder>")
+
+
 @lru_cache
 def get_settings() -> Settings:
     data_dir = Path(os.environ.get("DROLLERY_DATA", "data")).resolve()
-    for sub in ("media", "library", "thumbs", "cards", "tmp"):
-        (data_dir / sub).mkdir(parents=True, exist_ok=True)
+    _prepare(data_dir)
     cfg_path = data_dir / "config.toml"
     if not cfg_path.exists():
         default = resources.files("drollery").joinpath("config.default.toml")

@@ -1,7 +1,23 @@
 # The Whisper image is pinned to the release that `latest-cpu` pointed to on 2026-11-24 (same image, checked by digest), so a
 # `docker compose pull` never swaps the speech server under you. To update it, change 0.8.3-cpu in the three places below.
 services:
+  # One-shot, runs first: a folder mounted for the data (DROLLERY_DATA_DIR, DROLLERY_CONTENT_DIR) that Docker had to create
+  # belongs to root, and Drollery (user 1000) could not write to it. Only an EMPTY folder is handed to user 1000; a folder
+  # with files in it is never touched, and a mount that refuses the change (NFS, SMB) does not stop the start:
+  # Drollery then says in its log which folder it cannot write to.
+  drollery-permissions:
+    image: ${DROLLERY_IMAGE:-ghcr.io/scriptknight-de/drollery:latest}
+    restart: "no"
+    user: root
+    network_mode: none
+    entrypoint: ["sh", "-c", "for d in /data /data/library; do if [ -d $$d ] && [ -z \"$$(ls -A $$d | grep -vx library)\" ]; then chown 1000:1000 $$d; fi; done; exit 0"]
+    volumes:
+      - ${DROLLERY_DATA_DIR:-drollery-data}:/data
+
   drollery:
+    depends_on:
+      drollery-permissions:
+        condition: service_completed_successfully
     # `docker compose up -d` pulls this ready-made image (linux/amd64 and linux/arm64); `docker compose up -d --build`
     # builds it from this folder instead. DROLLERY_IMAGE in .env pins a version, e.g. ghcr.io/scriptknight-de/drollery:0.33.0
     image: ${DROLLERY_IMAGE:-ghcr.io/scriptknight-de/drollery:latest}
@@ -32,6 +48,8 @@ services:
     environment:
       DROLLERY_DATA: /data
       TMPDIR: /data/tmp
+      # the code for the first-run page; empty = a generated one, printed in the log (docker compose logs drollery)
+      DROLLERY_SETUP_CODE: ${DROLLERY_SETUP_CODE:-}
     volumes:
       # Everything Drollery keeps: config.toml, the database, thumbnails and the library. DROLLERY_DATA_DIR in .env puts a
       # folder of your own here instead of the Docker volume (create it first, owned by user 1000). To have only your files
@@ -56,7 +74,7 @@ services:
       OLLAMA_NUM_PARALLEL: "1"
     volumes:
       - ollama-models:/root/.ollama                       # downloaded models survive rebuilds
-    cpus: "${OLLAMA_CPUS:-4}"                             # cap, so tagging never starves the rest of the machine
+    cpus: "${OLLAMA_CPUS:-0}"                             # 0 = no cap; e.g. 4 keeps the machine free (not every host can cap)
     mem_limit: "${OLLAMA_MEM_LIMIT:-4g}"
 
   # ---- Optional local speech-to-text: Whisper "small", int8 on CPU (Speaches / faster-whisper) --------------
@@ -91,7 +109,7 @@ services:
       WHISPER__CPU_THREADS: "${WHISPER_CPU_THREADS:-0}"   # 0 = let the library decide
     volumes:
       - whisper-models:/home/ubuntu/.cache/huggingface/hub   # downloaded models survive rebuilds
-    cpus: "${WHISPER_CPUS:-4}"                            # cap, so a transcription never starves the rest of the machine
+    cpus: "${WHISPER_CPUS:-0}"                            # 0 = no cap; e.g. 4 keeps the machine free (not every host can cap)
     mem_limit: "${WHISPER_MEM_LIMIT:-3g}"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]

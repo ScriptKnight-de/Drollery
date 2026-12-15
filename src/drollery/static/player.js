@@ -14,9 +14,11 @@
   function start(i) { if (i < 0 || i >= rows.length) return; cur = i; audio.src = rows[i].dataset.src; audio.play().catch(function () {}); mark(); }     // a browser may refuse to start sound by itself
   rows.forEach(function (r, i) {
     r.querySelector(".play").addEventListener("click", function () {
-      if (i !== cur) start(i); else if (audio.paused) audio.play(); else audio.pause();
+      if (i !== cur) start(i); else if (audio.paused) audio.play().catch(function () {}); else audio.pause();
     });
   });
+  // the first track is ready, so the player's own play button works before a row has been clicked
+  if (rows.length && !audio.getAttribute("src")) { cur = 0; audio.src = rows[0].dataset.src; }
   audio.addEventListener("play", mark); audio.addEventListener("pause", mark);
   audio.addEventListener("ended", function () { if (cur + 1 < rows.length) start(cur + 1); else mark(); });
 })();
