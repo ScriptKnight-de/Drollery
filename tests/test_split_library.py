@@ -88,14 +88,10 @@ def test_a_backup_restores_into_a_library_on_another_disk(tmp_path, monkeypatch,
 
 
 def test_a_folder_that_cannot_be_written_to_is_named(tmp_path, monkeypatch):
-    import os
-
     import pytest
 
     from drollery import config
 
-    if os.getuid() == 0:
-        pytest.skip("root can write anywhere")
-    (tmp_path / "data").mkdir(mode=0o500)
+    monkeypatch.setattr(config.os, "access", lambda path, mode: False)      # as if the folder belonged to someone else (root can write anywhere, so no real one)
     with pytest.raises(RuntimeError, match="cannot write to .*data.*chown"):
         config._prepare(tmp_path / "data")

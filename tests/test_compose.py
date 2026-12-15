@@ -25,6 +25,10 @@ def helper_script(model: str = "Systran/faster-whisper-small") -> str:
     return text.replace("${WHISPER_MODEL:-Systran/faster-whisper-small}", model).replace("$$", "$")
 
 
+def private_tmp(script: str, folder: Path) -> str:
+    return script.replace("/tmp/", f"{folder}/")
+
+
 @pytest.fixture()
 def run_helper(tmp_path):
     """Run the helper with a fake curl that answers with a scripted sequence of (http code, body, curl exit code)."""
@@ -44,12 +48,10 @@ printf '%s' "$code"
         (bin_dir / tool).chmod((bin_dir / tool).stat().st_mode | stat.S_IEXEC)
 
     def run(*answers, model="Systran/faster-whisper-small"):
-        for leftover in ("/tmp/answer", "/tmp/curl-error"):
-            Path(leftover).unlink(missing_ok=True)
         (tmp_path / "script").write_text("\n".join("|".join(a) for a in answers) + "\n")
         (tmp_path / "calls").write_text("0")
         env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "STUB_DIR": str(tmp_path)}
-        r = subprocess.run(["sh", "-c", helper_script(model)], env=env, capture_output=True, text=True, timeout=30)
+        r = subprocess.run(["sh", "-c", private_tmp(helper_script(model), tmp_path)], env=env, capture_output=True, text=True, timeout=30)
         return r.returncode, r.stdout + r.stderr, int((tmp_path / "calls").read_text())
 
     return run
