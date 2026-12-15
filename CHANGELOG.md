@@ -5,6 +5,13 @@ uses [Semantic Versioning](https://semver.org) (while it is 0.x, minor versions 
 
 ## [Unreleased]
 
+## [0.34.1] - 2026-12-15
+
+### Fixed
+
+- The release build of 0.34.0 stopped at its tests (one test was skipped on a build server that runs as root). Nothing in the program
+  changed; 0.34.0 was never published as an image.
+
 ## [0.34.0] - 2026-12-15
 
 ### Added

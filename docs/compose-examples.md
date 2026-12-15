@@ -19,7 +19,7 @@ To stay on one release, keep the version number in the image name. To follow the
 ```yaml
 services:
   drollery:
-    image: ghcr.io/scriptknight-de/drollery:0.34.0
+    image: ghcr.io/scriptknight-de/drollery:0.34.1
     restart: unless-stopped
     ports:
       - "8080:8080"
@@ -39,7 +39,7 @@ at a time, and unloads the model right after each request, so it takes no memory
 ```yaml
 services:
   drollery:
-    image: ghcr.io/scriptknight-de/drollery:0.34.0
+    image: ghcr.io/scriptknight-de/drollery:0.34.1
     restart: unless-stopped
     ports:
       - "8080:8080"
@@ -80,7 +80,7 @@ unloads its model after 10 idle minutes.
 ```yaml
 services:
   drollery:
-    image: ghcr.io/scriptknight-de/drollery:0.34.0
+    image: ghcr.io/scriptknight-de/drollery:0.34.1
     restart: unless-stopped
     ports:
       - "8080:8080"
@@ -111,7 +111,7 @@ it to "Transcription".
 ```yaml
 services:
   drollery:
-    image: ghcr.io/scriptknight-de/drollery:0.34.0
+    image: ghcr.io/scriptknight-de/drollery:0.34.1
     restart: unless-stopped
     ports:
       - "8080:8080"

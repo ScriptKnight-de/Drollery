@@ -67,8 +67,8 @@ volumes:
 ```
 
 The image is published with these tags: `latest` (the newest version on the main branch), a release number such as
-`0.34.0` (that exact release), and `0.34` (the newest `0.34.x`). To stay on one release, use its number, for example
-`ghcr.io/scriptknight-de/drollery:0.34.0`.
+`0.34.1` (that exact release), and `0.34` (the newest `0.34.x`). To stay on one release, use its number, for example
+`ghcr.io/scriptknight-de/drollery:0.34.1`.
 
 **Or use the project's Compose file**, which also gives you the optional Whisper container and the `.env` file. It pulls
 the same ready-made image:
